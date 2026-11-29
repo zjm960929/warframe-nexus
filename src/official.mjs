@@ -23,7 +23,7 @@ export async function fetchOfficialRaw({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}) 
     const response = await fetch(OFFICIAL_WORLDSTATE_URL, {
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'warframe-nexus/0.8.0 (community fan utility)',
+        'User-Agent': 'warframe-nexus/0.8.1 (community fan utility)',
       },
       signal: controller.signal,
       cache: 'no-store',

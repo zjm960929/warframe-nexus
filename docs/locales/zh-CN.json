@@ -386,5 +386,12 @@
   "cycle.nextState": "下一状态",
   "archon.shardAzure": "蔚蓝",
   "archon.shardAmber": "琥珀",
-  "archon.shardCrimson": "深红"
+  "archon.shardCrimson": "深红",
+  "pwa.updateTitle": "有新版本可用",
+  "pwa.updateDescription": "刷新以加载最新功能。",
+  "pwa.updateNow": "立即更新",
+  "pwa.updateLater": "稍后",
+  "pwa.updateRegion": "应用更新",
+  "pwa.updating": "正在更新…",
+  "pwa.updateFailed": "更新失败，请稍后重试。"
 }

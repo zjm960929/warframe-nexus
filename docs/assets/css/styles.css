@@ -649,6 +649,65 @@ img, svg {
   margin-top: 1rem;
 }
 
+.update-banner {
+  position: fixed;
+  inset-inline: 1rem;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 100;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  width: min(46rem, calc(100% - 2rem));
+  margin-inline: auto;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.update-banner__copy {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.update-banner__copy strong {
+  font-size: 0.95rem;
+}
+
+.update-banner__copy p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.update-banner__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+.update-banner__actions .button {
+  min-height: 2.2rem;
+  padding-inline: 0.8rem;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 600px) {
+  .update-banner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+  }
+
+  .update-banner__actions {
+    justify-content: flex-start;
+  }
+}
+
 /* Home */
 
 .home {
