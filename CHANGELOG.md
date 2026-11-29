@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.8.1] - 2026-11-29
+
+### Added
+
+- PWA 检测到新 Service Worker 时显示常驻更新提示，支持“立即更新”和“稍后”。
+- “立即更新”会激活 waiting worker 并刷新页面；页面重新可见时最多每 60 秒检查一次更新。
+
+### Changed
+
+- Service Worker 安装后不再自动 `skipWaiting()`，由用户确认更新后再接管页面。
+
 ## [0.8.0] - 2026-11-29
 
 ### Added

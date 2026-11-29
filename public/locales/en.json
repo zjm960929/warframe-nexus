@@ -386,5 +386,12 @@
   "cycle.nextState": "Next state",
   "archon.shardAzure": "Azure",
   "archon.shardAmber": "Amber",
-  "archon.shardCrimson": "Crimson"
+  "archon.shardCrimson": "Crimson",
+  "pwa.updateTitle": "A new version is available",
+  "pwa.updateDescription": "Refresh to load the latest features.",
+  "pwa.updateNow": "Update now",
+  "pwa.updateLater": "Later",
+  "pwa.updateRegion": "App update",
+  "pwa.updating": "Updating…",
+  "pwa.updateFailed": "Update failed. Try again later."
 }

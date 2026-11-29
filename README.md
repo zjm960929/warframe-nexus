@@ -31,7 +31,7 @@ English | [中文](README.zh.md)
 - **Bilingual UI**: Chinese and English with saved language preference; light, dark, and system themes.
 - **Custom layout**: drag modules in the layout editor or directly on the page while editing, with live placement previews and animated reflow; mouse drags use native drag and touch drags use Pointer Events. Hidden-module actions, per-module visibility, completed-module temporary hiding, automatic restoration after content refresh, and show-completed/show-all/reset controls are saved in the browser. Each module also has a width menu (auto, 1/3, 1/2, 2/3, or full).
 - **Wide-screen masonry**: a responsive layout that fills gaps instead of leaving holes under short modules; tablets use at most two columns.
-- **Installable PWA**: a web app manifest and service worker cache the app shell and small data files while deliberately bypassing large OCR and arbitration CSV assets.
+- **Installable PWA**: a web app manifest and service worker cache the app shell and small data files while deliberately bypassing large OCR and arbitration CSV assets. When a new worker is waiting, a persistent update banner offers **Update now** or **Later** instead of reloading unexpectedly.
 
 ## Requirements
 
@@ -215,7 +215,7 @@ Then open `docs/index.html` through a static server, or open the generated root 
 
 ## Release
 
-The current release is **v0.8.0**.
+The current release is **v0.8.1**.
 
 1. Run `npm test`.
 2. Build `docs/` and `test.html`.

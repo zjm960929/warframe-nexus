@@ -604,11 +604,93 @@ function setupServiceWorker() {
     && window.location.hostname !== '127.0.0.1'
     && window.location.protocol !== 'https:') return;
 
-  const register = () => {
-    navigator.serviceWorker
-      .register(new URL('./sw.js', document.baseURI), { scope: './' })
-      .catch((error) => console.warn('Service worker registration failed:', error));
+  let updateBanner = null;
+  let updateDismissed = false;
+  let updateRequested = false;
+  let registration = null;
+  let lastUpdateCheck = 0;
+
+  const showUpdatePrompt = (workerRegistration) => {
+    if (updateDismissed || !workerRegistration?.waiting || !navigator.serviceWorker.controller) {
+      return;
+    }
+    if (updateBanner && !updateBanner.hidden) return;
+
+    const updateButton = el('button', {
+      class: 'button button--primary',
+      type: 'button',
+      text: state.i18n.t('pwa.updateNow'),
+    });
+    const laterButton = el('button', {
+      class: 'button button--ghost',
+      type: 'button',
+      text: state.i18n.t('pwa.updateLater'),
+    });
+
+    updateBanner = el('section', {
+      class: 'update-banner',
+      attrs: {
+        role: 'region',
+        'aria-label': state.i18n.t('pwa.updateRegion'),
+      },
+    },
+      el('div', {
+        class: 'update-banner__copy',
+        attrs: { role: 'status', 'aria-live': 'polite' },
+      },
+        el('strong', { text: state.i18n.t('pwa.updateTitle') }),
+        el('p', { text: state.i18n.t('pwa.updateDescription') }),
+      ),
+      el('div', { class: 'update-banner__actions' }, updateButton, laterButton),
+    );
+
+    updateButton.addEventListener('click', () => {
+      updateRequested = true;
+      updateButton.disabled = true;
+      updateButton.textContent = state.i18n.t('pwa.updating');
+      workerRegistration.waiting?.postMessage({ type: 'SKIP_WAITING' });
+    });
+    laterButton.addEventListener('click', () => {
+      updateDismissed = true;
+      updateBanner.hidden = true;
+    });
+
+    document.body.append(updateBanner);
   };
+
+  const watchWorker = (worker) => {
+    worker.addEventListener('statechange', () => {
+      if (worker.state === 'installed') showUpdatePrompt(registration);
+    });
+  };
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (updateRequested) window.location.reload();
+  });
+
+  const register = async () => {
+    try {
+      registration = await navigator.serviceWorker.register(
+        new URL('./sw.js', document.baseURI),
+        { scope: './' },
+      );
+      registration.addEventListener('updatefound', () => {
+        if (registration.installing) watchWorker(registration.installing);
+      });
+      if (registration.waiting) showUpdatePrompt(registration);
+    } catch (error) {
+      console.warn('Service worker registration failed:', error);
+    }
+  };
+
+  const checkForUpdate = () => {
+    if (!registration || document.visibilityState !== 'visible') return;
+    if (Date.now() - lastUpdateCheck < 60_000) return;
+    lastUpdateCheck = Date.now();
+    registration.update().catch(() => {});
+  };
+
+  document.addEventListener('visibilitychange', checkForUpdate);
   if (document.readyState === 'complete') register();
   else window.addEventListener('load', register, { once: true });
 }
