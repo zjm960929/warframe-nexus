@@ -119,6 +119,8 @@ async function main() {
   ].join('\n');
 
   const html = htmlTemplate
+    .replace(/\s*<link rel="manifest"[^>]*>/i, '')
+    .replace(/\s*<link rel="apple-touch-icon"[^>]*>/i, '')
     .replace('content="auto"', 'content="static"')
     .replace('name="wf-ocr-base" content="./assets/ocr/"', 'name="wf-ocr-base" content="./public/assets/ocr/"')
     .replace(

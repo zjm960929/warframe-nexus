@@ -17,6 +17,21 @@ const CACHE_DIR = path.join(ROOT, '.cache');
 const PORT = Number.parseInt(process.env.PORT || '4173', 10);
 const HOST = process.env.HOST || '127.0.0.1';
 const API_TTL_MS = 30_000;
+const FRESH_MIN_INTERVAL_MS = readIntEnv('WF_FRESH_MIN_INTERVAL_MS', 5_000);
+const FAILURE_BASE_MS = 15_000;
+const FAILURE_MAX_MS = 300_000;
+const STATIC_CACHE_LIMIT = 128;
+const allowedOrigins = new Set(
+  (process.env.WF_ALLOWED_ORIGINS || [
+    'https://zjm960929.github.io',
+    'https://warframe-nexus-zjm.onrender.com',
+    `http://127.0.0.1:${PORT}`,
+    `http://localhost:${PORT}`,
+  ].join(','))
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+);
 
 const MIME_TYPES = new Map([
   ['.html', 'text/html; charset=utf-8'],
@@ -37,9 +52,95 @@ const MIME_TYPES = new Map([
 
 const memoryCache = new Map();
 const inflight = new Map();
+const gzipCache = new Map();
+const rateBuckets = new Map();
+
+function readIntEnv(name, fallback) {
+  const value = Number.parseInt(process.env[name] || '', 10);
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+}
 
 function jsonEnvelope(data, meta) {
   return { data, meta };
+}
+
+function cachedEnvelope(envelope, cacheStatus) {
+  return {
+    ...envelope,
+    meta: { ...envelope.meta, cacheStatus },
+  };
+}
+
+function cacheFailure(error, cooldownUntil, failureCount) {
+  error.cooldownUntil = cooldownUntil;
+  error.failureCount = failureCount;
+  error.retryAfterSeconds = Math.max(1, Math.ceil((cooldownUntil - Date.now()) / 1000));
+  return error;
+}
+
+function parseRetryAfter(value) {
+  if (!value) return 0;
+  const seconds = Number(value);
+  if (Number.isFinite(seconds) && seconds > 0) return seconds * 1000;
+  const date = Date.parse(value);
+  return Number.isFinite(date) ? Math.max(0, date - Date.now()) : 0;
+}
+
+function clientIp(request) {
+  const forwarded = request.headers['x-forwarded-for'];
+  if (typeof forwarded === 'string') {
+    const hops = forwarded.split(',').map((hop) => hop.trim()).filter(Boolean);
+    if (hops.length) return hops.at(-1);
+  }
+  return request.socket?.remoteAddress || 'unknown';
+}
+
+function takeToken(key, capacity, refillMs) {
+  const now = Date.now();
+  if (rateBuckets.size > 4096 && !rateBuckets.has(key)) {
+    rateBuckets.delete(rateBuckets.keys().next().value);
+  }
+  const current = rateBuckets.get(key);
+  const bucket = current || { tokens: capacity, updatedAt: now };
+  const refill = Math.max(0, now - bucket.updatedAt) / refillMs;
+  bucket.tokens = Math.min(capacity, bucket.tokens + refill);
+  bucket.updatedAt = now;
+  if (bucket.tokens < 1) {
+    rateBuckets.set(key, bucket);
+    return false;
+  }
+  bucket.tokens -= 1;
+  rateBuckets.set(key, bucket);
+  return true;
+}
+
+function isAllowedOrigin(origin) {
+  return !origin || allowedOrigins.has(origin);
+}
+
+function applyCors(response, request) {
+  const origin = request.headers.origin;
+  if (!isAllowedOrigin(origin)) return false;
+  if (origin) {
+    response.setHeader('Access-Control-Allow-Origin', origin);
+    response.setHeader('Vary', 'Origin');
+    response.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+    response.setHeader('Access-Control-Allow-Headers', 'Accept, Content-Type');
+    response.setHeader('Access-Control-Expose-Headers', 'X-WF-Cache, Retry-After, ETag');
+    response.setHeader('Access-Control-Max-Age', '86400');
+  }
+  return true;
+}
+
+function sendText(response, status, text, extraHeaders = {}) {
+  const body = Buffer.from(String(text));
+  response.writeHead(status, {
+    'Content-Type': 'text/plain; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Content-Length': body.length,
+    ...extraHeaders,
+  });
+  response.end(body);
 }
 
 function cachePath(lang) {
@@ -71,16 +172,51 @@ async function writeDiskCache(lang, envelope) {
 
 async function getWorldstate(lang, { fresh = false } = {}) {
   const now = Date.now();
-  const cached = memoryCache.get(lang);
-  if (!fresh && cached && now - cached.meta.fetchedAtMs < API_TTL_MS) {
-    return cached.envelope;
+  let entry = memoryCache.get(lang);
+  if (!entry) {
+    const disk = await readDiskCache(lang);
+    if (disk) {
+      entry = {
+        envelope: disk,
+        fetchedAtMs: Number(disk.meta?.fetchedAtMs) || 0,
+        lastAttemptAtMs: Number(disk.meta?.lastAttemptAtMs) || 0,
+        failureCount: Number(disk.meta?.failureCount) || 0,
+        cooldownUntil: Number(disk.meta?.cooldownUntil) || 0,
+      };
+      memoryCache.set(lang, entry);
+    }
   }
 
-  if (!fresh && inflight.has(lang)) {
+  if (entry?.cooldownUntil > now) {
+    if (entry.envelope) {
+      return cachedEnvelope({
+        ...entry.envelope,
+        meta: {
+          ...entry.envelope.meta,
+          stale: true,
+          lastAttemptAtMs: entry.lastAttemptAtMs,
+          cooldownUntil: entry.cooldownUntil,
+          error: entry.envelope.meta?.error || 'worldstate cooldown active',
+        },
+      }, 'stale');
+    }
+    throw cacheFailure(new Error('worldstate cooldown active'), entry.cooldownUntil, entry.failureCount);
+  }
+
+  if (!fresh && entry?.envelope && now - entry.fetchedAtMs < API_TTL_MS) {
+    return cachedEnvelope(entry.envelope, 'hit');
+  }
+
+  if (inflight.has(lang)) {
     return inflight.get(lang);
   }
 
-  const task = (async () => {
+  if (fresh && entry?.envelope && now - entry.lastAttemptAtMs < FRESH_MIN_INTERVAL_MS) {
+    return cachedEnvelope(entry.envelope, 'hit');
+  }
+
+  let task;
+  task = (async () => {
     try {
       const { data, upstream } = await loadOfficialWorldstate();
       const fetchedAtMs = Date.now();
@@ -93,26 +229,57 @@ async function getWorldstate(lang, { fresh = false } = {}) {
         upstream,
         stale: false,
       });
-      memoryCache.set(lang, { envelope, meta: envelope.meta });
+      entry = {
+        envelope,
+        fetchedAtMs,
+        lastAttemptAtMs: fetchedAtMs,
+        failureCount: 0,
+        cooldownUntil: 0,
+      };
+      memoryCache.set(lang, entry);
       await writeDiskCache(lang, envelope);
-      return envelope;
+      return cachedEnvelope(envelope, 'fresh');
     } catch (error) {
-      const staleEnvelope = cached?.envelope || (await readDiskCache(lang));
-      if (staleEnvelope) {
+      const failureCount = (entry?.failureCount || 0) + 1;
+      const retryAfterMs = parseRetryAfter(error.retryAfter);
+      const backoffMs = Math.min(
+        FAILURE_MAX_MS,
+        FAILURE_BASE_MS * 2 ** Math.min(failureCount - 1, 10),
+      );
+      const cooldownUntil = Date.now() + Math.max(retryAfterMs, backoffMs);
+      if (entry?.envelope) {
         const stale = {
-          data: staleEnvelope.data,
+          ...entry.envelope,
           meta: {
-            ...staleEnvelope.meta,
+            ...entry.envelope.meta,
             stale: true,
             error: error.message,
+            lastAttemptAtMs: Date.now(),
+            failureCount,
+            cooldownUntil,
           },
         };
-        memoryCache.set(lang, { envelope: stale, meta: stale.meta });
-        return stale;
+        entry = {
+          ...entry,
+          envelope: stale,
+          lastAttemptAtMs: Date.now(),
+          failureCount,
+          cooldownUntil,
+        };
+        memoryCache.set(lang, entry);
+        return cachedEnvelope(stale, 'stale');
       }
-      throw error;
+      entry = {
+        envelope: null,
+        fetchedAtMs: 0,
+        lastAttemptAtMs: Date.now(),
+        failureCount,
+        cooldownUntil,
+      };
+      memoryCache.set(lang, entry);
+      throw cacheFailure(error, cooldownUntil, failureCount);
     } finally {
-      inflight.delete(lang);
+      if (inflight.get(lang) === task) inflight.delete(lang);
     }
   })();
 
@@ -141,15 +308,12 @@ function setSecurityHeaders(response) {
   );
 }
 
-function sendJson(response, status, value) {
+function sendJson(response, status, value, extraHeaders = {}) {
   const body = JSON.stringify(value);
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-    'Access-Control-Allow-Headers': 'Accept, Content-Type',
-    Vary: 'Origin',
+    ...extraHeaders,
   };
   setSecurityHeaders(response);
   response.writeHead(status, headers);
@@ -180,17 +344,49 @@ async function serveStatic(request, response, url) {
   }
 
   let filePath = candidate;
+  let fileInfo;
   try {
-    const info = await stat(filePath);
-    if (info.isDirectory()) filePath = path.join(filePath, 'index.html');
+    fileInfo = await stat(filePath);
+    if (fileInfo.isDirectory()) {
+      filePath = path.join(filePath, 'index.html');
+      fileInfo = await stat(filePath);
+    }
   } catch {
     if (!path.extname(pathname)) {
       filePath = path.join(PUBLIC_DIR, 'index.html');
-    } else {
+      try {
+        fileInfo = await stat(filePath);
+      } catch {
+        fileInfo = null;
+      }
+    }
+    if (!fileInfo) {
       response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       response.end('Not found');
       return;
     }
+  }
+
+  const ext = path.extname(filePath).toLowerCase();
+  const contentType = MIME_TYPES.get(ext) || 'application/octet-stream';
+  const etag = `W/"${Math.trunc(fileInfo.mtimeMs).toString(16)}-${fileInfo.size.toString(16)}"`;
+  const headers = {
+    'Content-Type': contentType,
+    'Cache-Control': 'no-cache',
+    ETag: etag,
+    'Last-Modified': fileInfo.mtime.toUTCString(),
+  };
+  setSecurityHeaders(response);
+  const acceptEncoding = request.headers['accept-encoding'] || '';
+  if (isTextual(contentType) && /\bgzip\b/.test(acceptEncoding)) {
+    headers.Vary = 'Accept-Encoding';
+  }
+
+  const ifNoneMatch = request.headers['if-none-match'];
+  if (ifNoneMatch && ifNoneMatch.split(',').some((value) => value.trim() === etag)) {
+    response.writeHead(304, headers);
+    response.end();
+    return;
   }
 
   let body;
@@ -202,19 +398,23 @@ async function serveStatic(request, response, url) {
     return;
   }
 
-  const ext = path.extname(filePath).toLowerCase();
-  const contentType = MIME_TYPES.get(ext) || 'application/octet-stream';
-  const headers = {
-    'Content-Type': contentType,
-    'Cache-Control': 'no-cache',
-  };
-  setSecurityHeaders(response);
-
-  const acceptEncoding = request.headers['accept-encoding'] || '';
   if (isTextual(contentType) && /\bgzip\b/.test(acceptEncoding) && body.length > 512) {
-    body = gzipSync(body, { level: 6 });
+    const cacheKey = `${filePath}:gzip`;
+    const cached = gzipCache.get(cacheKey);
+    if (cached && cached.mtimeMs === fileInfo.mtimeMs && cached.size === fileInfo.size) {
+      body = cached.body;
+    } else {
+      body = gzipSync(body, { level: 6 });
+      gzipCache.set(cacheKey, {
+        mtimeMs: fileInfo.mtimeMs,
+        size: fileInfo.size,
+        body,
+      });
+      if (gzipCache.size > STATIC_CACHE_LIMIT) {
+        gzipCache.delete(gzipCache.keys().next().value);
+      }
+    }
     headers['Content-Encoding'] = 'gzip';
-    headers.Vary = 'Accept-Encoding';
   }
   headers['Content-Length'] = body.length;
   response.writeHead(200, headers);
@@ -225,13 +425,13 @@ async function serveStatic(request, response, url) {
 const server = http.createServer(async (request, response) => {
   const url = new URL(request.url || '/', `http://${request.headers.host || 'localhost'}`);
   setSecurityHeaders(response);
+  if (!applyCors(response, request)) {
+    sendText(response, 403, 'Origin not allowed');
+    return;
+  }
+  const ip = clientIp(request);
 
   if (request.method === 'OPTIONS') {
-    response.setHeader('Access-Control-Allow-Origin', '*');
-    response.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
-    response.setHeader('Access-Control-Allow-Headers', 'Accept, Content-Type');
-    response.setHeader('Access-Control-Max-Age', '86400');
-    response.setHeader('Vary', 'Origin');
     response.writeHead(204);
     response.end();
     return;
@@ -251,16 +451,41 @@ const server = http.createServer(async (request, response) => {
   if (url.pathname === '/api/worldstate') {
     const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'zh';
     const fresh = url.searchParams.get('fresh') === '1';
+
+    if (!takeToken(`api:${ip}`, 20, 1_000)) {
+      sendJson(response, 429, { error: 'rate_limited' }, { 'Retry-After': '1' });
+      return;
+    }
+    if (fresh && !takeToken(`fresh:${ip}`, 5, 12_000)) {
+      sendJson(response, 429, { error: 'fresh_rate_limited' }, { 'Retry-After': '12' });
+      return;
+    }
+
     try {
       const envelope = await getWorldstate(lang, { fresh });
-      sendJson(response, 200, envelope);
+      sendJson(response, 200, envelope, {
+        'X-WF-Cache': envelope.meta?.cacheStatus || 'unknown',
+      });
     } catch (error) {
       console.error(`[worldstate] unavailable: ${error.message}`);
+      const retryAfter = error.retryAfterSeconds
+        ? { 'Retry-After': String(error.retryAfterSeconds) }
+        : {};
       sendJson(response, 502, {
         error: 'worldstate_unavailable',
         message: 'Could not reach the public Warframe worldstate API.',
-      });
+      }, retryAfter);
     }
+    return;
+  }
+
+  if (url.pathname.startsWith('/api/')) {
+    sendJson(response, 404, { error: 'not_found' });
+    return;
+  }
+
+  if (!takeToken(`static:${ip}`, 60, 250)) {
+    sendText(response, 429, 'Too many requests', { 'Retry-After': '1' });
     return;
   }
 

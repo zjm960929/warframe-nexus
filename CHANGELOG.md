@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.8.0] - 2026-11-29
+
+### Added
+
+- 新增 Web App Manifest、192/512/maskable 图标和 Service Worker，支持安装为应用。
+- Service Worker 仅预缓存 App Shell，跳过体积较大的 OCR 与仲裁 CSV 资源。
+- 新增 PWA manifest、图标尺寸和 Service Worker 排除规则测试。
+
+### Changed
+
+- 世界状态模块在平板宽度下最多两列，桌面保持三列，移动端保持单列。
+- Darvo、突击、执刑官猎杀等模块倒计时移到右上角操作按钮下方。
+- `/api/worldstate` 手动刷新增加 5 秒最小间隔、in-flight 单飞和失败冷却。
+- API 与静态资源增加按 IP 令牌桶；CORS 改为可配置白名单。
+- 静态资源增加 gzip 结果缓存、ETag、Last-Modified 和 304 条件请求。
+- 前端刷新失败时按 Retry-After / 指数退避暂停请求。
+
+### Fixed
+
+- 修复 `fresh=1` 绕过 TTL 与单飞、失败时反复放大上游请求的问题。
+- 修复静态大文件每次请求重复 gzip、缺少条件缓存的问题。
+- 修复未知 `/api/*` 落入静态首页的问题。
+- 修复独立版在 `file://` 下请求不存在的 manifest 的问题。
+- 修复 Service Worker 在 `load` 已触发后不注册的问题。
+
 ## [0.7.7] - 2026-11-28
 
 ### Fixed

@@ -649,9 +649,6 @@ function renderSortieLike({ model, i18n, loc, key, titleKey, emptyKey, bossKey, 
           key === 'archon' ? archonShardMark(i18n, data.boss) : null,
         ),
       ),
-      el('div', { class: 'run-head__meta' },
-        timeElement(i18n, data.end, 'countdown'),
-      ),
     ),
     el('ol', { class: 'mission-list' }, data.missions.map((mission, index) => el('li', { class: 'mission' },
       el('span', { class: 'mission__index', text: String(index + 1).padStart(2, '0') }),
@@ -672,7 +669,15 @@ function renderSortieLike({ model, i18n, loc, key, titleKey, emptyKey, bossKey, 
       ),
     ))),
   );
-  return section(key, i18n, titleKey, content, { count: data.missions.length });
+  const sectionNode = section(key, i18n, titleKey, content, { count: data.missions.length });
+  if (data.end) {
+    sectionNode.querySelector('.section-heading')?.append(
+      el('span', { class: 'module-countdown' },
+        timeElement(i18n, data.end, 'countdown'),
+      ),
+    );
+  }
+  return sectionNode;
 }
 
 function circuitChoiceName(loc, name, weapon = false) {

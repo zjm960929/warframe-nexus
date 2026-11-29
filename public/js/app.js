@@ -28,6 +28,8 @@ const state = {
   arbitration: null,
   pendingSection: null,
   renderToken: 0,
+  refreshBlockedUntil: 0,
+  refreshFailures: 0,
 };
 
 const main = document.getElementById('main');
@@ -285,7 +287,12 @@ async function fetchJson(url, timeoutMs = FETCH_TIMEOUT_MS) {
     cache: 'no-store',
     headers: { Accept: 'application/json' },
   });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  if (!response.ok) {
+    const error = new Error(`HTTP ${response.status}`);
+    error.status = response.status;
+    error.retryAfter = response.headers.get('retry-after') || '';
+    throw error;
+  }
   return await response.json();
 }
 
@@ -408,9 +415,19 @@ async function loadWorldstate(lang, { fresh = false } = {}) {
   }
 }
 
+function retryAfterMs(value) {
+  if (!value) return 0;
+  const seconds = Number(value);
+  if (Number.isFinite(seconds) && seconds > 0) return seconds * 1000;
+  const date = Date.parse(value);
+  return Number.isFinite(date) ? Math.max(0, date - Date.now()) : 0;
+}
+
 async function refreshLive(manual = false, renderToken = state.renderToken) {
   if (state.loading) return;
   if (parseHash().page !== 'live') return;
+  if (Date.now() < state.refreshBlockedUntil) return;
+  if (manual) state.refreshBlockedUntil = Date.now() + 5_000;
   state.loading = true;
   state.page?.setLoading(true);
   try {
@@ -420,6 +437,7 @@ async function refreshLive(manual = false, renderToken = state.renderToken) {
     ]);
     if (renderToken !== state.renderToken) return;
     const model = normalizeWorldstate(raw, new Date(), { arbitrationSchedule });
+    state.refreshFailures = 0;
     state.data.set(state.lang, { model, meta, fetchedAt: Date.now() });
     state.page?.update({ model, meta, error: null, loading: false });
     if (state.pendingSection) {
@@ -430,6 +448,10 @@ async function refreshLive(manual = false, renderToken = state.renderToken) {
     }
   } catch (error) {
     if (renderToken !== state.renderToken) return;
+    state.refreshFailures += 1;
+    const retryAfter = retryAfterMs(error?.retryAfter);
+    const backoff = Math.min(300_000, 15_000 * 2 ** Math.min(state.refreshFailures - 1, 5));
+    state.refreshBlockedUntil = Date.now() + Math.max(retryAfter, backoff);
     const previous = state.data.get(state.lang);
     state.data.set(state.lang, {
       ...(previous || {}),
@@ -575,6 +597,22 @@ function setupAutoRefresh() {
   });
 }
 
+function setupServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  if (!/^https?:$/.test(window.location.protocol)) return;
+  if (window.location.hostname !== 'localhost'
+    && window.location.hostname !== '127.0.0.1'
+    && window.location.protocol !== 'https:') return;
+
+  const register = () => {
+    navigator.serviceWorker
+      .register(new URL('./sw.js', document.baseURI), { scope: './' })
+      .catch((error) => console.warn('Service worker registration failed:', error));
+  };
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register, { once: true });
+}
+
 function setupStorageSync() {
   window.addEventListener('storage', (event) => {
     if (event.key === LANG_KEY && event.newValue && event.newValue !== state.lang) {
@@ -595,6 +633,7 @@ async function init() {
   renderNav();
   setupControls();
   setupStorageSync();
+  setupServiceWorker();
   setupAutoHideHeader();
   setupAutoRefresh();
   renderRoute({ focus: false });
