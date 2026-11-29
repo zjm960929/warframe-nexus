@@ -30,7 +30,8 @@ English | [中文](README.zh.md)
 - **Readable fissures**: normal fissures, Steel Path fissures, and Void Storms are sorted by era: Lith, Meso, Neo, Axi, Requiem, Omnia.
 - **Bilingual UI**: Chinese and English with saved language preference; light, dark, and system themes.
 - **Custom layout**: drag modules in the layout editor or directly on the page while editing, with live placement previews and animated reflow; mouse drags use native drag and touch drags use Pointer Events. Hidden-module actions, per-module visibility, completed-module temporary hiding, automatic restoration after content refresh, and show-completed/show-all/reset controls are saved in the browser. Each module also has a width menu (auto, 1/3, 1/2, 2/3, or full).
-- **Wide-screen masonry**: a responsive 12-column layout that fills gaps instead of leaving holes under short modules.
+- **Wide-screen masonry**: a responsive layout that fills gaps instead of leaving holes under short modules; tablets use at most two columns.
+- **Installable PWA**: a web app manifest and service worker cache the app shell and small data files while deliberately bypassing large OCR and arbitration CSV assets.
 
 ## Requirements
 
@@ -71,6 +72,8 @@ Useful environment variables:
 | `HOST` | `127.0.0.1` | Listen address; use `0.0.0.0` for a hosted service |
 | `HTTPS_PROXY` / `HTTP_PROXY` | empty | Proxy for the official feed request |
 | `NODE_USE_ENV_PROXY` | empty | Set to `1` to let Node use the proxy variables |
+| `WF_FRESH_MIN_INTERVAL_MS` | `5000` | Minimum interval for manual `fresh=1` refreshes |
+| `WF_ALLOWED_ORIGINS` | Pages, Render, and local origin | Comma-separated CORS allowlist |
 
 Example with a local proxy:
 
@@ -144,7 +147,7 @@ api.warframe.com/cdn/worldState.php
 - The browser never calls the official endpoint directly because it does not send CORS headers.
 - GitHub Pages is static, so it reads `docs/data/worldstate.json` unless an external API is configured.
 - The arbitration timetable is a bundled hourly CSV plus generated display metadata; it is not a third-party API.
-- The `/api/worldstate` endpoint supports CORS and a `fresh=1` query parameter for an explicit refresh.
+- The `/api/worldstate` endpoint uses a configurable CORS allowlist. `fresh=1` is rate-limited, shares the in-flight request, and enters a failure cooldown when the upstream is unavailable.
 
 ## Security and limitations
 
@@ -169,7 +172,10 @@ warframe-nexus/
   src/official.mjs           Official fetch, parse, and request guard
   public/
     index.html
+    manifest.json            Installable web app manifest
+    sw.js                    Shell/data service worker
     assets/css/styles.css
+    assets/icons/            PWA icons
     js/
       app.js                 Startup, routing, theme, language, refresh
       normalize.js           Pure worldstate normalization
@@ -209,7 +215,7 @@ Then open `docs/index.html` through a static server, or open the generated root 
 
 ## Release
 
-The current release is **v0.7.7**.
+The current release is **v0.8.0**.
 
 1. Run `npm test`.
 2. Build `docs/` and `test.html`.

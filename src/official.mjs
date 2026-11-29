@@ -23,13 +23,16 @@ export async function fetchOfficialRaw({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}) 
     const response = await fetch(OFFICIAL_WORLDSTATE_URL, {
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'warframe-nexus/0.7.7 (community fan utility)',
+        'User-Agent': 'warframe-nexus/0.8.0 (community fan utility)',
       },
       signal: controller.signal,
       cache: 'no-store',
     });
     if (!response.ok) {
-      throw new Error(`official worldstate returned HTTP ${response.status}`);
+      const error = new Error(`official worldstate returned HTTP ${response.status}`);
+      error.status = response.status;
+      error.retryAfter = response.headers.get('retry-after') || '';
+      throw error;
     }
     const rawText = await response.text();
     if (rawText.length > 4 * 1024 * 1024) {

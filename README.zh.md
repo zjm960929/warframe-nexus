@@ -30,7 +30,8 @@
 - **清晰的裂缝顺序**：普通裂缝、钢铁裂缝和虚空风暴都按古纪、前纪、中纪、后纪、安魂、全能排序。
 - **双语界面**：中文与 English，语言偏好保存在本地；支持浅色、深色和跟随系统主题。
 - **自定义布局**：在布局编辑器中拖动模块，或开启编辑后直接拖动页面中的真实模块；拖动时实时预览新位置，其它模块会动画让位。支持永久隐藏模块、逐模块显隐、已完成临时隐藏、内容刷新后自动恢复，以及显示已完成/显示全部/恢复默认按钮；顺序、宽度和隐藏状态都会保存在浏览器。
-- **宽屏砌体布局**：12 列响应式布局，自动补位，避免短模块下方留下空洞。
+- **宽屏砌体布局**：响应式布局自动补位，避免短模块下方留下空洞；平板最多两列。
+- **可安装 PWA**：提供 Web App Manifest 与 Service Worker，缓存应用壳和较小的数据文件，并刻意跳过体积较大的 OCR 与仲裁 CSV 资源。
 
 ## 环境要求
 
@@ -71,6 +72,8 @@ npm start
 | `HOST` | `127.0.0.1` | 监听地址；托管服务使用 `0.0.0.0` |
 | `HTTPS_PROXY` / `HTTP_PROXY` | 空 | 请求官方 feed 时使用的代理 |
 | `NODE_USE_ENV_PROXY` | 空 | 设为 `1` 时让 Node 使用上述代理变量 |
+| `WF_FRESH_MIN_INTERVAL_MS` | `5000` | 手动 `fresh=1` 刷新的最小间隔 |
+| `WF_ALLOWED_ORIGINS` | Pages、Render 和本地来源 | 逗号分隔的 CORS 白名单 |
 
 使用本地代理的示例：
 
@@ -144,7 +147,7 @@ api.warframe.com/cdn/worldState.php
 - 官方端点不返回 CORS 响应头，所以浏览器不直接请求官方 API。
 - GitHub Pages 是静态托管，默认读取 `docs/data/worldstate.json`；配置外部 API 后优先请求外部 API。
 - 仲裁时间表来自内置的每小时轮换 CSV 和生成的显示元数据，不请求第三方 API。
-- `/api/worldstate` 支持 CORS 和 `fresh=1` 查询参数，用于手动刷新时绕过缓存。
+- `/api/worldstate` 使用可配置的 CORS 白名单；`fresh=1` 手动刷新带最小间隔、共享 in-flight 请求，并在上游失败时进入冷却。
 
 ## 安全与限制
 
@@ -169,7 +172,10 @@ warframe-nexus/
   src/official.mjs           官方数据获取、解析和请求拦截
   public/
     index.html
+    manifest.json            可安装 Web App 清单
+    sw.js                    Shell/数据 Service Worker
     assets/css/styles.css
+    assets/icons/            PWA 图标
     js/
       app.js                 启动、路由、主题、语言、刷新
       normalize.js           世界状态纯函数归一化
@@ -209,7 +215,7 @@ npm run build:standalone
 
 ## 发布
 
-当前版本为 **v0.7.7**。
+当前版本为 **v0.8.0**。
 
 1. 运行 `npm test`。
 2. 构建 `docs/` 与 `test.html`。
