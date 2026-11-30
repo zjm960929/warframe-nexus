@@ -143,13 +143,21 @@ function sendText(response, status, text, extraHeaders = {}) {
   response.end(body);
 }
 
-function cachePath(lang) {
-  return path.join(CACHE_DIR, `worldstate-${lang}.json`);
+function normalizeRegion(value) {
+  return value === 'cn' ? 'cn' : 'global';
 }
 
-async function readDiskCache(lang) {
+function cacheKey(region, lang) {
+  return `${region}:${lang}`;
+}
+
+function cachePath(lang, region = 'global') {
+  return path.join(CACHE_DIR, `worldstate-${region === 'cn' ? 'cn-' : ''}${lang}.json`);
+}
+
+async function readDiskCache(lang, region = 'global') {
   try {
-    const raw = await readFile(cachePath(lang), 'utf8');
+    const raw = await readFile(cachePath(lang, region), 'utf8');
     const parsed = JSON.parse(raw);
     if (!parsed || !parsed.data || !parsed.meta) return null;
     return parsed;
@@ -158,10 +166,10 @@ async function readDiskCache(lang) {
   }
 }
 
-async function writeDiskCache(lang, envelope) {
+async function writeDiskCache(lang, region, envelope) {
   try {
     await mkdir(CACHE_DIR, { recursive: true });
-    const target = cachePath(lang);
+    const target = cachePath(lang, region);
     const tmp = `${target}.${process.pid}.tmp`;
     await writeFile(tmp, JSON.stringify(envelope), 'utf8');
     await rename(tmp, target);
@@ -170,11 +178,12 @@ async function writeDiskCache(lang, envelope) {
   }
 }
 
-async function getWorldstate(lang, { fresh = false } = {}) {
+async function getWorldstate(lang, { fresh = false, region = 'global' } = {}) {
   const now = Date.now();
-  let entry = memoryCache.get(lang);
+  const key = cacheKey(region, lang);
+  let entry = memoryCache.get(key);
   if (!entry) {
-    const disk = await readDiskCache(lang);
+    const disk = await readDiskCache(lang, region);
     if (disk) {
       entry = {
         envelope: disk,
@@ -183,7 +192,7 @@ async function getWorldstate(lang, { fresh = false } = {}) {
         failureCount: Number(disk.meta?.failureCount) || 0,
         cooldownUntil: Number(disk.meta?.cooldownUntil) || 0,
       };
-      memoryCache.set(lang, entry);
+      memoryCache.set(key, entry);
     }
   }
 
@@ -207,8 +216,8 @@ async function getWorldstate(lang, { fresh = false } = {}) {
     return cachedEnvelope(entry.envelope, 'hit');
   }
 
-  if (inflight.has(lang)) {
-    return inflight.get(lang);
+  if (inflight.has(key)) {
+    return inflight.get(key);
   }
 
   if (fresh && entry?.envelope && now - entry.lastAttemptAtMs < FRESH_MIN_INTERVAL_MS) {
@@ -218,10 +227,11 @@ async function getWorldstate(lang, { fresh = false } = {}) {
   let task;
   task = (async () => {
     try {
-      const { data, upstream } = await loadOfficialWorldstate();
+      const { data, upstream } = await loadOfficialWorldstate({ region });
       const fetchedAtMs = Date.now();
       const envelope = jsonEnvelope(data, {
         lang,
+        region,
         dataLanguage: 'en',
         localization: 'terms.zh.json',
         fetchedAt: new Date(fetchedAtMs).toISOString(),
@@ -236,8 +246,8 @@ async function getWorldstate(lang, { fresh = false } = {}) {
         failureCount: 0,
         cooldownUntil: 0,
       };
-      memoryCache.set(lang, entry);
-      await writeDiskCache(lang, envelope);
+      memoryCache.set(key, entry);
+      await writeDiskCache(lang, region, envelope);
       return cachedEnvelope(envelope, 'fresh');
     } catch (error) {
       const failureCount = (entry?.failureCount || 0) + 1;
@@ -266,7 +276,7 @@ async function getWorldstate(lang, { fresh = false } = {}) {
           failureCount,
           cooldownUntil,
         };
-        memoryCache.set(lang, entry);
+        memoryCache.set(key, entry);
         return cachedEnvelope(stale, 'stale');
       }
       entry = {
@@ -276,14 +286,14 @@ async function getWorldstate(lang, { fresh = false } = {}) {
         failureCount,
         cooldownUntil,
       };
-      memoryCache.set(lang, entry);
+      memoryCache.set(key, entry);
       throw cacheFailure(error, cooldownUntil, failureCount);
     } finally {
-      if (inflight.get(lang) === task) inflight.delete(lang);
+      if (inflight.get(key) === task) inflight.delete(key);
     }
   })();
 
-  inflight.set(lang, task);
+  inflight.set(key, task);
   return task;
 }
 
@@ -451,6 +461,7 @@ const server = http.createServer(async (request, response) => {
   if (url.pathname === '/api/worldstate') {
     const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'zh';
     const fresh = url.searchParams.get('fresh') === '1';
+    const region = normalizeRegion(url.searchParams.get('region'));
 
     if (!takeToken(`api:${ip}`, 20, 1_000)) {
       sendJson(response, 429, { error: 'rate_limited' }, { 'Retry-After': '1' });
@@ -462,7 +473,7 @@ const server = http.createServer(async (request, response) => {
     }
 
     try {
-      const envelope = await getWorldstate(lang, { fresh });
+      const envelope = await getWorldstate(lang, { fresh, region });
       sendJson(response, 200, envelope, {
         'X-WF-Cache': envelope.meta?.cacheStatus || 'unknown',
       });

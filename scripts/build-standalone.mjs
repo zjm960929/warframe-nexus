@@ -37,6 +37,13 @@ async function main() {
     throw new Error(`Missing ${snapshotPath}. Run "npm run build:pages" first.`);
   }
 
+  let cnSnapshot = null;
+  try {
+    cnSnapshot = await readJson(path.join(DOCS_DIR, 'data', 'worldstate-cn.json'));
+  } catch {
+    // The China snapshot is optional when its build-time feed is unavailable.
+  }
+
   const [htmlTemplate, css, zhLocale, enLocale, terms, snapshot, arbitrationCsv, arbitrationNodes, arbitrationNodeMeta] = await Promise.all([
     fs.readFile(path.join(PUBLIC_DIR, 'index.html'), 'utf8'),
     fs.readFile(path.join(PUBLIC_DIR, 'assets', 'css', 'styles.css'), 'utf8'),
@@ -106,6 +113,10 @@ async function main() {
     locales: { zh: zhLocale, en: enLocale },
     terms,
     snapshot,
+    snapshots: {
+      global: snapshot,
+      ...(cnSnapshot ? { cn: cnSnapshot } : {}),
+    },
     arbitration: {
       csv: arbitrationCsv,
       nodes: arbitrationNodes,

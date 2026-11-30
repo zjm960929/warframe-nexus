@@ -48,6 +48,18 @@ test('Zariman node names resolve through the official Zariman namespace', () => 
   assert.equal(loc.node('Tuvul Commons (扎里曼)'), '涂沃主厅（扎里曼）');
 });
 
+test('Sortie weapon restrictions and Nightwave relic copy use official Chinese', () => {
+  assert.equal(loc.modifier('Weapon Restriction: Pistol Only'), '仅限手枪');
+  assert.equal(
+    loc.modifierFlavor('Weapon Restriction: Pistol Only'),
+    '此处的机械干扰装置可以使大多数武器失效。因此手枪类型的武器是你的唯一选择。',
+  );
+  assert.equal(
+    loc.sentence('Open one of each era/tier of Relic (Lith, Meso, Neo, Axi).'),
+    '开启每个类型的遗物（古纪、前纪、中纪、后纪）。',
+  );
+});
+
 test('invasion component names resolve singular parser labels', () => {
   assert.equal(loc.item('Twin Vipers Wraith Barrel'), '双子蝰蛇·亡魂 枪管');
 });
@@ -77,13 +89,6 @@ test('Dark Sector mission types keep their prefix and Chinese name', () => {
 test('Veil nodes use the full Proxima region name', () => {
   assert.equal(loc.node('H-2 Cloud (Veil)'), 'H-2 星云（面纱比邻星域）');
   assert.equal(loc.node('弗雷沙（面纱）'), '弗雷沙（面纱比邻星域）');
-});
-
-test('Sortie modifier descriptions are converted to Simplified Chinese', () => {
-  assert.equal(
-    loc.sentence('此任務中只能使用次要武器，其他類型的武器將會自動被換掉'),
-    '此任务中只能使用次要武器，其他类型的武器将会自动被换掉。',
-  );
 });
 
 test('Kuva Fortress nodes use the official Chinese region name', () => {

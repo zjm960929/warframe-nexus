@@ -393,5 +393,8 @@
   "pwa.updateLater": "稍后",
   "pwa.updateRegion": "应用更新",
   "pwa.updating": "正在更新…",
-  "pwa.updateFailed": "更新失败，请稍后重试。"
+  "pwa.updateFailed": "更新失败，请稍后重试。",
+  "region.label": "服务器",
+  "region.global": "国际服",
+  "region.cn": "国服"
 }

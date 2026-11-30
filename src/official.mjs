@@ -6,6 +6,16 @@ import WorldState from 'warframe-worldstate-parser';
  * Warframe app; it is not a community API.
  */
 export const OFFICIAL_WORLDSTATE_URL = 'https://api.warframe.com/cdn/worldState.php';
+export const CN_WORLDSTATE_URL = 'https://content-zhpt.wf.qq.com/dynamic/worldState.php';
+
+export const WORLDSTATE_URLS = {
+  global: OFFICIAL_WORLDSTATE_URL,
+  cn: CN_WORLDSTATE_URL,
+};
+
+export function worldstateUrl(region = 'global') {
+  return WORLDSTATE_URLS[region] || OFFICIAL_WORLDSTATE_URL;
+}
 
 const DEFAULT_TIMEOUT_MS = 20_000;
 
@@ -16,14 +26,15 @@ const quietLogger = {
   error: (...args) => console.error(...args),
 };
 
-export async function fetchOfficialRaw({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
+export async function fetchOfficialRaw({ region = 'global', timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const upstream = worldstateUrl(region);
   try {
-    const response = await fetch(OFFICIAL_WORLDSTATE_URL, {
+    const response = await fetch(upstream, {
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'warframe-nexus/0.8.1 (community fan utility)',
+        'User-Agent': 'warframe-nexus/0.8.2 (community fan utility)',
       },
       signal: controller.signal,
       cache: 'no-store',
@@ -34,7 +45,7 @@ export async function fetchOfficialRaw({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}) 
       error.retryAfter = response.headers.get('retry-after') || '';
       throw error;
     }
-    const rawText = await response.text();
+    let rawText = await response.text();
     if (rawText.length > 4 * 1024 * 1024) {
       throw new Error('official worldstate response was unexpectedly large');
     }
@@ -47,7 +58,21 @@ export async function fetchOfficialRaw({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}) 
     if (!raw || typeof raw !== 'object' || !raw.Time) {
       throw new Error('official worldstate had an unexpected shape');
     }
-    return { raw, rawText, upstream: OFFICIAL_WORLDSTATE_URL };
+    if (region === 'cn') {
+      // The China feed omits Tmp.pgr/Tmp.sfn from the global payload.
+      // Fill them so warframe-worldstate-parser can build the same model.
+      let tmp = {};
+      try {
+        tmp = raw.Tmp ? JSON.parse(raw.Tmp) : {};
+      } catch {
+        tmp = {};
+      }
+      tmp.pgr ||= { ts: raw.Time, en: '' };
+      tmp.sfn ||= {};
+      raw.Tmp = JSON.stringify(tmp);
+      rawText = JSON.stringify(raw);
+    }
+    return { raw, rawText, upstream };
   } finally {
     clearTimeout(timer);
   }
@@ -143,11 +168,11 @@ export function sanitizeWorldstateData(data) {
   return clone;
 }
 
-export async function loadOfficialWorldstate() {
-  const { rawText, upstream } = await fetchOfficialRaw();
+export async function loadOfficialWorldstate({ region = 'global' } = {}) {
+  const { rawText, upstream } = await fetchOfficialRaw({ region });
   const data = await parseOfficialWorldstate(rawText);
   if (!data || !data.timestamp) {
     throw new Error('official worldstate parser returned no timestamp');
   }
-  return { data, upstream };
+  return { data, upstream, region };
 }

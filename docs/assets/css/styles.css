@@ -464,6 +464,11 @@ img, svg {
   outline-offset: 2px;
 }
 
+.region-switch {
+  align-self: center;
+  margin-inline-start: 0.15rem;
+}
+
 .site-nav {
   max-width: var(--max-width);
   margin: 0 auto;
@@ -1606,6 +1611,12 @@ body.layout-editing {
   overflow-wrap: anywhere;
 }
 
+.darvo-original-price s {
+  text-decoration: line-through;
+  text-decoration-color: var(--text-muted);
+  text-decoration-thickness: 1.5px;
+}
+
 .module-countdown {
   margin-inline-start: auto;
   color: var(--text-muted);
@@ -2541,6 +2552,10 @@ body.layout-editing {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.4rem;
+}
+
+.archimedea-mission .faction-mark__text {
+  display: inline;
 }
 
 .archimedea-block {

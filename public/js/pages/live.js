@@ -384,7 +384,7 @@ function renderDarvo(model, i18n, loc) {
       ),
       el('dl', { class: 'stat-list' },
         el('div', {}, el('dt', { text: i18n.t('darvo.sale') }), el('dd', { text: `${i18n.formatNumber(model.darvo.salePrice)} ${i18n.t('darvo.platinum')}` })),
-        el('div', {}, el('dt', { text: i18n.t('darvo.original') }), el('dd', { class: 'muted', text: `${i18n.formatNumber(model.darvo.originalPrice)} ${i18n.t('darvo.platinum')}` })),
+        el('div', {}, el('dt', { text: i18n.t('darvo.original') }), el('dd', { class: 'muted darvo-original-price' }, el('s', { text: `${i18n.formatNumber(model.darvo.originalPrice)} ${i18n.t('darvo.platinum')}` }))),
         el('div', {}, el('dt', { text: i18n.t('darvo.stock') }), el('dd', { text: i18n.formatNumber(Math.max(0, model.darvo.total - model.darvo.sold)) })),
       ),
     )
@@ -541,7 +541,7 @@ function sideLabel(i18n, sideKey) {
 function resolveZarimanFaction(model, item, node = item?.node) {
   const location = String(node || '');
   const source = `${item?.faction || ''} ${item?.factionKey || ''}`;
-  if (!/zariman|扎里曼/i.test(location) || !/crossfire|双方交战|雙方交戰|多方交战|多方交戰/i.test(source)) {
+  if (!/zariman|扎里曼/i.test(location) || !/crossfire|双方交战|多方交战/i.test(source)) {
     return item;
   }
   const cycle = model.cycles?.find((entry) => entry.id === 'zariman');
@@ -793,25 +793,10 @@ function steelPathJobs(steelPath, loc) {
   return schedule
     ? schedule.nodes.map((job) => {
       const en = job.en || [];
-      const zh = job.zh || en;
-      const zhName = zh[0] || '';
-      const zhBase = zhName.split(' (')[0];
-      const name = loc.isZh && /[\u3400-\u9fff]/u.test(zhBase)
-        ? loc.normalizeChineseCopy(loc.simplify(zhName))
-        : loc.node(en[0] || zhName || job.id);
-      const rawType = loc.isZh ? (zh[1] || en[1] || '') : (en[1] || zh[1] || '');
-      let type = loc.missionType('', rawType);
-      if (loc.isZh) {
-        type = type
-          .replace(/\bOrokin\b\s*/gi, '奥罗金')
-          .replace(/\bSabotage\b/gi, '破坏')
-          .replace(/\s+/g, ' ')
-          .trim();
-      }
       return {
-        name,
-        type,
-        faction: loc.isZh ? (zh[2] || en[2] || '') : (en[2] || zh[2] || ''),
+        name: loc.node(en[0] || job.id || ''),
+        type: loc.missionType('', en[1] || ''),
+        faction: en[2] || '',
       };
     })
     : (steelPath.incursions?.jobs || []).map((job) => ({
@@ -903,8 +888,8 @@ function renderArchimedea(model, i18n, loc, kind) {
           el('span', { class: 'mission__index', text: String(index + 1).padStart(2, '0') }),
           badge(loc.missionType(mission.missionTypeKey, mission.missionType), 'blue'),
           kind === 'deep'
-            ? factionMark(loc, { factionKey: 'FC_MURMUR', faction: 'The Murmur' }, { className: 'muted' })
-            : factionMark(loc, resolveZarimanFaction(model, mission), { className: 'muted' }),
+            ? factionMark(loc, { factionKey: 'FC_MURMUR', faction: 'The Murmur' }, { className: 'badge badge--muted' })
+            : factionMark(loc, resolveZarimanFaction(model, mission), { className: 'badge badge--muted' }),
         ),
         mission.deviation.name ? (() => {
           const description = loc.conquest(kind, mission.deviation.key, 'description', mission.deviation.description);
@@ -988,7 +973,7 @@ function renderError(i18n, message) {
   );
 }
 
-export function createLivePage({ i18n, loc, model = null, meta = null, error = null, onRefresh }) {
+export function createLivePage({ i18n, loc, model = null, meta = null, error = null, region = 'global', onRefresh, onRegionChange }) {
   let currentModel = model;
   let currentMeta = meta;
   let currentError = error;
@@ -1057,6 +1042,28 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
     text: i18n.t('layout.close'),
   });
 
+  const regionSwitch = el('div', {
+    class: 'switch-group region-switch',
+    attrs: { role: 'group', 'aria-label': i18n.t('region.label') },
+  },
+    el('button', {
+      type: 'button',
+      dataset: { region: 'global' },
+      text: i18n.t('region.global'),
+      attrs: { 'aria-pressed': region === 'global' ? 'true' : 'false' },
+      class: region === 'global' ? 'is-active' : '',
+      onclick: () => onRegionChange?.('global'),
+    }),
+    el('button', {
+      type: 'button',
+      dataset: { region: 'cn' },
+      text: i18n.t('region.cn'),
+      attrs: { 'aria-pressed': region === 'cn' ? 'true' : 'false' },
+      class: region === 'cn' ? 'is-active' : '',
+      onclick: () => onRegionChange?.('cn'),
+    }),
+  );
+
   const layoutEditor = el('section', {
     class: 'layout-editor',
     id: 'layout-editor',
@@ -1084,6 +1091,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
       el('p', { class: 'eyebrow', text: i18n.t('live.eyebrow') }),
       el('div', { class: 'page-heading__title' },
         el('h1', { text: i18n.t('live.title') }),
+        regionSwitch,
       ),
       el('div', { class: 'page-heading__actions' }, refreshButton, serverStartHint, layoutButton),
     ),

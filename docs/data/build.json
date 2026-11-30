@@ -1,6 +1,10 @@
 {
-  "generatedAt": "2026-11-29T15:22:13.360Z",
+  "generatedAt": "2026-11-30T08:05:24.991Z",
   "buildLabel": "2026.10.28.09.54/8e7dGXr3Omgob8q-e55qeg",
   "fallback": false,
-  "source": "https://api.warframe.com/cdn/worldState.php"
+  "source": "https://api.warframe.com/cdn/worldState.php",
+  "regions": [
+    "global",
+    "cn"
+  ]
 }

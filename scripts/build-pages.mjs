@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { rollup } from 'rollup';
 import { minify } from 'terser';
 import {
+  CN_WORLDSTATE_URL,
   fetchOfficialRaw,
   OFFICIAL_WORLDSTATE_URL,
   parseOfficialWorldstate,
@@ -37,9 +38,9 @@ function parseArgs(argv) {
   return { out };
 }
 
-async function readExistingSnapshot(out) {
+async function readExistingSnapshot(out, fileName = 'worldstate.json') {
   try {
-    const text = await fs.readFile(path.join(out, 'data', 'worldstate.json'), 'utf8');
+    const text = await fs.readFile(path.join(out, 'data', fileName), 'utf8');
     const snapshot = JSON.parse(text);
     if (!snapshot?.data) throw new Error('missing worldstate snapshot data');
     return snapshot;
@@ -58,6 +59,10 @@ async function main() {
   let raw = null;
   let fetchedAt;
   let fallback = false;
+  let cnData = null;
+  let cnRaw = null;
+  let cnFetchedAt = null;
+  let cnFallback = false;
 
   try {
     console.log(`Fetching official worldstate: ${OFFICIAL_WORLDSTATE_URL}`);
@@ -73,6 +78,24 @@ async function main() {
     fetchedAt = existing.meta?.fetchedAt || new Date().toISOString();
     fallback = true;
     console.warn(`Official feed unavailable (${error.message}); reusing existing snapshot from ${out}`);
+  }
+
+  try {
+    console.log(`Fetching China worldstate: ${CN_WORLDSTATE_URL}`);
+    const fetched = await fetchOfficialRaw({ region: 'cn' });
+    cnRaw = fetched.raw;
+    cnFetchedAt = new Date().toISOString();
+    cnData = await parseOfficialWorldstate(fetched.rawText);
+  } catch (error) {
+    const existing = await readExistingSnapshot(out, 'worldstate-cn.json');
+    if (existing) {
+      cnData = existing.data;
+      cnFetchedAt = existing.meta?.fetchedAt || new Date().toISOString();
+      cnFallback = true;
+      console.warn(`China feed unavailable (${error.message}); reusing existing snapshot from ${out}`);
+    } else {
+      console.warn(`China feed unavailable (${error.message}); no static China snapshot written`);
+    }
   }
 
   await fs.rm(out, { recursive: true, force: true });
@@ -116,6 +139,7 @@ async function main() {
     meta: {
       fetchedAt,
       upstream: OFFICIAL_WORLDSTATE_URL,
+      region: 'global',
       static: true,
       fallback,
       buildLabel,
@@ -130,6 +154,29 @@ async function main() {
     'utf8',
   );
 
+  if (cnData) {
+    const cnBuildLabel = cnRaw?.BuildLabel || cnData.buildLabel || '';
+    const cnSnapshot = {
+      data: cnData,
+      meta: {
+        fetchedAt: cnFetchedAt,
+        upstream: CN_WORLDSTATE_URL,
+        region: 'cn',
+        static: true,
+        fallback: cnFallback,
+        buildLabel: cnBuildLabel,
+        parser: 'warframe-worldstate-parser',
+        dataLanguage: 'en',
+        localization: 'terms.zh.json',
+      },
+    };
+    await fs.writeFile(
+      path.join(out, 'data', 'worldstate-cn.json'),
+      `${JSON.stringify(cnSnapshot)}\n`,
+      'utf8',
+    );
+  }
+
   await fs.writeFile(
     path.join(out, 'data', 'build.json'),
     `${JSON.stringify({
@@ -137,6 +184,7 @@ async function main() {
       buildLabel,
       fallback,
       source: OFFICIAL_WORLDSTATE_URL,
+      regions: cnData ? ['global', 'cn'] : ['global'],
     }, null, 2)}\n`,
     'utf8',
   );
