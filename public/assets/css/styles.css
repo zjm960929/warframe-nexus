@@ -2934,11 +2934,6 @@ body.layout-editing {
   padding-inline: 0.65rem;
 }
 
-.arb-range-label {
-  color: var(--text-muted);
-  font-size: 0.84rem;
-}
-
 .arb-list-host {
   display: grid;
   gap: 0.9rem;
@@ -3626,11 +3621,9 @@ body.layout-editing {
   font-size: 1.05rem;
 }
 
-.riven-view-toggle {
-  flex: none;
-  min-height: 2.2rem;
-  padding: 0.35rem 0.7rem;
-  font-size: 0.78rem;
+.riven-mode-switch {
+  align-self: center;
+  margin-inline-start: 0.15rem;
 }
 
 @keyframes riven-stage-in {
@@ -4383,12 +4376,24 @@ body.layout-editing {
 }
 
 .riven-scan__retry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 100%;
+  height: 2.25rem;
   margin: 0;
+  overflow: hidden;
   color: var(--text-muted);
   font-size: 0.75rem;
   line-height: 1.5;
   text-align: center;
   visibility: hidden;
+}
+
+.riven-scan.is-busy .riven-scan__retry {
+  color: var(--accent);
+  visibility: visible;
 }
 
 .riven-scan.is-complete .riven-scan__retry {
@@ -4408,6 +4413,10 @@ body.layout-editing {
 
   .riven-scan__empty {
     min-height: 8.5rem;
+  }
+
+  .riven-scan__retry {
+    height: 3.375rem;
   }
 }
 

@@ -217,7 +217,7 @@ npm run build:standalone
 
 ## 发布
 
-当前版本为 **v0.8.2**。
+当前版本为 **v0.8.3**。
 
 1. 运行 `npm test`。
 2. 构建 `docs/` 与 `test.html`。
