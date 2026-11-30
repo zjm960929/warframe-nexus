@@ -60,6 +60,7 @@ async function cacheFirst(request, cacheName) {
 
 function isDataRequest(pathname) {
   return pathname.endsWith('/data/worldstate.json')
+    || pathname.endsWith('/data/worldstate-cn.json')
     || pathname.endsWith('/data/terms.zh.json');
 }
 

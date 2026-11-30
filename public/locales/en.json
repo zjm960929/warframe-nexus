@@ -393,5 +393,8 @@
   "pwa.updateLater": "Later",
   "pwa.updateRegion": "App update",
   "pwa.updating": "Updating…",
-  "pwa.updateFailed": "Update failed. Try again later."
+  "pwa.updateFailed": "Update failed. Try again later.",
+  "region.label": "Server",
+  "region.global": "Global",
+  "region.cn": "China"
 }

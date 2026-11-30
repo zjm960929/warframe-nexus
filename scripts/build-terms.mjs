@@ -473,12 +473,6 @@ function main() {
     if (!nodes[key]) nodes[key] = row.zh;
   }
 
-  const charMapPath = path.join(ROOT, 'public', 'data', 'zh-hant-map.json');
-  let charMap = {};
-  if (fs.existsSync(charMapPath)) {
-    charMap = JSON.parse(fs.readFileSync(charMapPath, 'utf8'));
-  }
-
   const output = {
     meta: {
       generatedAt: new Date().toISOString(),
@@ -528,7 +522,6 @@ function main() {
       'Enemy Elemental Enhancement': '敌人元素强化',
       'Enemy Physical Enhancement': '敌人物理强化',
     },
-    charMap,
   };
 
   fs.mkdirSync(path.dirname(args.out), { recursive: true });
@@ -539,7 +532,6 @@ function main() {
   console.log(`  mission types: ${Object.keys(missionTypes).length}`);
   console.log(`  bounty types: ${Object.keys(bountyTypes).length}`);
   console.log(`  nodes: ${Object.keys(nodes).length}`);
-  console.log(`  char map: ${Object.keys(charMap).length}`);
   console.log(`  size: ${(size / 1024).toFixed(1)} KiB`);
 }
 

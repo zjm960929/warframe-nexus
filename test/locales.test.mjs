@@ -50,7 +50,7 @@ test('term dictionary has the expected core maps', () => {
   assert.equal(terms.strings['mutagen mass'], '突变原聚合物');
   assert.equal(terms.conquest.conditions.EMPBlackHole.name, '迷人弧犬');
   assert.equal(terms.bountyTypes['cleanse the land'], '清净之地');
-  assert.ok(Object.keys(terms.charMap).length > 0);
+  assert.equal(terms.charMap, undefined);
 });
 
 test('term dictionary contains no unresolved placeholder values', () => {

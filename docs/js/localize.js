@@ -40,17 +40,11 @@ export function createLocalizer(lang, terms) {
   const elements = data.elements || {};
   const modifierBases = data.modifierBases || {};
   const modifierFlavors = data.modifierFlavors || {};
-  const charMap = data.charMap || {};
   const templateEntries = Object.values(data.templates || {});
   const conquestData = data.conquest || { conditions: {}, lab: {}, hex: {}, personal: {} };
 
-  function simplify(value) {
-    if (!isZh || !value) return String(value ?? '');
-    let output = '';
-    for (const char of String(value)) {
-      output += charMap[char] || char;
-    }
-    return output;
+  function fallbackText(value) {
+    return String(value ?? '');
   }
 
   function normalizeChineseCopy(value) {
@@ -79,7 +73,7 @@ export function createLocalizer(lang, terms) {
     const hit = strings[key]
       || strings[withoutTerminalPunctuation]
       || strings[`${withoutTerminalPunctuation}.`];
-    return hit ? normalizeChineseCopy(simplify(hit)) : null;
+    return hit ? normalizeChineseCopy(fallbackText(hit)) : null;
   }
 
   function template(value) {
@@ -107,7 +101,7 @@ export function createLocalizer(lang, terms) {
       if (!match) continue;
       let index = 1;
       const translated = entry.zh.replace(/(\|[A-Za-z0-9_]+\||\{[^}]+\})/g, () => match[index++] || '');
-      if (hasCjk(translated)) return normalizeChineseCopy(simplify(translated));
+      if (hasCjk(translated)) return normalizeChineseCopy(fallbackText(translated));
     }
     return null;
   }
@@ -117,14 +111,14 @@ export function createLocalizer(lang, terms) {
     if (!isZh) return text.replace(/\(Veil\)/g, '(Veil Proxima)');
     const match = /^(.*?)\s*[（(]([^）)]+)[）)]\s*$/.exec(text);
     if (!match) {
-      return nodes[normalizeKey(text)] || exact(text) || simplify(text);
+      return nodes[normalizeKey(text)] || exact(text) || fallbackText(text);
     }
     const base = match[1].trim();
     const region = match[2].trim();
-    const translatedBase = nodes[normalizeKey(base)] || exact(base) || simplify(base);
+    const translatedBase = nodes[normalizeKey(base)] || exact(base) || fallbackText(base);
     const regionKey = /^(veil|面纱)$/i.test(region) ? 'Veil Proxima' : normalizeKey(region);
     const translatedRegion = regions[regionKey] || regions[region]
-      || REGION_ALIASES.get(regionKey) || exact(regionKey) || simplify(regionKey);
+      || REGION_ALIASES.get(regionKey) || exact(regionKey) || fallbackText(regionKey);
     return `${translatedBase}（${translatedRegion}）`;
   }
 
@@ -156,7 +150,7 @@ export function createLocalizer(lang, terms) {
     const blueprint = /^(.+?)\s+Blueprint$/i.exec(text);
     if (blueprint) {
       const base = blueprint[1];
-      const translated = exact(base) || component(base) || simplify(base);
+      const translated = exact(base) || component(base) || fallbackText(base);
       const suffix = suffixes.Blueprint || '蓝图';
       return `${translated}${/[A-Za-z0-9]$/.test(translated) ? ' ' : ''}${suffix}`;
     }
@@ -178,7 +172,7 @@ export function createLocalizer(lang, terms) {
     const plural = exact(`${text}s`) || exact(text.replace(/y$/i, 'ies'));
     if (plural) return plural;
 
-    return simplify(text);
+    return fallbackText(text);
   }
 
   function missionType(key, fallback = '') {
@@ -186,7 +180,7 @@ export function createLocalizer(lang, terms) {
     const dark = /^Dark Sector\s+/i.test(fallback);
     const base = dark ? fallback.replace(/^Dark Sector\s+/i, '') : fallback;
     let value = missionTypes[key] || '';
-    if (!value) value = text(base) || node(base) || simplify(base || key) || '';
+    if (!value) value = text(base) || node(base) || fallbackText(base || key) || '';
     value = value.trim();
     if (dark && value) {
       const prefix = exact('Dark Sector') || '黑暗地带';
@@ -197,22 +191,22 @@ export function createLocalizer(lang, terms) {
 
   function faction(key, fallback = '') {
     if (!isZh) return fallback || key || '';
-    return factions[key] || factions[fallback] || exact(key) || simplify(fallback || key);
+    return factions[key] || factions[fallback] || exact(key) || fallbackText(fallback || key);
   }
 
   function syndicate(key, fallback = '') {
     if (!isZh) return fallback || key || '';
-    return syndicates[key] || exact(key) || simplify(fallback || key);
+    return syndicates[key] || exact(key) || fallbackText(fallback || key);
   }
 
   function tier(key, fallback = '') {
     if (!isZh) return fallback || key || '';
-    return tiers[key] || exact(fallback) || simplify(fallback || key);
+    return tiers[key] || exact(fallback) || fallbackText(fallback || key);
   }
 
   function state(key) {
     if (!isZh) return key;
-    return states[key] || simplify(key);
+    return states[key] || fallbackText(key);
   }
 
   function modifier(value) {
@@ -227,13 +221,19 @@ export function createLocalizer(lang, terms) {
     };
     const alias = aliases[normalizeKey(text)];
     if (alias) return exact(alias) || text;
+    const restriction = /^Weapon Restriction:\s*(.+)$/i.exec(text);
+    if (restriction) {
+      const weapon = exact(restriction[1].replace(/\s+Only$/i, '').trim())
+        || fallbackText(restriction[1].replace(/\s+Only$/i, '').trim());
+      return `仅限${weapon}`;
+    }
     const match = /^(Enemy (?:Elemental|Physical) Enhancement):\s*(.+)$/i.exec(text);
     if (match) {
       const base = modifierBases[match[1]] || match[1];
       const element = elements[match[2]] || match[2];
       return `${base}：${element}`;
     }
-    return simplify(text);
+    return fallbackText(text);
   }
 
   function modifierFlavor(value) {
@@ -245,6 +245,15 @@ export function createLocalizer(lang, terms) {
       'enhanced enemy armor': 'augmented enemy armor',
       'enhanced enemy shields': 'augmented enemy shields',
     };
+    const restriction = /^Weapon Restriction:\s*(.+)$/i.exec(text);
+    if (restriction) {
+      const weapon = exact(restriction[1].replace(/\s+Only$/i, '').trim())
+        || fallbackText(restriction[1].replace(/\s+Only$/i, '').trim());
+      const weaponFlavor = modifierFlavors['|weapon_type| only'];
+      if (weaponFlavor) {
+        return normalizeChineseCopy(fallbackText(weaponFlavor).replace(/\|WEAPON_TYPE\|/gi, weapon));
+      }
+    }
     let flavor = modifierFlavors[aliases[key] || key];
     if (!flavor) return null;
     if (detail) {
@@ -252,13 +261,22 @@ export function createLocalizer(lang, terms) {
         .replace(/\|DAMAGE_TYPE\|/gi, elements[detail] || detail)
         .replace(/\|WEAPON_TYPE\|/gi, detail);
     }
-    return normalizeChineseCopy(simplify(flavor));
+    return normalizeChineseCopy(fallbackText(flavor));
   }
+
+  const nightwaveAliases = new Map([
+    [
+      'open one of each era/tier of relic (lith, meso, neo, axi)',
+      '开启每个类型的遗物（古纪、前纪、中纪、后纪）。',
+    ],
+  ]);
 
   function sentence(value) {
     const raw = String(value || '').trim();
+    const alias = nightwaveAliases.get(normalizeKey(raw).replace(/[.!?]+$/, ''));
+    if (isZh && alias) return alias;
     const translated = isZh ? (exact(raw) || template(raw)) : null;
-    const text = normalizeChineseCopy(translated || simplify(raw));
+    const text = normalizeChineseCopy(translated || fallbackText(raw));
     if (!text) return '';
     if (/[\u3002\uFF01\uFF1F\u2026\u201D]$/.test(text)) return text;
     return /[\u3400-\u9fff]/u.test(text) ? `${text}\u3002` : `${text}.`;
@@ -269,9 +287,9 @@ export function createLocalizer(lang, terms) {
     if (!text) return '';
     if (!/\|[^|]+\|/.test(text)) return text;
 
-    const fallbackText = String(fallback || '');
-    const percent = fallbackText.match(/-?\d+(?:\.\d+)?\s*%/);
-    const number = fallbackText.match(/-?\d+(?:\.\d+)?/);
+    const fallbackValue = String(fallback || '');
+    const percent = fallbackValue.match(/-?\d+(?:\.\d+)?\s*%/);
+    const number = fallbackValue.match(/-?\d+(?:\.\d+)?/);
     const value = percent ? percent[0].replace(/\s*%$/, '') : number ? number[0] : '';
 
     if (!value) {
@@ -289,7 +307,7 @@ export function createLocalizer(lang, terms) {
     if (!isZh) return text;
     const vault = /^Isolation Vault Chamber ([A-C])$/i.exec(text);
     if (vault) return `隔离库（Chamber ${vault[1].toUpperCase()}）`;
-    return bountyTypes[normalizeKey(text)] || exact(text) || simplify(text);
+    return bountyTypes[normalizeKey(text)] || exact(text) || fallbackText(text);
   }
 
   function conquest(kind, key, field = 'name', fallback = '') {
@@ -321,7 +339,7 @@ export function createLocalizer(lang, terms) {
     const raw = String(value ?? '').trim();
     if (!raw) return '';
     if (!isZh) return raw;
-    if (hasCjk(raw)) return normalizeChineseCopy(simplify(raw));
+    if (hasCjk(raw)) return normalizeChineseCopy(fallbackText(raw));
     const direct = exact(raw);
     if (direct) return direct;
     const templated = template(raw);
@@ -330,7 +348,7 @@ export function createLocalizer(lang, terms) {
     if (/^\d+\s*[xX]\s+/.test(raw) || /\bBlueprint\b/i.test(raw) || /\bRelic\b/i.test(raw)) {
       return item(raw);
     }
-    return normalizeChineseCopy(simplify(raw));
+    return normalizeChineseCopy(fallbackText(raw));
   }
 
   function reward(rewardValue) {
@@ -352,7 +370,6 @@ export function createLocalizer(lang, terms) {
     lang,
     terms: data,
     isZh,
-    simplify,
     exact,
     node,
     item,
