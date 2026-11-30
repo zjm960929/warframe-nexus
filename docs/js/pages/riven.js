@@ -198,11 +198,32 @@ export function createRivenPage({ i18n }) {
   const top = el('div', { class: 'riven-top' });
   const tables = el('div', { class: 'riven-tables', hidden: true });
   const stage = el('div', { class: 'riven-stage' }, top, tables);
+  const modeSwitch = el('div', {
+    class: 'switch-group riven-mode-switch',
+    attrs: { role: 'group', 'aria-label': i18n.t('riven.mode') },
+  },
+    el('button', {
+      type: 'button',
+      dataset: { mode: 'analysis' },
+      text: i18n.t('riven.analysis.title'),
+      class: 'is-active',
+      attrs: { 'aria-pressed': 'true' },
+      onclick: () => setViewerOpen(false),
+    }),
+    el('button', {
+      type: 'button',
+      dataset: { mode: 'viewer' },
+      text: i18n.t('riven.tableViewerTitle'),
+      attrs: { 'aria-pressed': 'false' },
+      onclick: () => setViewerOpen(true),
+    }),
+  );
   const page = el('div', { class: 'riven-page' },
     el('div', { class: 'page-heading' },
       el('p', { class: 'eyebrow', text: i18n.t('riven.eyebrow') }),
       el('div', { class: 'page-heading__title' },
         el('h1', { text: i18n.t('riven.title') }),
+        modeSwitch,
       ),
     ),
     stage,
@@ -221,6 +242,11 @@ export function createRivenPage({ i18n }) {
     analysisResultPanel.hidden = open;
     tableViewerPanel.hidden = !open;
     tableViewerMode = open;
+    for (const button of modeSwitch.querySelectorAll('[data-mode]')) {
+      const active = button.dataset.mode === (open ? 'viewer' : 'analysis');
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
     renderTables();
     requestAnimationFrame(() => {
       (open ? viewerTitle : analysisTitle).focus({ preventScroll: true });
@@ -518,19 +544,12 @@ export function createRivenPage({ i18n }) {
     text: i18n.t('riven.analysis.title'),
     attrs: { tabindex: '-1' },
   });
-  const openViewerButton = el('button', {
-    type: 'button',
-    class: 'button button--ghost riven-view-toggle',
-    text: i18n.t('riven.viewer.open'),
-    attrs: { 'aria-controls': 'riven-table-viewer' },
-    onclick: () => setViewerOpen(true),
-  });
   const analysisSection = el('section', {
     id: 'riven-analysis-panel',
     class: 'panel riven-analysis',
     attrs: { 'aria-labelledby': 'riven-analysis-title' },
   },
-    el('div', { class: 'riven-panel-head' }, analysisTitle, openViewerButton),
+    el('div', { class: 'riven-panel-head' }, analysisTitle),
     analysisForm,
   );
   const analysisResultPanel = el('section', {
@@ -599,20 +618,13 @@ export function createRivenPage({ i18n }) {
     text: i18n.t('riven.tableViewerTitle'),
     attrs: { tabindex: '-1' },
   });
-  const backToAnalysisButton = el('button', {
-    type: 'button',
-    class: 'button button--ghost riven-view-toggle',
-    text: i18n.t('riven.viewer.back'),
-    attrs: { 'aria-controls': 'riven-analysis-panel' },
-    onclick: () => setViewerOpen(false),
-  });
   const tableViewerPanel = el('section', {
     id: 'riven-table-viewer',
     class: 'panel riven-table-viewer',
     hidden: true,
     attrs: { 'aria-labelledby': 'riven-table-viewer-title' },
   },
-    el('div', { class: 'riven-panel-head' }, viewerTitle, backToAnalysisButton),
+    el('div', { class: 'riven-panel-head' }, viewerTitle),
     el('div', { class: 'riven-table-viewer__controls' },
       el('label', { class: 'riven-field', for: 'riven-viewer-type' },
         el('span', { class: 'label', text: i18n.t('riven.type') }),
@@ -1060,6 +1072,8 @@ export function createRivenPage({ i18n }) {
     scanPreviewImage.src = '';
     scanPreviewImage.hidden = true;
     scanPreview.hidden = true;
+    scanRetry.textContent = i18n.t('riven.scan.retryHint');
+    scanRetry.classList.remove('is-analyzing');
     scanRetry.hidden = false;
     scanEmpty.hidden = false;
     scanPanel.classList.remove('is-busy', 'is-complete', 'is-dragging');
@@ -1208,6 +1222,8 @@ export function createRivenPage({ i18n }) {
     scanPreviewImage.src = URL.createObjectURL(file);
     scanPreviewImage.hidden = false;
     scanPreview.hidden = false;
+    scanRetry.textContent = i18n.t('riven.scan.analyzing');
+    scanRetry.classList.add('is-analyzing');
     scanEmpty.hidden = true;
     scanStatusText('riven.scan.recognizing');
     scanPanel.classList.add('is-busy');
@@ -1265,11 +1281,15 @@ export function createRivenPage({ i18n }) {
       }
       scanStatus.textContent = i18n.t('riven.scan.applied', { count });
       scanStatus.classList.remove('is-error');
+      scanRetry.textContent = i18n.t('riven.scan.retryHint');
+      scanRetry.classList.remove('is-analyzing');
       scanRetry.hidden = false;
       scanPanel.classList.add('is-complete');
     } catch {
       scanStatusText('riven.scan.failed', {}, true);
     } finally {
+      scanRetry.textContent = i18n.t('riven.scan.retryHint');
+      scanRetry.classList.remove('is-analyzing');
       scanPanel.classList.remove('is-busy');
       scanPanel.setAttribute('aria-busy', 'false');
       scanFile.value = '';

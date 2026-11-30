@@ -84,7 +84,6 @@ export function createArbitrationPage({ i18n, loc, schedule = null, error = null
 
   const currentHost = el('div', { class: 'arb-current-host' });
   const listHost = el('div', { class: 'arb-list-host' });
-  const rangeLabel = el('p', { class: 'arb-range-label' });
 
   const dateInput = el('input', {
     type: 'date',
@@ -167,7 +166,6 @@ export function createArbitrationPage({ i18n, loc, schedule = null, error = null
     currentHost,
     el('section', { class: 'panel arb-schedule-panel', attrs: { 'aria-label': i18n.t('arbitration.title') } },
       controls,
-      rangeLabel,
       listHost,
     ),
   );
@@ -241,26 +239,6 @@ export function createArbitrationPage({ i18n, loc, schedule = null, error = null
         )
         : null,
     ));
-  }
-
-  function renderRange() {
-    const end = addLocalDays(anchor, rangeDays);
-    const dateRangeSeparator = i18n.lang === 'zh' ? '至 ' : ' – ';
-    rangeLabel.textContent = `${i18n.formatDateTime(anchor, {
-      weekday: 'short',
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: undefined,
-      minute: undefined,
-    })}${dateRangeSeparator}${i18n.formatDateTime(end, {
-      weekday: 'short',
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: undefined,
-      minute: undefined,
-    })}`;
   }
 
   function populateFilters() {
@@ -360,7 +338,6 @@ export function createArbitrationPage({ i18n, loc, schedule = null, error = null
 
   function renderAll() {
     renderCurrent();
-    renderRange();
     populateFilters();
     renderList();
   }
@@ -368,7 +345,6 @@ export function createArbitrationPage({ i18n, loc, schedule = null, error = null
   function setAnchor(next) {
     anchor = startOfLocalDay(next);
     dateInput.value = dateInputValue(anchor);
-    renderRange();
     renderList();
   }
 
@@ -381,7 +357,6 @@ export function createArbitrationPage({ i18n, loc, schedule = null, error = null
   todayButton.addEventListener('click', () => setAnchor(new Date()));
   rangeSelect.addEventListener('change', () => {
     rangeDays = Number(rangeSelect.value) || 3;
-    renderRange();
     renderList();
   });
   typeSelect.addEventListener('change', () => {

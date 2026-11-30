@@ -34,7 +34,7 @@ export async function fetchOfficialRaw({ region = 'global', timeoutMs = DEFAULT_
     const response = await fetch(upstream, {
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'warframe-nexus/0.8.2 (community fan utility)',
+        'User-Agent': 'warframe-nexus/0.8.3 (community fan utility)',
       },
       signal: controller.signal,
       cache: 'no-store',
