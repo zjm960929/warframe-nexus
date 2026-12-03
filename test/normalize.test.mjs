@@ -430,6 +430,46 @@ test('void trader shows the next arrival when it is not active', () => {
   assert.equal(model.voidTrader.activation, '2026-11-27T14:00:00.000Z');
 });
 
+test('event details normalize rewards, jobs, progress, and locations', () => {
+  const model = normalizeWorldstate({
+    events: [{
+      id: 'razorback',
+      activation: '2026-11-24T00:00:00.000Z',
+      expiry: '2026-11-26T00:00:00.000Z',
+      description: 'Razorback Armada',
+      tooltip: 'A Corpus armada threatens the relay.',
+      node: 'Birog',
+      victimNode: 'Kronia Relay (Saturn)',
+      faction: 'Corpus',
+      health: 91.09,
+      currentScore: 0,
+      maximumScore: 3,
+      rewards: [{
+        items: ['Orokin Catalyst'],
+        credits: 200000,
+      }],
+      jobs: [{
+        type: 'Razorback',
+        enemyLevels: [20, 30],
+        standingStages: [100, 200],
+        minMR: 5,
+      }],
+      archwingDrops: ['Cryptographic ALU'],
+      affiliatedWith: 'Ostrons',
+    }],
+  }, NOW);
+  const event = model.events[0];
+  assert.equal(event.progress, 91.09);
+  assert.equal(event.rewardCredits, 200000);
+  assert.equal(event.rewards[0].label, 'Orokin Catalyst');
+  assert.equal(event.jobs[0].minLevel, 20);
+  assert.equal(event.jobs[0].maxStanding, 200);
+  assert.equal(event.node, 'Kronia Relay (Saturn)');
+  assert.equal(event.victimNode, 'Kronia Relay (Saturn)');
+  assert.equal(event.extraDrops[0], 'Cryptographic ALU');
+  assert.deepEqual(event.score, { current: 0, max: 3 });
+});
+
 test('bounties keep configured regions and sort rewards by rarity', () => {
   const model = normalizeWorldstate(fixture(), NOW);
   assert.equal(model.bounties.length, 6);
