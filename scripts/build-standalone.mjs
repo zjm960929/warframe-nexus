@@ -109,6 +109,26 @@ async function main() {
     await bundle.close();
   }
 
+  for (const file of ['ducats.png', 'credits.png', 'steel-essence.png']) {
+    const icon = await fs.readFile(
+      path.join(PUBLIC_DIR, 'assets', 'icons', 'currency', file),
+    );
+    code = code.replaceAll(
+      `./assets/icons/currency/${file}`,
+      `data:image/png;base64,${icon.toString('base64')}`,
+    );
+  }
+
+  const simarisIconDir = path.join(PUBLIC_DIR, 'assets', 'icons', 'simaris');
+  const simarisIcons = {};
+  for (const file of await fs.readdir(simarisIconDir)) {
+    if (!file.endsWith('.png')) continue;
+    const icon = await fs.readFile(path.join(simarisIconDir, file));
+    const dataUri = `data:image/png;base64,${icon.toString('base64')}`;
+    simarisIcons[file] = dataUri;
+    code = code.replaceAll(`./assets/icons/simaris/${file}`, dataUri);
+  }
+
   const embedded = {
     locales: { zh: zhLocale, en: enLocale },
     terms,
@@ -117,6 +137,7 @@ async function main() {
       global: snapshot,
       ...(cnSnapshot ? { cn: cnSnapshot } : {}),
     },
+    simarisIcons,
     arbitration: {
       csv: arbitrationCsv,
       nodes: arbitrationNodes,

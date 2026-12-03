@@ -380,6 +380,56 @@ test('fissures are ordered by era within each group', () => {
   );
 });
 
+test('void trader, Sentient anomaly, Simaris, and global boosts normalize', () => {
+  const raw = {
+    voidTraders: [{
+      character: 'Baro Ki\'Teer',
+      location: 'Larunda Relay (Mercury)',
+      activation: '2026-11-24T14:00:00.000Z',
+      expiry: '2026-11-26T14:00:00.000Z',
+      inventory: [{ item: 'Primed Continuity', ducats: 350, credits: 100000 }],
+    }],
+    sentientOutposts: {
+      active: true,
+      activation: '2026-11-24T23:30:00.000Z',
+      expiry: '2026-11-25T00:30:00.000Z',
+      mission: { node: 'Nsu Grid (Veil)', faction: 'Grineer', type: 'Skirmish' },
+    },
+    simaris: { target: 'Guardsman', isTargetActive: false },
+    globalUpgrades: [{
+      id: 'boost-1',
+      upgrade: 'Resource Drop Chance',
+      operation: 'Multiply',
+      operationSymbol: 'x',
+      upgradeOperationValue: 2,
+      activation: '2026-11-24T00:00:00.000Z',
+      expiry: '2026-11-26T00:00:00.000Z',
+    }],
+  };
+  const model = normalizeWorldstate(raw, NOW);
+  assert.equal(model.voidTrader.active, true);
+  assert.equal(model.voidTrader.inventory[0].name, 'Primed Continuity');
+  assert.equal(model.sentientOutpost.node, 'Nsu Grid (Veil)');
+  assert.equal(model.simaris.target, 'Guardsman');
+  assert.equal(model.simaris.end, '2026-11-26T00:00:00.000Z');
+  assert.equal(model.globalUpgrades[0].value, 2);
+  assert.equal(model.globalUpgrades[0].end, '2026-11-26T00:00:00.000Z');
+});
+
+test('void trader shows the next arrival when it is not active', () => {
+  const model = normalizeWorldstate({
+    voidTraders: [{
+      character: 'Baro Ki\'Teer',
+      location: 'Larunda Relay (Mercury)',
+      activation: '2026-11-27T14:00:00.000Z',
+      expiry: '2026-11-29T14:00:00.000Z',
+      inventory: [],
+    }],
+  }, NOW);
+  assert.equal(model.voidTrader.active, false);
+  assert.equal(model.voidTrader.activation, '2026-11-27T14:00:00.000Z');
+});
+
 test('bounties keep configured regions and sort rewards by rarity', () => {
   const model = normalizeWorldstate(fixture(), NOW);
   assert.equal(model.bounties.length, 6);

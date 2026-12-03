@@ -112,6 +112,17 @@ function toggleField(id, leftLabel, rightLabel, labelText, checked, onChange) {
   return { node, input, sync: () => {} };
 }
 
+const MELEE_STAT_TYPES = new Set(['melee', 'zaw']);
+
+function statLabel(i18n, tag, type) {
+  const meta = statMeta(tag);
+  if (!meta) return '';
+  if (meta.key === 'fireRate' && MELEE_STAT_TYPES.has(type)) {
+    return i18n.t('riven.stat.attackSpeed');
+  }
+  return i18n.t(`riven.stat.${meta.key}`);
+}
+
 function analysisUnit(tag) {
   const kind = statMeta(tag)?.kind;
   if (kind === 'multiplier') return 'x';
@@ -339,7 +350,7 @@ export function createRivenPage({ i18n }) {
           class: selectedTags.has(tag) ? 'is-selected' : null,
           dataset: { tag },
         },
-          el('th', { scope: 'row', text: i18n.t(`riven.stat.${statMeta(tag).key}`) }),
+          el('th', { scope: 'row', text: statLabel(i18n, tag, config.type) }),
           el('td', {
             class: 'riven-table__num',
             text: minValue,
@@ -755,7 +766,7 @@ export function createRivenPage({ i18n }) {
       for (const tag of list) {
         group.append(el('option', {
           value: tag,
-          text: i18n.t(`riven.stat.${statMeta(tag).key}`),
+          text: statLabel(i18n, tag, analysisType.value),
         }));
       }
       select.append(group);
@@ -986,7 +997,13 @@ export function createRivenPage({ i18n }) {
     const labels = [];
     for (const tag of Object.keys(statsForType(type))) {
       const meta = statMeta(tag);
-      if (meta) labels.push([i18n.t(`riven.stat.${meta.key}`), tag]);
+      if (meta) {
+        const label = statLabel(i18n, tag, type);
+        labels.push([label, tag]);
+        if (meta.key === 'fireRate' && MELEE_STAT_TYPES.has(type)) {
+          labels.push([i18n.t('riven.stat.fireRate'), tag]);
+        }
+      }
     }
     return labels;
   }
@@ -1087,7 +1104,8 @@ export function createRivenPage({ i18n }) {
     const message = i18n.t(key, variables);
     if (error) {
       if (typeof window.alert === 'function') window.alert(message);
-      resetScanPanel();
+      if (key === 'riven.scan.noStats') resetAnalysis();
+      else resetScanPanel();
       return;
     }
     scanStatus.textContent = message;
@@ -1632,7 +1650,7 @@ export function createRivenPage({ i18n }) {
       const averageLabel = i18n.t('riven.average');
       const analysisLabel = i18n.t('riven.analysis.analysis');
       return el('tr', { class: stat.negative ? 'is-negative' : null },
-        el('th', { scope: 'row', text: i18n.t(`riven.stat.${statMeta(stat.tag).key}`) }),
+        el('th', { scope: 'row', text: statLabel(i18n, stat.tag, analysisType.value) }),
         el('td', {
           class: 'riven-table__num',
           text: stat.input,

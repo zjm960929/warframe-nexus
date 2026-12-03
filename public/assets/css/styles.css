@@ -973,6 +973,17 @@ img, svg {
   gap: 0.25rem;
 }
 
+.section-heading__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.section-heading__title h2 {
+  margin: 0;
+}
+
 .module-actions {
   display: flex;
   flex: none;
@@ -1233,6 +1244,10 @@ img, svg {
   background: var(--ok);
 }
 
+.live-dot--danger {
+  background: var(--danger);
+}
+
 .live-body {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -1241,7 +1256,13 @@ img, svg {
   align-items: start;
 }
 
-.live-body > .inline-warning {
+.live-body.is-fixed {
+  grid-auto-rows: auto;
+}
+
+.live-body > .inline-warning,
+.live-body > .loading-panel,
+.live-body > .error-panel {
   grid-column: 1 / -1;
 }
 
@@ -1305,7 +1326,39 @@ img, svg {
 .layout-editor__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
+}
+
+.layout-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.2rem 0.25rem 0.2rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+}
+
+.layout-mode > .label {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.layout-mode-switch {
+  flex: none;
+  min-height: 2rem;
+  padding: 2px;
+  background: var(--surface);
+}
+
+.layout-mode-switch button {
+  min-height: 1.8rem;
+  padding: 0.2rem 0.52rem;
+  font-size: 0.74rem;
 }
 
 .layout-list {
@@ -1399,6 +1452,46 @@ body.layout-editing {
   min-width: 0;
   font-size: 0.84rem;
   font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .layout-editor__actions {
+    display: grid;
+    flex: 1 1 100%;
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+
+  .layout-mode {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .layout-editor__actions .button {
+    width: 100%;
+    padding-inline: 0.45rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .layout-item {
+    display: grid;
+    grid-template-columns: 1.6rem 1.7rem minmax(0, 1fr) auto auto;
+    gap: 0.4rem;
+  }
+
+  .layout-item__name {
+    flex: none;
+  }
+
+  .layout-width {
+    margin-inline-start: 0;
+  }
+
+  .layout-visibility {
+    padding-inline: 0.45rem;
+    white-space: nowrap;
+  }
 }
 
 .layout-width {
@@ -1615,6 +1708,189 @@ body.layout-editing {
   text-decoration: line-through;
   text-decoration-color: var(--text-muted);
   text-decoration-thickness: 1.5px;
+}
+
+/* Void Trader */
+
+.void-trader {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.void-trader__head,
+.simaris-target__head,
+.global-boost,
+.sentient-anomaly__location,
+.sentient-anomaly__badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.sentient-anomaly__location .label {
+  flex: none;
+}
+
+.void-trader__head h3,
+.sentient-anomaly__node {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.trader-inventory {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trader-inventory li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.trader-inventory__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.trader-prices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.18rem;
+  margin-inline-start: auto;
+}
+
+.trader-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.trader-price--ducats {
+  color: #d8b56a;
+}
+
+.trader-price--credits {
+  color: #b4c2cf;
+}
+
+.currency-icon {
+  display: block;
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+  object-fit: contain;
+}
+
+.currency-icon--ducats,
+.currency-icon--credits,
+.currency-icon--steel {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 45%));
+}
+
+/* Sentient anomaly and Simaris */
+
+.sentient-anomaly,
+.simaris-target {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.sentient-anomaly__timer,
+.simaris-target__timer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.simaris-target__head {
+  align-items: center;
+}
+
+.simaris-target__image {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  flex: none;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.simaris-target__identity {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.simaris-target__identity strong {
+  font-size: 1.15rem;
+}
+
+.simaris-target__locations {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.simaris-target__places {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  color: var(--text);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+/* Global boosts live inside the events module. */
+
+.global-boosts {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.global-boosts__title {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.global-boosts__list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.global-boost {
+  justify-content: space-between;
+}
+
+.global-boost__label {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem;
 }
 
 .module-countdown {
@@ -2481,6 +2757,9 @@ body.layout-editing {
 }
 
 .steel-path-item__cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   flex: none;
   color: var(--text-muted);
   font-size: 0.72rem;
@@ -2612,6 +2891,10 @@ body.layout-editing {
 .arb-current-host {
   display: grid;
   gap: 1rem;
+}
+
+.arb-current-host > .loading-panel {
+  width: 100%;
 }
 
 .arb-current-panel {

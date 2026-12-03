@@ -56,4 +56,5 @@ test('Chinese dates and numbers follow the house style', () => {
   assert.match(i18n.formatDateTime(new Date()), /^\d{4} 年 \d{1,2} 月 \d{1,2} 日 \d{2}:\d{2}$/);
   assert.equal(i18n.formatNumber(10000), '10000');
   assert.equal(i18n.formatNumber(4500), '4500');
+  assert.equal(i18n.formatNumber(1234567), '1234567');
 });

@@ -41,11 +41,23 @@ test('Nightwave titles and challenge templates match official punctuation', () =
     loc.sentence('Kill 20 enemies while riding a K-Drive, Kaithe, Velocipod or Merulina..'),
     '骑乘 K 式悬浮板、绝灵骥、迅敏节虫或原子摩托车时击杀 20 名敌人。',
   );
+  assert.equal(
+    loc.sentence('Deploy a Glyph while in a mission.'),
+    '在任务中设置一枚浮印。',
+  );
 });
 
 test('Zariman node names resolve through the official Zariman namespace', () => {
   assert.equal(loc.node('Everview Arc (Zariman)'), '永视弧域（扎里曼号）');
   assert.equal(loc.node('Tuvul Commons (扎里曼)'), '涂沃主厅（扎里曼）');
+});
+
+test('official names and grouped numbers stay localized and ungrouped', () => {
+  assert.equal(loc.text('Lenz'), '\u695e\u6b21\u5f13');
+  assert.equal(loc.text('Captain Vor'), '\u6c83\u5c14\u4e0a\u5c09');
+  assert.equal(loc.text('Razorback Armada'), '\u5229\u5203\u8c7a\u72fc\u8230\u961f');
+  assert.doesNotMatch(loc.item('50,000 Kuva'), /\d,\d/);
+  assert.doesNotMatch(loc.item('1,234,567 Credits'), /\d,\d/);
 });
 
 test('Sortie weapon restrictions and Nightwave relic copy use official Chinese', () => {
@@ -67,8 +79,8 @@ test('invasion component names resolve singular parser labels', () => {
 test('Steel Path shop names use official terms and spacing', () => {
   assert.equal(loc.item('Umbra Forma Blueprint'), 'Umbra Forma 蓝图');
   assert.equal(loc.item('Kitgun Riven Mod'), '组合枪裂罅 Mod');
-  assert.equal(loc.item('50,000 Kuva'), '50,000 赤毒');
-  assert.equal(loc.item('30,000 Endo'), '30,000 内融核心');
+  assert.equal(loc.item('50,000 Kuva'), '50000 \u8d64\u6bd2');
+  assert.equal(loc.item('30,000 Endo'), '30000 \u5185\u878d\u6838\u5fc3');
 });
 
 test('official Sortie modifier flavors replace parser descriptions', () => {
