@@ -261,6 +261,37 @@ function normalizeRewardList(value) {
   return [];
 }
 
+function normalizeEventRewards(value) {
+  const entries = Array.isArray(value) ? value : [value];
+  const items = [];
+  let credits = 0;
+  for (const entry of entries) {
+    const reward = normalizeReward(entry);
+    credits += reward.credits;
+    items.push(...reward.items);
+  }
+  return { credits, items };
+}
+
+function normalizeEventJobs(value) {
+  return (Array.isArray(value) ? value : []).map((job) => {
+    const levels = Array.isArray(job?.enemyLevels)
+      ? job.enemyLevels.map((level) => Number(level)).filter(Number.isFinite)
+      : [];
+    const standing = Array.isArray(job?.standingStages)
+      ? job.standingStages.map((value) => Number(value)).filter(Number.isFinite)
+      : [];
+    return {
+      title: job?.type || '',
+      minLevel: levels[0] || 0,
+      maxLevel: levels.at(-1) || 0,
+      minStanding: standing.length ? Math.min(...standing) : 0,
+      maxStanding: standing.length ? Math.max(...standing) : 0,
+      minMR: Number(job?.minMR) || 0,
+    };
+  }).filter((job) => job.title);
+}
+
 function normalizeMission(mission) {
   if (!mission) return null;
   return {
@@ -580,16 +611,35 @@ export function normalizeWorldstate(raw, now = new Date(), options = {}) {
     .map((event) => {
       const health = Number(event.health) || 0;
       const maximumHealth = Number(event.maximumHealth) || 0;
+      const eventRewards = normalizeEventRewards(event.rewards || event.reward || event.job?.reward);
       return {
         id: event.id || '',
         title: event.description || event.tooltip || event.type || '',
-        node: event.node || '',
+        tooltip: event.tooltip || '',
+        // Goals may use a legacy EventNode* placeholder for the mission
+        // (for example EventNode5 currently resolves to Birog), while the
+        // meaningful location is the node under attack.
+        node: event.victimNode || event.node || '',
+        victimNode: event.victimNode || '',
         type: event.type || '',
         faction: event.faction || '',
+        activation: event.activation || '',
         end: event.expiry,
         remainingMs: remainingMs(event.expiry, now),
-        progress: maximumHealth > 0 ? clamp((health / maximumHealth) * 100, 0, 100) : null,
-        rewards: normalizeRewardList(event.reward || event.rewards || event.job?.reward),
+        progress: maximumHealth > 0
+          ? clamp((health / maximumHealth) * 100, 0, 100)
+          : (health > 0 && health <= 100 ? health : null),
+        rewards: eventRewards.items,
+        rewardCredits: eventRewards.credits,
+        jobs: normalizeEventJobs(event.jobs),
+        extraDrops: Array.isArray(event.archwingDrops) ? event.archwingDrops.map(String) : [],
+        affiliatedWith: event.affiliatedWith || '',
+        score: Number(event.maximumScore) > 0
+          ? {
+            current: Number(event.currentScore) || 0,
+            max: Number(event.maximumScore),
+          }
+          : null,
       };
     })
     .sort((a, b) => (a.remainingMs ?? Infinity) - (b.remainingMs ?? Infinity));

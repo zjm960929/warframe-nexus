@@ -20,7 +20,7 @@ const ADAPTIVE_KEY = 'wf-nexus-worldstate-adaptive';
 const HIDDEN_KEY = 'wf-nexus-worldstate-hidden';
 const COMPLETED_KEY = 'wf-nexus-worldstate-completed';
 const LAYOUT_VERSION_KEY = 'wf-nexus-worldstate-layout-version';
-const LAYOUT_VERSION = '6';
+const LAYOUT_VERSION = '7';
 
 const COMPLETABLE_MODULES = new Set([
   'arbitration', 'sortie', 'archon', 'nightwave', 'circuit',
@@ -30,8 +30,8 @@ const COMPLETABLE_MODULES = new Set([
 const MODULE_DEFS = [
   { key: 'cycles', labelKey: 'section.cycles', span: 'flex', preferred: 12, min: 4, max: 12 },
   { key: 'events', labelKey: 'section.events', span: 'flex', preferred: 12, min: 4, max: 12 },
-  { key: 'alerts', labelKey: 'section.alerts', span: 'flex', preferred: 4, min: 4, max: 8 },
   { key: 'voidTrader', labelKey: 'section.voidTrader', span: 'flex', preferred: 4, min: 4, max: 8 },
+  { key: 'alerts', labelKey: 'section.alerts', span: 'flex', preferred: 4, min: 4, max: 8 },
   { key: 'sortie', labelKey: 'section.sortie', span: 'flex', preferred: 4, min: 4, max: 8 },
   { key: 'archon', labelKey: 'section.archon', span: 'flex', preferred: 4, min: 4, max: 8 },
   { key: 'arbitration', labelKey: 'section.arbitration', span: 'flex', preferred: 4, min: 4, max: 8 },
@@ -62,6 +62,14 @@ const PREVIOUS_DEFAULT_LAYOUT = [
   'alerts', 'invasions', 'events', 'nightwave', 'circuit',
   'archimedeaDeep', 'archimedeaTemporal',
   'steelPathIncursions', 'steelPathShop', 'darvo',
+];
+
+const PREVIOUS_DEFAULT_LAYOUT_V6 = [
+  'cycles', 'events', 'alerts', 'voidTrader', 'sortie', 'archon',
+  'arbitration', 'invasions', 'nightwave', 'circuit',
+  'steelPathIncursions', 'steelPathShop', 'archimedeaDeep', 'archimedeaTemporal',
+  'darvo', 'fissuresNormal', 'fissuresSteel', 'fissuresStorm',
+  'simaris', 'sentientAnomaly',
 ];
 
 const PREVIOUS_DEFAULT_LAYOUT_V5 = [
@@ -109,7 +117,7 @@ const CIRCUIT_ROTATION = {
 
 const DEFAULT_LAYOUT = MODULE_DEFS.map((module) => module.key);
 const MODULE_BY_KEY = new Map(MODULE_DEFS.map((module) => [module.key, module]));
-const MASONRY_ROW_HEIGHT = 8;
+const MASONRY_ROW_HEIGHT = 1;
 
 function loadLayoutOrder() {
   try {
@@ -138,6 +146,7 @@ function loadLayoutOrder() {
     });
     const version = localStorage.getItem(LAYOUT_VERSION_KEY);
     const knownDefaults = [
+      PREVIOUS_DEFAULT_LAYOUT_V6,
       PREVIOUS_DEFAULT_LAYOUT_V5,
       PREVIOUS_DEFAULT_LAYOUT_V3,
       PREVIOUS_DEFAULT_LAYOUT,
@@ -574,29 +583,6 @@ function renderSimaris(model, i18n, loc) {
   return sectionNode;
 }
 
-function boostLabel(upgrade, loc) {
-  return loc.exact(upgrade)
-    || loc.exact(`${upgrade} Booster`)
-    || loc.text(upgrade);
-}
-
-function renderGlobalBoosts(boosts, i18n, loc) {
-  if (!boosts?.length) return null;
-  return el('div', { class: 'global-boosts' },
-    el('h3', { class: 'global-boosts__title', text: i18n.t('live.globalBoosts') }),
-    el('ul', { class: 'global-boosts__list' }, boosts.map((boost) => {
-      const symbol = String(boost.operationSymbol || '').replace(/x/gi, '×');
-      return el('li', { class: 'global-boost' },
-        el('span', { class: 'global-boost__label' },
-          el('span', { text: `${i18n.formatNumber(boost.value)}${symbol} ` }),
-          el('span', { text: boostLabel(boost.upgrade, loc) }),
-        ),
-        boost.end ? timeElement(i18n, boost.end, 'countdown countdown--small') : null,
-      );
-    })),
-  );
-}
-
 function renderNightwave(model, i18n, loc) {
   const nightwave = model.nightwave;
   if (!nightwave || (!nightwave.daily.length && !nightwave.weekly.length)) {
@@ -784,35 +770,25 @@ function renderInvasions(model, i18n, loc) {
 }
 
 function renderActivities(model, i18n, loc) {
-  const boosts = renderGlobalBoosts(model.globalUpgrades, i18n, loc);
   const eventCards = model.events.map((event) => el('article', { class: 'event-card' },
     el('div', { class: 'event-card__head' },
       localized('h3', event.title || i18n.t('live.untitled'), loc),
       event.end ? timeElement(i18n, event.end, 'countdown countdown--small') : null,
     ),
-    el('div', { class: 'event-card__meta' },
-      event.node ? localizedNode(event.node, loc) : null,
-      event.type ? localized('span', event.type, loc, 'muted') : null,
-      factionMark(loc, resolveZarimanFaction(model, event), { className: 'muted' }),
-    ),
-    event.progress != null ? el('div', {},
-      el('div', { class: 'invasion-progress__label' },
-        el('span', { text: i18n.t('live.progress') }),
-        el('span', { text: `${Math.round(event.progress)}%` }),
-      ),
-      meter(event.progress, i18n.t('live.progress')),
-    ) : null,
-    event.rewards.length ? el('div', { class: 'alert-card__reward' },
-      el('span', { class: 'label', text: i18n.t('live.reward') }),
-      rewardChips(event.rewards),
-    ) : null,
+    event.progress != null
+      ? el('div', { class: 'event-card__progress' },
+        meter(event.progress, i18n.t('live.progress')),
+      )
+      : null,
   ));
-  if (!eventCards.length && !boosts) {
+  if (!eventCards.length) {
     return section('events', i18n, 'section.events', emptyState(i18n.t('live.empty')));
   }
   return section('events', i18n, 'section.events',
-    el('div', { class: 'stack' }, boosts, ...eventCards),
-    { count: eventCards.length + (model.globalUpgrades?.length || 0) },
+    el('div', {
+      class: `event-list${eventCards.length >= 3 ? ' event-list--three' : ''}`,
+    }, ...eventCards),
+    { count: eventCards.length },
   );
 }
 
@@ -834,13 +810,12 @@ function archonShardMark(i18n, boss) {
   );
 }
 
-function renderSortieLike({ model, i18n, loc, key, titleKey, emptyKey, bossKey }) {
+function renderSortieLike({ model, i18n, loc, key, titleKey, emptyKey }) {
   const data = model[key];
   if (!data) return section(key, i18n, titleKey, emptyState(i18n.t(emptyKey)));
   const content = el('div', {},
     el('div', { class: 'run-head' },
       el('div', {},
-        el('span', { class: 'label', text: i18n.t(bossKey) }),
         el('div', { class: 'run-head__title' },
           localized('h3', data.boss, loc),
           factionMark(loc, resolveZarimanFaction(model, data, data.missions?.[0]?.node), {
@@ -1012,10 +987,6 @@ function renderSteelPathShop(model, i18n, loc) {
   const current = steelPath.currentReward;
   const rotationBlock = rotation.length
     ? el('div', { class: 'steel-path-rotation' },
-      el('div', { class: 'steel-path-rotation__head' },
-        el('span', { class: 'label', text: i18n.t('steelPath.rotation') }),
-        steelPath.expiry ? timeElement(i18n, steelPath.expiry, 'countdown') : null,
-      ),
       el('ol', { class: 'steel-path-list' }, rotation.map((item) => {
         const node = steelPathOffering(loc, item, i18n);
         if (current && item.name === current.name) node.classList.add('is-current');
@@ -1023,7 +994,15 @@ function renderSteelPathShop(model, i18n, loc) {
       })),
     )
     : emptyState(i18n.t('steelPath.empty'));
-  return section('steelPathShop', i18n, 'section.steelPathShop', rotationBlock, { count: rotation.length });
+  const sectionNode = section('steelPathShop', i18n, 'section.steelPathShop', rotationBlock, { count: rotation.length });
+  if (steelPath.expiry) {
+    sectionNode.querySelector('.section-heading')?.append(
+      el('span', { class: 'module-countdown' },
+        timeElement(i18n, steelPath.expiry, 'countdown'),
+      ),
+    );
+  }
+  return sectionNode;
 }
 
 function renderSteelPathIncursions(model, i18n, loc) {
@@ -1033,11 +1012,6 @@ function renderSteelPathIncursions(model, i18n, loc) {
   }
   const jobs = steelPathJobs(steelPath, loc);
   const content = el('div', { class: 'steel-path-incursions' },
-    el('div', { class: 'steel-path-incursions__head' },
-      steelPath.incursions?.expiry
-        ? timeElement(i18n, steelPath.incursions.expiry, 'countdown')
-        : null,
-    ),
     jobs.length
       ? el('ul', { class: 'steel-path-list steel-path-list--incursions' }, jobs.slice(0, 6).map((job) => el('li', {},
         el('span', { class: 'steel-path-item__name', text: job.name }),
@@ -1051,7 +1025,15 @@ function renderSteelPathIncursions(model, i18n, loc) {
       )))
       : emptyState(i18n.t('steelPath.incursionEmpty')),
   );
-  return section('steelPathIncursions', i18n, 'section.steelPathIncursions', content, { count: jobs.length });
+  const sectionNode = section('steelPathIncursions', i18n, 'section.steelPathIncursions', content, { count: jobs.length });
+  if (steelPath.incursions?.expiry) {
+    sectionNode.querySelector('.section-heading')?.append(
+      el('span', { class: 'module-countdown' },
+        timeElement(i18n, steelPath.incursions.expiry, 'countdown'),
+      ),
+    );
+  }
+  return sectionNode;
 }
 
 function renderArchimedea(model, i18n, loc, kind) {
@@ -1374,9 +1356,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
 
   function isModuleAutoHidden(key) {
     if (key === 'alerts') return !currentModel?.alerts?.length;
-    if (key === 'events') {
-      return !currentModel?.events?.length && !currentModel?.globalUpgrades?.length;
-    }
+    if (key === 'events') return !currentModel?.events?.length;
     return false;
   }
 
@@ -1979,7 +1959,10 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
 
     const computed = getComputedStyle(body);
     const columns = `${computed.gridTemplateColumns}`.split(' ').filter(Boolean).length || 12;
-    const rowGap = Number.parseFloat(computed.rowGap) || 16;
+    // The masonry grid uses 1px rows and no row gap. Spacing is added to each
+    // item's row span instead, so a module never gains an arbitrary extra gap
+    // from rounding its height up to a coarse row track.
+    const rowGap = Number.parseFloat(computed.columnGap) || 16;
     const heights = Array(columns).fill(0);
 
     // Measure each candidate width for flexible modules. The height can change
@@ -1994,7 +1977,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
         const height = item.getBoundingClientRect().height;
         return {
           width,
-          units: Math.max(1, Math.ceil((height + rowGap) / (MASONRY_ROW_HEIGHT + rowGap))),
+          units: Math.max(1, Math.ceil((height + rowGap) / MASONRY_ROW_HEIGHT)),
         };
       });
       item.style.gridColumn = '';
@@ -2167,7 +2150,6 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
         key: 'sortie',
         titleKey: 'section.sortie',
         emptyKey: 'sortie.empty',
-        bossKey: 'sortie.boss',
       }),
       archon: renderSortieLike({
         model: currentModel,
@@ -2176,7 +2158,6 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
         key: 'archon',
         titleKey: 'section.archon',
         emptyKey: 'archon.empty',
-        bossKey: 'archon.boss',
       }),
       circuit: renderCircuit(currentModel, i18n, loc),
       steelPathShop: renderSteelPathShop(currentModel, i18n, loc),
