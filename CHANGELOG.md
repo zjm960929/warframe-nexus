@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.7] - 2026-12-04
+
+### Changed
+
+- “中枢 Simaris 每日目标”更名为“结合仪式目标”。
+- “九重天 Sentient 异常”更名为“Sentient 异常”。
+
 ## [0.8.6] - 2026-12-04
 
 ### Changed
