@@ -24,14 +24,14 @@ English | [中文](README.zh.md)
 ## Features
 
 - **Minimal home page**: centered title, social links, and square tool cards; filtering keeps the title, search box, card size, and layout fixed while matching results stay centered.
-- **Worldstate**: seven world time displays, daily and weekly reset countdowns, Darvo's Deal, Nightwave, arbitration, alerts, invasions, current events, Sortie, Archon Hunt, The Circuit (normal Warframes and Steel Path Incarnon weapons), the Steel Path weekly shop and daily incursions, Deep and Temporal Archimedea, and three fissure modules.
+- **Worldstate**: seven world time displays, daily and weekly reset countdowns, global boosts, Darvo's Deal, Void Trader, Nightwave, arbitration, alerts, invasions, current events, Sortie, Archon Hunt, The Circuit (normal Warframes and Steel Path Incarnon weapons), the Steel Path weekly shop and daily incursions, Deep and Temporal Archimedea, Cephalon Simaris, Sentient anomalies, and three fissure modules.
 - **Global and China servers**: a capsule switch beside the Worldstate title loads the international feed or the China Tencent feed; the choice is saved locally.
 - **Arbitration schedule**: current and next arbitration, a local-time grouped schedule, 1/3/7/30/90-day views, mission-type and enemy-faction filters, and inline type/faction badges.
-- **Riven calculator**: normal and September spliced stat ranges by weapon type, Riven Mod rank, and stat count, with the fixed 1.20x disposition; the analysis follows the actual selected positive and negative stats. Upload or paste a Riven screenshot for local Tesseract OCR, then edit the detected weapon, attributes, and values before analysis. OCR needs an HTTP-served page because Tesseract uses Worker/WASM assets; use `npm start` or the deployed site rather than opening `test.html` via `file://`. The analysis mode also shows the matching stat tables below, while the separate **Query attribute values** view can inspect any rank and attribute setup without changing the analysis.
+- **Riven calculator**: normal and September spliced stat ranges by weapon type, Riven Mod rank, and stat count, with the fixed 1.20x disposition; the analysis follows the actual selected positive and negative stats. Upload or paste a Riven screenshot for local Tesseract OCR, then edit the detected weapon, attributes, and values before analysis. OCR needs an HTTP-served page because Tesseract uses Worker/WASM assets; use `npm start` or the deployed site. The analysis mode also shows the matching stat tables below, while the separate **Query attribute values** view can inspect any rank and attribute setup without changing the analysis.
 - **Readable fissures**: normal fissures, Steel Path fissures, and Void Storms are sorted by era: Lith, Meso, Neo, Axi, Requiem, Omnia.
 - **Bilingual UI**: Chinese and English with saved language preference; light, dark, and system themes.
-- **Custom layout**: drag modules in the layout editor or directly on the page while editing, with live placement previews and animated reflow; mouse drags use native drag and touch drags use Pointer Events. Hidden-module actions, per-module visibility, completed-module temporary hiding, automatic restoration after content refresh, and show-completed/show-all/reset controls are saved in the browser. Each module also has a width menu (auto, 1/3, 1/2, 2/3, or full).
-- **Wide-screen masonry**: a responsive layout that fills gaps instead of leaving holes under short modules; tablets use at most two columns.
+- **Custom layout**: drag modules in the layout editor or directly on the page while editing, with live placement previews and animated reflow; mouse drags use native drag and touch drags use Pointer Events. Hidden-module actions, per-module visibility, completed-module temporary hiding, automatic restoration after content refresh, and unhide-completed/unhide-all/reset controls are saved in the browser. Each module also has a width menu (auto, 1/3, 1/2, 2/3, or full), and the arrangement switch offers compact masonry or row-aligned grids.
+- **Responsive arrangement**: compact masonry fills gaps under short modules by default, or row alignment keeps each row at its tallest module; tablets use at most two columns.
 - **Installable PWA**: a web app manifest and service worker cache the app shell and small data files while deliberately bypassing large OCR and arbitration CSV assets. When a new worker is waiting, a persistent update banner offers **Update now** or **Later** instead of reloading unexpectedly.
 
 ## Requirements
@@ -47,14 +47,6 @@ English | [中文](README.zh.md)
 Open <https://zjm960929.github.io/warframe-nexus/>.
 
 The hosted site can use a permitted Render API for live official data. When that API is unavailable, it falls back to the latest static snapshot generated during the Pages build.
-
-### Self-contained file
-
-Open the repository's `test.html` directly in a browser.
-
-- The file is approximately 2.4 MiB and contains CSS, application code, both UI languages, the official term dictionary, a worldstate snapshot, the static arbitration table, the Steel Path incursion schedule, and the Riven weapon index.
-- It makes no network requests and uses the build-time snapshot rather than live data.
-- This is the simplest way to inspect the layout without installing Node.js.
 
 ### Local Node server
 
@@ -168,7 +160,6 @@ api.warframe.com/cdn/worldState.php
 
 ```text
 warframe-nexus/
-  test.html                  Self-contained build
   server.mjs                 Static server + official worldstate proxy
   render.yaml                Render Web Service blueprint
   src/official.mjs           Official fetch, parse, and request guard
@@ -210,17 +201,16 @@ The Node test suite covers normalization, arbitration selection, localization, b
 
 ```bash
 npm run build:pages
-npm run build:standalone
 ```
 
-Then open `docs/index.html` through a static server, or open the generated root `test.html` directly.
+Then serve `docs/` through a static server and verify the main routes.
 
 ## Release
 
-The current release is **v0.8.3**.
+The current release is **v0.8.5**.
 
 1. Run `npm test`.
-2. Build `docs/` and `test.html`.
+2. Build `docs/`.
 3. Commit the source and generated artifacts.
 4. Create an annotated tag matching `package.json`.
 5. Push `main` and the tag.

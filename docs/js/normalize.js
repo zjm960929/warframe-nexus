@@ -112,6 +112,82 @@ function normalizeSteelPath(raw) {
   };
 }
 
+function normalizeVoidTrader(raw, now) {
+  const entries = Array.isArray(raw?.voidTraders)
+    ? raw.voidTraders
+    : (raw?.voidTrader ? [raw.voidTrader] : []);
+  const candidate = entries.find((entry) => {
+    const end = toDate(entry?.expiry);
+    return end && end > now;
+  }) || entries[0];
+  if (!candidate) return null;
+  const start = toDate(candidate.activation);
+  const end = toDate(candidate.expiry);
+  if (!end || end <= now) return null;
+  const inventory = (Array.isArray(candidate.inventory) ? candidate.inventory : [])
+    .map((item) => ({
+      uniqueName: item.uniqueName || '',
+      name: item.item || '',
+      ducats: Number(item.ducats) || 0,
+      credits: Number(item.credits) || 0,
+    }))
+    .filter((item) => item.name);
+  return {
+    character: candidate.character || 'Baro Ki\'Teer',
+    location: candidate.location || '',
+    activation: start ? start.toISOString() : null,
+    end: end.toISOString(),
+    active: Boolean(start && start <= now && end > now),
+    remainingMs: Math.max(0, end.getTime() - now.getTime()),
+    inventory,
+  };
+}
+
+function normalizeSentientOutpost(raw, now) {
+  if (!raw?.mission) return null;
+  const end = toDate(raw.expiry);
+  if (!end || end <= now) return null;
+  return {
+    node: raw.mission.node || '',
+    faction: raw.mission.faction || '',
+    type: raw.mission.type || '',
+    activation: toDate(raw.activation)?.toISOString() || null,
+    end: end.toISOString(),
+    remainingMs: Math.max(0, end.getTime() - now.getTime()),
+    active: raw.active !== false,
+  };
+}
+
+function normalizeSimaris(raw, now) {
+  const target = String(raw?.target || '').trim();
+  if (!target || target === 'N/A') return null;
+  const end = getDailyReset(now);
+  return {
+    target,
+    active: Boolean(raw.isTargetActive),
+    end: end.toISOString(),
+    remainingMs: Math.max(0, end.getTime() - now.getTime()),
+  };
+}
+
+function normalizeGlobalUpgrades(raw, now) {
+  return (Array.isArray(raw) ? raw : [])
+    .filter((upgrade) => {
+      const end = toDate(upgrade?.expiry);
+      return end && end > now;
+    })
+    .map((upgrade, index) => ({
+      id: upgrade.id || `upgrade-${index}`,
+      upgrade: upgrade.upgrade || '',
+      operation: upgrade.operation || '',
+      operationSymbol: upgrade.operationSymbol || '',
+      value: Number(upgrade.upgradeOperationValue) || 0,
+      activation: toDate(upgrade.activation)?.toISOString() || null,
+      end: toDate(upgrade.expiry)?.toISOString() || null,
+      remainingMs: remainingMs(upgrade, now),
+    }));
+}
+
 function normalizeCycle(definition, raw, now) {
   if (!raw) return null;
   const start = toDate(raw.activation);
@@ -448,6 +524,10 @@ export function normalizeWorldstate(raw, now = new Date(), options = {}) {
   const nightwave = normalizeNightwave(raw.nightwave, now);
   const sortie = normalizeSortieLike(raw.sortie, now);
   const archon = normalizeSortieLike(raw.archonHunt, now);
+  const voidTrader = normalizeVoidTrader(raw, now);
+  const sentientOutpost = normalizeSentientOutpost(raw.sentientOutposts, now);
+  const simaris = normalizeSimaris(raw.simaris, now);
+  const globalUpgrades = normalizeGlobalUpgrades(raw.globalUpgrades, now);
 
   const archimedeas = (Array.isArray(raw.archimedeas) ? raw.archimedeas : [])
     .map((archimedea, index) => normalizeArchimedea(archimedea, index, now))
@@ -613,6 +693,10 @@ export function normalizeWorldstate(raw, now = new Date(), options = {}) {
     weeklyReset: getWeeklyReset(now).toISOString(),
     cycles,
     darvo,
+    voidTrader,
+    sentientOutpost,
+    simaris,
+    globalUpgrades,
     nightwave,
     weekly,
     arbitration,

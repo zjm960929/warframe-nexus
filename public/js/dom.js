@@ -68,10 +68,13 @@ export function emptyState(message) {
 }
 
 export function sectionHeader(i18n, title, options = {}) {
-  const { id, hint } = options;
+  const { id, hint, titleBadge } = options;
   return el('div', { class: 'section-heading' },
     el('div', { class: 'section-heading__copy' },
-      el('h2', { id, text: title }),
+      el('div', { class: 'section-heading__title' },
+        el('h2', { id, text: title }),
+        titleBadge || null,
+      ),
       hint ? el('p', { class: 'section-hint', text: hint }) : null,
     ),
   );

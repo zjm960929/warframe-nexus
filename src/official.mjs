@@ -27,16 +27,15 @@ const quietLogger = {
 };
 
 export async function fetchOfficialRaw({ region = 'global', timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const timeout = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : DEFAULT_TIMEOUT_MS;
   const upstream = worldstateUrl(region);
-  try {
+  {
     const response = await fetch(upstream, {
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'warframe-nexus/0.8.3 (community fan utility)',
+        'User-Agent': 'warframe-nexus/0.8.5 (community fan utility)',
       },
-      signal: controller.signal,
+      signal: AbortSignal.timeout(timeout),
       cache: 'no-store',
     });
     if (!response.ok) {
@@ -73,8 +72,6 @@ export async function fetchOfficialRaw({ region = 'global', timeoutMs = DEFAULT_
       rawText = JSON.stringify(raw);
     }
     return { raw, rawText, upstream };
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -135,7 +132,7 @@ async function parseOfficialWorldstateInternal(rawText) {
  * only source of truth for the payload.
  */
 export function sanitizeWorldstateData(data) {
-  const clone = JSON.parse(JSON.stringify(data));
+  const clone = structuredClone(data);
   delete clone.news;
   // Bounty reward pools are not part of the official feed. The parser can
   // normally fill them from a community API, but that lookup is disabled here.

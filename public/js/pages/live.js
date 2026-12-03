@@ -12,37 +12,42 @@ import { hasCjk } from '../localize.js';
 import { findRivenWeapon } from '../riven-weapons.js';
 import { darvoFallbackToken, sortieFallbackToken } from '../time.js';
 import { resolveSteelPathIncursions } from '../steel-path-incursions.js';
+import { simarisTargetArt } from '../simaris-targets.js';
 
 const LAYOUT_KEY = 'wf-nexus-worldstate-layout';
 const WIDTH_KEY = 'wf-nexus-worldstate-widths';
+const ADAPTIVE_KEY = 'wf-nexus-worldstate-adaptive';
 const HIDDEN_KEY = 'wf-nexus-worldstate-hidden';
 const COMPLETED_KEY = 'wf-nexus-worldstate-completed';
 const LAYOUT_VERSION_KEY = 'wf-nexus-worldstate-layout-version';
-const LAYOUT_VERSION = '5';
+const LAYOUT_VERSION = '6';
 
 const COMPLETABLE_MODULES = new Set([
   'arbitration', 'sortie', 'archon', 'nightwave', 'circuit',
-  'archimedeaDeep', 'archimedeaTemporal', 'steelPathShop', 'steelPathIncursions', 'darvo',
+  'archimedeaDeep', 'archimedeaTemporal', 'steelPathShop', 'steelPathIncursions', 'darvo', 'simaris',
 ]);
 
 const MODULE_DEFS = [
   { key: 'cycles', labelKey: 'section.cycles', span: 'flex', preferred: 12, min: 4, max: 12 },
   { key: 'events', labelKey: 'section.events', span: 'flex', preferred: 12, min: 4, max: 12 },
   { key: 'alerts', labelKey: 'section.alerts', span: 'flex', preferred: 4, min: 4, max: 8 },
-  { key: 'invasions', labelKey: 'section.invasions', span: 'flex', preferred: 4, min: 4, max: 8 },
-  { key: 'arbitration', labelKey: 'section.arbitration', span: 'flex', preferred: 4, min: 4, max: 8 },
+  { key: 'voidTrader', labelKey: 'section.voidTrader', span: 'flex', preferred: 4, min: 4, max: 8 },
   { key: 'sortie', labelKey: 'section.sortie', span: 'flex', preferred: 4, min: 4, max: 8 },
   { key: 'archon', labelKey: 'section.archon', span: 'flex', preferred: 4, min: 4, max: 8 },
+  { key: 'arbitration', labelKey: 'section.arbitration', span: 'flex', preferred: 4, min: 4, max: 8 },
+  { key: 'invasions', labelKey: 'section.invasions', span: 'flex', preferred: 4, min: 4, max: 8 },
+  { key: 'nightwave', labelKey: 'section.nightwave', span: 'flex', preferred: 4, min: 4, max: 8 },
+  { key: 'circuit', labelKey: 'section.circuit', span: 'flex', preferred: 4, min: 4, max: 8 },
+  { key: 'steelPathIncursions', labelKey: 'section.steelPathIncursions', span: 'flex', preferred: 4, min: 4, max: 8 },
+  { key: 'steelPathShop', labelKey: 'section.steelPathShop', span: 'flex', preferred: 4, min: 4, max: 8 },
+  { key: 'archimedeaDeep', labelKey: 'section.archimedeaDeep', span: 'flex', preferred: 4, min: 4, max: 8 },
+  { key: 'archimedeaTemporal', labelKey: 'section.archimedeaTemporal', span: 'flex', preferred: 4, min: 4, max: 8 },
+  { key: 'darvo', labelKey: 'section.darvo', span: 'flex', preferred: 4, min: 4, max: 8 },
   { key: 'fissuresNormal', labelKey: 'section.fissuresNormal', span: 'flex', preferred: 4, min: 4, max: 8 },
   { key: 'fissuresSteel', labelKey: 'section.fissuresSteel', span: 'flex', preferred: 4, min: 4, max: 8 },
   { key: 'fissuresStorm', labelKey: 'section.fissuresStorm', span: 'flex', preferred: 4, min: 4, max: 8 },
-  { key: 'nightwave', labelKey: 'section.nightwave', span: 'flex', preferred: 4, min: 4, max: 8 },
-  { key: 'circuit', labelKey: 'section.circuit', span: 'flex', preferred: 4, min: 4, max: 8 },
-  { key: 'archimedeaDeep', labelKey: 'section.archimedeaDeep', span: 'flex', preferred: 4, min: 4, max: 8 },
-  { key: 'archimedeaTemporal', labelKey: 'section.archimedeaTemporal', span: 'flex', preferred: 4, min: 4, max: 8 },
-  { key: 'steelPathIncursions', labelKey: 'section.steelPathIncursions', span: 'flex', preferred: 4, min: 4, max: 8 },
-  { key: 'steelPathShop', labelKey: 'section.steelPathShop', span: 'flex', preferred: 4, min: 4, max: 8 },
-  { key: 'darvo', labelKey: 'section.darvo', span: 'flex', preferred: 4, min: 4, max: 8 },
+  { key: 'simaris', labelKey: 'section.simaris', span: 'flex', preferred: 4, min: 4, max: 8 },
+  { key: 'sentientAnomaly', labelKey: 'section.sentientAnomaly', span: 'flex', preferred: 4, min: 4, max: 8 },
 ];
 
 const LEGACY_DEFAULT_LAYOUT = [
@@ -56,6 +61,14 @@ const PREVIOUS_DEFAULT_LAYOUT = [
   'fissuresNormal', 'fissuresSteel', 'fissuresStorm',
   'alerts', 'invasions', 'events', 'nightwave', 'circuit',
   'archimedeaDeep', 'archimedeaTemporal',
+  'steelPathIncursions', 'steelPathShop', 'darvo',
+];
+
+const PREVIOUS_DEFAULT_LAYOUT_V5 = [
+  'cycles', 'events', 'voidTrader', 'sentientAnomaly', 'simaris', 'alerts',
+  'invasions', 'arbitration', 'sortie', 'archon',
+  'fissuresNormal', 'fissuresSteel', 'fissuresStorm',
+  'nightwave', 'circuit', 'archimedeaDeep', 'archimedeaTemporal',
   'steelPathIncursions', 'steelPathShop', 'darvo',
 ];
 
@@ -125,6 +138,7 @@ function loadLayoutOrder() {
     });
     const version = localStorage.getItem(LAYOUT_VERSION_KEY);
     const knownDefaults = [
+      PREVIOUS_DEFAULT_LAYOUT_V5,
       PREVIOUS_DEFAULT_LAYOUT_V3,
       PREVIOUS_DEFAULT_LAYOUT,
       expandDefault(LEGACY_DEFAULT_LAYOUT),
@@ -177,6 +191,22 @@ function loadLayoutWidths() {
 function saveLayoutWidths(widths) {
   try {
     localStorage.setItem(WIDTH_KEY, JSON.stringify(widths));
+  } catch {
+    // Storage may be unavailable (private mode / file:// restrictions).
+  }
+}
+
+function loadAdaptiveLayout() {
+  try {
+    return localStorage.getItem(ADAPTIVE_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
+
+function saveAdaptiveLayout(enabled) {
+  try {
+    localStorage.setItem(ADAPTIVE_KEY, enabled ? 'on' : 'off');
   } catch {
     // Storage may be unavailable (private mode / file:// restrictions).
   }
@@ -267,6 +297,7 @@ function completionToken(key, model) {
     const entry = model.archimedeas?.find((item) => item.kind === kind);
     return `${key}:${entry?.end || weeklyCompletionToken()}`;
   }
+  if (key === 'simaris') return `simaris:${dailyCompletionToken()}`;
   return null;
 }
 
@@ -317,12 +348,13 @@ function cycleStateLabel(i18n, state) {
 }
 
 function section(id, i18n, titleKey, content, options = {}) {
-  const { count, hintKey } = options;
+  const { count, hintKey, titleBadge } = options;
   return el('section', { class: 'panel', id, attrs: { 'aria-labelledby': `${id}-title` } },
     sectionHeader(i18n, i18n.t(titleKey), {
       id: `${id}-title`,
       count,
       hint: hintKey ? i18n.t(hintKey) : '',
+      titleBadge,
     }),
     content,
   );
@@ -338,7 +370,6 @@ function renderCycles(model, i18n, loc) {
     grid.append(el('article', { class: 'cycle-card cycle-card--reset' },
       el('div', { class: 'cycle-card__top' },
         el('h3', { text: i18n.t(reset.labelKey) }),
-        badge(i18n.t(reset.hintKey), 'muted'),
       ),
       el('div', { class: 'cycle-card__timer' },
         timeElement(i18n, reset.end, 'countdown countdown--large'),
@@ -349,22 +380,19 @@ function renderCycles(model, i18n, loc) {
     if (cycle.id === 'earth') continue;
     const stateKey = `cycle.state.${cycle.state}`;
     const stateLabel = i18n.messages[stateKey] ? i18n.t(stateKey) : cycle.state;
-    const variant = ['day', 'warm', 'joy', 'spring', 'summer'].includes(cycle.state)
-      ? 'gold'
-      : ['night', 'cold', 'anger', 'autumn', 'winter'].includes(cycle.state) ? 'blue' : 'muted';
     const labelKey = cycle.id === 'cetus' ? 'cycle.earthCetus' : `cycle.${cycle.id}`;
     const nextState = NEXT_CYCLE_STATE[cycle.state];
     grid.append(el('article', { class: 'cycle-card' },
       el('div', { class: 'cycle-card__top' },
         el('h3', { text: i18n.t(labelKey) }),
-        badge(stateLabel, variant),
+        badge(stateLabel, 'gold'),
       ),
       el('div', { class: 'cycle-card__timer' },
         timeElement(i18n, cycle.end, 'countdown countdown--large'),
       ),
       nextState ? el('div', { class: 'cycle-card__next' },
         el('span', { class: 'label', text: i18n.t('cycle.nextState') }),
-        badge(cycleStateLabel(i18n, nextState), 'muted'),
+        badge(cycleStateLabel(i18n, nextState), 'blue'),
       ) : null,
     ));
   }
@@ -398,6 +426,175 @@ function renderDarvo(model, i18n, loc) {
     );
   }
   return sectionNode;
+}
+
+const CURRENCY_ICON_PATHS = {
+  ducats: './assets/icons/currency/ducats.png',
+  credits: './assets/icons/currency/credits.png',
+  steel: './assets/icons/currency/steel-essence.png',
+};
+
+function currencyIcon(kind) {
+  return el('img', {
+    class: `currency-icon currency-icon--${kind}`,
+    src: CURRENCY_ICON_PATHS[kind],
+    alt: '',
+    width: 64,
+    height: 64,
+    attrs: { 'aria-hidden': 'true' },
+  });
+}
+
+function traderPrice(kind, value, i18n) {
+  const label = `${i18n.formatNumber(value)} ${i18n.t(kind === 'ducats' ? 'voidTrader.ducats' : 'voidTrader.credits')}`;
+  return el('span', {
+    class: `trader-price trader-price--${kind}`,
+    attrs: { 'aria-label': label, title: label },
+  }, currencyIcon(kind), el('span', { text: i18n.formatNumber(value) }));
+}
+
+function traderPrices(item, i18n) {
+  const prices = [];
+  if (item.ducats > 0) prices.push(traderPrice('ducats', item.ducats, i18n));
+  if (item.credits > 0) prices.push(traderPrice('credits', item.credits, i18n));
+  return prices.length ? el('span', { class: 'trader-prices' }, ...prices) : null;
+}
+
+function renderVoidTrader(model, i18n, loc) {
+  const trader = model.voidTrader;
+  if (!trader) {
+    return section('voidTrader', i18n, 'section.voidTrader', emptyState(i18n.t('voidTrader.empty')));
+  }
+  const content = el('div', { class: 'void-trader' },
+    el('dl', { class: 'stat-list' },
+      trader.location
+        ? el('div', {},
+          el('dt', { text: i18n.t('voidTrader.location') }),
+          el('dd', {}, localizedNode(trader.location, loc)),
+        )
+        : null,
+    ),
+    trader.active
+      ? (trader.inventory.length
+        ? el('ul', { class: 'trader-inventory' }, trader.inventory.map((item) => el('li', {},
+          el('span', { class: 'trader-inventory__name', text: loc.item(item.name) }),
+          traderPrices(item, i18n),
+        )))
+        : emptyState(i18n.t('voidTrader.noInventory')))
+      : null,
+  );
+  const sectionNode = section('voidTrader', i18n, 'section.voidTrader', content, {
+    count: trader.active ? trader.inventory.length : undefined,
+    titleBadge: badge(
+      i18n.t(trader.active ? 'voidTrader.here' : 'voidTrader.next'),
+      trader.active ? 'gold' : 'muted',
+    ),
+  });
+  sectionNode.querySelector('.section-heading')?.append(
+    el('span', { class: 'module-countdown' },
+      timeElement(i18n, trader.active ? trader.end : trader.activation, 'countdown'),
+    ),
+  );
+  return sectionNode;
+}
+
+function renderSentientAnomaly(model, i18n, loc) {
+  const anomaly = model.sentientOutpost;
+  if (!anomaly?.active) {
+    return section('sentientAnomaly', i18n, 'section.sentientAnomaly',
+      emptyState(i18n.t('sentientAnomaly.empty')));
+  }
+  const content = el('div', { class: 'sentient-anomaly' },
+    el('div', { class: 'sentient-anomaly__location' },
+      localizedNode(anomaly.node, loc, 'sentient-anomaly__node'),
+    ),
+    el('div', { class: 'sentient-anomaly__badges' },
+      anomaly.type ? badge(loc.missionType('', anomaly.type), 'blue') : null,
+      anomaly.faction
+        ? factionMark(loc, { faction: anomaly.faction }, { className: 'badge badge--muted' })
+        : null,
+    ),
+  );
+  const sectionNode = section('sentientAnomaly', i18n, 'section.sentientAnomaly', content);
+  sectionNode.querySelector('.section-heading')?.append(
+    el('span', { class: 'module-countdown' },
+      timeElement(i18n, anomaly.end, 'countdown'),
+    ),
+  );
+  return sectionNode;
+}
+
+function renderSimaris(model, i18n, loc) {
+  const simaris = model.simaris;
+  if (!simaris) {
+    return section('simaris', i18n, 'section.simaris', emptyState(i18n.t('simaris.empty')));
+  }
+  const art = simarisTargetArt(simaris.target);
+  const places = art?.locations?.length
+    ? art.locations.map((entry) => loc.node(`${entry.node} (${entry.planet})`))
+    : [];
+  const embedded = globalThis.__WF_NEXUS_EMBEDDED__;
+  const targetImage = art?.image
+    ? (embedded?.simarisIcons?.[art.image] || `./assets/icons/simaris/${art.image}`)
+    : null;
+  const content = el('div', { class: 'simaris-target' },
+    el('div', { class: 'simaris-target__head' },
+      targetImage
+        ? el('img', {
+          class: 'simaris-target__image',
+          src: targetImage,
+          alt: '',
+          width: 200,
+          height: 200,
+          loading: 'lazy',
+          decoding: 'async',
+          attrs: { 'aria-hidden': 'true' },
+        })
+        : null,
+      el('div', { class: 'simaris-target__identity' },
+        el('span', { class: 'label', text: i18n.t('simaris.target') }),
+        localized('strong', simaris.target, loc),
+      ),
+    ),
+    places.length
+      ? el('div', { class: 'simaris-target__locations' },
+        el('span', { class: 'label', text: i18n.t('simaris.location') }),
+        el('ul', { class: 'simaris-target__places' },
+          places.map((place) => el('li', { text: place })),
+        ),
+      )
+      : null,
+  );
+  const sectionNode = section('simaris', i18n, 'section.simaris', content);
+  sectionNode.querySelector('.section-heading')?.append(
+    el('span', { class: 'module-countdown' },
+      timeElement(i18n, simaris.end, 'countdown'),
+    ),
+  );
+  return sectionNode;
+}
+
+function boostLabel(upgrade, loc) {
+  return loc.exact(upgrade)
+    || loc.exact(`${upgrade} Booster`)
+    || loc.text(upgrade);
+}
+
+function renderGlobalBoosts(boosts, i18n, loc) {
+  if (!boosts?.length) return null;
+  return el('div', { class: 'global-boosts' },
+    el('h3', { class: 'global-boosts__title', text: i18n.t('live.globalBoosts') }),
+    el('ul', { class: 'global-boosts__list' }, boosts.map((boost) => {
+      const symbol = String(boost.operationSymbol || '').replace(/x/gi, '×');
+      return el('li', { class: 'global-boost' },
+        el('span', { class: 'global-boost__label' },
+          el('span', { text: `${i18n.formatNumber(boost.value)}${symbol} ` }),
+          el('span', { text: boostLabel(boost.upgrade, loc) }),
+        ),
+        boost.end ? timeElement(i18n, boost.end, 'countdown countdown--small') : null,
+      );
+    })),
+  );
 }
 
 function renderNightwave(model, i18n, loc) {
@@ -587,10 +784,8 @@ function renderInvasions(model, i18n, loc) {
 }
 
 function renderActivities(model, i18n, loc) {
-  if (!model.events.length) {
-    return section('events', i18n, 'section.events', emptyState(i18n.t('live.empty')));
-  }
-  const list = el('div', { class: 'stack' }, model.events.map((event) => el('article', { class: 'event-card' },
+  const boosts = renderGlobalBoosts(model.globalUpgrades, i18n, loc);
+  const eventCards = model.events.map((event) => el('article', { class: 'event-card' },
     el('div', { class: 'event-card__head' },
       localized('h3', event.title || i18n.t('live.untitled'), loc),
       event.end ? timeElement(i18n, event.end, 'countdown countdown--small') : null,
@@ -611,8 +806,14 @@ function renderActivities(model, i18n, loc) {
       el('span', { class: 'label', text: i18n.t('live.reward') }),
       rewardChips(event.rewards),
     ) : null,
-  )));
-  return section('events', i18n, 'section.events', list, { count: model.events.length });
+  ));
+  if (!eventCards.length && !boosts) {
+    return section('events', i18n, 'section.events', emptyState(i18n.t('live.empty')));
+  }
+  return section('events', i18n, 'section.events',
+    el('div', { class: 'stack' }, boosts, ...eventCards),
+    { count: eventCards.length + (model.globalUpgrades?.length || 0) },
+  );
 }
 
 const ARCHON_SHARDS = [
@@ -633,7 +834,7 @@ function archonShardMark(i18n, boss) {
   );
 }
 
-function renderSortieLike({ model, i18n, loc, key, titleKey, emptyKey, bossKey, modifier = false }) {
+function renderSortieLike({ model, i18n, loc, key, titleKey, emptyKey, bossKey }) {
   const data = model[key];
   if (!data) return section(key, i18n, titleKey, emptyState(i18n.t(emptyKey)));
   const content = el('div', {},
@@ -657,15 +858,7 @@ function renderSortieLike({ model, i18n, loc, key, titleKey, emptyKey, bossKey, 
           badge(loc.missionType(mission.typeKey, mission.type), 'blue'),
           localizedNode(mission.node, loc, 'mission__node'),
         ),
-        modifier && mission.modifier
-          ? el('p', { class: 'mission__modifier' },
-            el('span', { class: 'label', text: i18n.t('sortie.modifier') }),
-            el('span', { text: loc.modifier(mission.modifier) }),
-          )
-          : null,
-        modifier && (mission.modifierDescription || loc.modifierFlavor(mission.modifier))
-          ? localizedSentence('p', loc.modifierFlavor(mission.modifier) || mission.modifierDescription, loc, 'fine-print')
-          : null,
+
       ),
     ))),
   );
@@ -784,7 +977,10 @@ function renderCircuit(model, i18n, loc) {
 function steelPathOffering(loc, item, i18n) {
   return el('li', {},
     el('span', { class: 'steel-path-item__name', text: loc.item(item.name) }),
-    el('span', { class: 'steel-path-item__cost', text: i18n.t('steelPath.cost', { cost: item.cost }) }),
+    el('span', { class: 'steel-path-item__cost' },
+      currencyIcon('steel'),
+      el('span', { text: i18n.t('steelPath.cost', { cost: i18n.formatNumber(item.cost) }) }),
+    ),
   );
 }
 
@@ -818,7 +1014,7 @@ function renderSteelPathShop(model, i18n, loc) {
     ? el('div', { class: 'steel-path-rotation' },
       el('div', { class: 'steel-path-rotation__head' },
         el('span', { class: 'label', text: i18n.t('steelPath.rotation') }),
-        steelPath.expiry ? timeElement(i18n, steelPath.expiry, 'countdown countdown--small') : null,
+        steelPath.expiry ? timeElement(i18n, steelPath.expiry, 'countdown') : null,
       ),
       el('ol', { class: 'steel-path-list' }, rotation.map((item) => {
         const node = steelPathOffering(loc, item, i18n);
@@ -839,13 +1035,13 @@ function renderSteelPathIncursions(model, i18n, loc) {
   const content = el('div', { class: 'steel-path-incursions' },
     el('div', { class: 'steel-path-incursions__head' },
       steelPath.incursions?.expiry
-        ? timeElement(i18n, steelPath.incursions.expiry, 'countdown countdown--small')
+        ? timeElement(i18n, steelPath.incursions.expiry, 'countdown')
         : null,
     ),
     jobs.length
       ? el('ul', { class: 'steel-path-list steel-path-list--incursions' }, jobs.slice(0, 6).map((job) => el('li', {},
         el('span', { class: 'steel-path-item__name', text: job.name }),
-        job.type ? badge(job.type, 'muted') : null,
+        job.type ? badge(job.type, 'blue') : null,
         job.faction
           ? factionMark(loc, resolveZarimanFaction(model, { faction: job.faction, factionKey: job.factionKey }, job.name), {
             className: 'badge badge--muted',
@@ -919,7 +1115,7 @@ function renderArchimedea(model, i18n, loc, kind) {
   if (archimedea.end) {
     sectionNode.querySelector('.section-heading')?.append(
       el('span', { class: 'module-countdown module-countdown--below' },
-        timeElement(i18n, archimedea.end, 'countdown countdown--small'),
+        timeElement(i18n, archimedea.end, 'countdown'),
       ),
     );
   }
@@ -934,8 +1130,8 @@ function renderFissureModule(model, i18n, loc, key, itemsKey, titleKey) {
       return el('li', { class: `fissure${soon ? ' fissure--soon' : ''}` },
         el('div', { class: 'fissure__top' },
           el('div', { class: 'fissure__identity' },
-            badge(loc.tier(fissure.tierKey, fissure.tier), 'blue'),
-            badge(loc.missionType(fissure.missionTypeKey, fissure.missionType), 'muted'),
+            badge(loc.tier(fissure.tierKey, fissure.tier), 'gold'),
+            badge(loc.missionType(fissure.missionTypeKey, fissure.missionType), 'blue'),
             factionMark(loc, resolveZarimanFaction(model, { factionKey: fissure.enemyKey, faction: fissure.enemy }, fissure.node), {
               className: 'badge badge--muted fissure__faction',
               node: fissure.node,
@@ -983,6 +1179,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
   let currentWarning = null;
   let masonryFrame = 0;
   let widthOverrides = loadLayoutWidths();
+  let adaptiveLayout = loadAdaptiveLayout();
   let hiddenModules = loadHiddenModules();
   let completedModules = loadCompletedModules();
   let completedTimer = 0;
@@ -1041,6 +1238,43 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
     type: 'button',
     text: i18n.t('layout.close'),
   });
+  const layoutModeSwitch = el('div', {
+    class: 'switch-group layout-mode-switch',
+    attrs: { role: 'group', 'aria-label': i18n.t('layout.arrangement') },
+  },
+    el('button', {
+      type: 'button',
+      text: i18n.t('layout.compact'),
+      attrs: { 'aria-pressed': 'true' },
+      class: 'is-active',
+    }),
+    el('button', {
+      type: 'button',
+      text: i18n.t('layout.aligned'),
+      attrs: { 'aria-pressed': 'false' },
+    }),
+  );
+  const adaptiveControl = el('div', { class: 'layout-mode' },
+    el('span', { class: 'label', text: i18n.t('layout.arrangement') }),
+    layoutModeSwitch,
+  );
+
+  function syncAdaptiveButton() {
+    const [compactButton, alignedButton] = layoutModeSwitch.querySelectorAll('button');
+    compactButton.classList.toggle('is-active', adaptiveLayout);
+    compactButton.setAttribute('aria-pressed', String(adaptiveLayout));
+    alignedButton.classList.toggle('is-active', !adaptiveLayout);
+    alignedButton.setAttribute('aria-pressed', String(!adaptiveLayout));
+  }
+
+  function setAdaptiveLayout(enabled) {
+    if (adaptiveLayout === enabled) return;
+    adaptiveLayout = enabled;
+    saveAdaptiveLayout(adaptiveLayout);
+    syncAdaptiveButton();
+    applyLayout();
+    announceSaved();
+  }
 
   const regionSwitch = el('div', {
     class: 'switch-group region-switch',
@@ -1076,6 +1310,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
         el('p', { id: 'layout-hint', class: 'section-hint', text: i18n.t('layout.hint') }),
       ),
       el('div', { class: 'layout-editor__actions' },
+        adaptiveControl,
         showCompletedButton,
         showAllButton,
         resetLayoutButton,
@@ -1114,6 +1349,9 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
   layoutButton.addEventListener('click', () => {
     setEditorOpen(layoutEditor.hidden);
   });
+  layoutModeSwitch.querySelectorAll('button').forEach((button, index) => {
+    button.addEventListener('click', () => setAdaptiveLayout(index === 0));
+  });
   showCompletedButton.addEventListener('click', showCompletedModules);
   showAllButton.addEventListener('click', showAllModules);
   closeLayoutButton.addEventListener('click', () => setEditorOpen(false));
@@ -1132,6 +1370,14 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
 
   function isModuleHidden(key) {
     return hiddenModules.has(key) || Boolean(completedModules[key]);
+  }
+
+  function isModuleAutoHidden(key) {
+    if (key === 'alerts') return !currentModel?.alerts?.length;
+    if (key === 'events') {
+      return !currentModel?.events?.length && !currentModel?.globalUpgrades?.length;
+    }
+    return false;
   }
 
   function prefersReducedMotion() {
@@ -1412,7 +1658,8 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
       const number = item?.querySelector('.layout-item__index');
       if (number) number.textContent = String(index + 1).padStart(2, '0');
     }
-    applyMasonry();
+    if (adaptiveLayout) applyMasonry();
+    else applyStandardLayout();
     animatePositions(previous);
     if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
       window.scrollTo(scrollX, scrollY);
@@ -1678,11 +1925,36 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
     return [...new Set(widths)];
   }
 
+  function fixedModuleWidth(module, columns) {
+    const candidates = widthCandidates(module, columns);
+    if (!module || module.span !== 'flex') return candidates[0];
+    if (Number.isInteger(widthOverrides[module.key])) return candidates[0];
+    return Math.max(1, Math.min(columns, Math.round((columns * module.preferred) / 12)));
+  }
+
+  function applyStandardLayout() {
+    if (!currentModules || !body.isConnected) return;
+    const computed = getComputedStyle(body);
+    const columns = `${computed.gridTemplateColumns}`.split(' ').filter(Boolean).length || 12;
+    for (const item of body.children) {
+      const key = item.dataset.moduleKey;
+      const module = key ? MODULE_BY_KEY.get(key) : null;
+      if (!module) {
+        item.style.gridColumn = '1 / -1';
+        item.style.gridRow = '';
+        continue;
+      }
+      item.style.gridColumn = `span ${fixedModuleWidth(module, columns)}`;
+      item.style.gridRow = '';
+    }
+  }
+
   function scheduleMasonry() {
     if (masonryFrame) cancelAnimationFrame(masonryFrame);
     masonryFrame = requestAnimationFrame(() => {
       masonryFrame = 0;
-      applyMasonry();
+      if (adaptiveLayout) applyMasonry();
+      else applyStandardLayout();
     });
   }
 
@@ -1813,26 +2085,34 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
     for (const key of layoutOrder) {
       const node = currentModules[key];
       const module = MODULE_BY_KEY.get(key);
-      if (!node || !module || isModuleHidden(key)) continue;
+      if (!node || !module || isModuleHidden(key) || isModuleAutoHidden(key)) continue;
       node.classList.add('module', `module--${module.span}`);
       node.dataset.moduleKey = key;
       node.style.viewTransitionName = `module-${key}`;
       body.append(node);
     }
+    body.classList.toggle('is-fixed', !adaptiveLayout);
     syncModuleEditing();
-    if (body.isConnected) applyMasonry();
-    else scheduleMasonry();
+    if (!body.isConnected) {
+      scheduleMasonry();
+      return;
+    }
+    if (adaptiveLayout) applyMasonry();
+    else applyStandardLayout();
   }
 
   resetLayoutButton.addEventListener('click', () => {
     layoutOrder = [...DEFAULT_LAYOUT];
     widthOverrides = {};
+    adaptiveLayout = true;
     hiddenModules.clear();
     completedModules = {};
     saveLayoutOrder(layoutOrder);
     saveLayoutWidths(widthOverrides);
+    saveAdaptiveLayout(adaptiveLayout);
     saveHiddenModules(hiddenModules);
     saveCompletedModules(completedModules);
+    syncAdaptiveButton();
     transitionLayout(() => applyLayout());
     renderLayoutEditor();
     announceSaved();
@@ -1854,12 +2134,16 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
     const fetchedAt = currentMeta?.fetchedAt;
     const items = [
       el('span', { class: 'live-status__item' },
-        el('span', { class: 'live-dot', attrs: { 'aria-hidden': 'true' } }),
+        el('span', {
+          class: `live-dot${staticMode ? ' live-dot--danger' : ''}`,
+          attrs: { 'aria-hidden': 'true' },
+        }),
         fetchedAt ? i18n.t('live.updatedAt', { time: i18n.formatDateTime(fetchedAt) }) : i18n.t('common.loading'),
       ),
-      el('span', { class: 'live-status__item muted', text: currentMeta?.static ? i18n.t('live.snapshotNote') : i18n.t('live.autoRefresh') }),
     ];
-    if (currentMeta?.static) items.push(badge(i18n.t('live.snapshot'), 'blue'));
+    if (staticMode) {
+      items.push(el('span', { class: 'live-status__item muted', text: i18n.t('live.snapshotNote') }));
+    }
     if (currentMeta?.stale) items.push(badge(i18n.t('live.cached'), 'gold'));
     statusHost.append(...items);
   }
@@ -1873,6 +2157,9 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
       alerts: renderAlerts(currentModel, i18n, loc),
       invasions: renderInvasions(currentModel, i18n, loc),
       events: renderActivities(currentModel, i18n, loc),
+      voidTrader: renderVoidTrader(currentModel, i18n, loc),
+      sentientAnomaly: renderSentientAnomaly(currentModel, i18n, loc),
+      simaris: renderSimaris(currentModel, i18n, loc),
       sortie: renderSortieLike({
         model: currentModel,
         i18n,
@@ -1881,7 +2168,6 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
         titleKey: 'section.sortie',
         emptyKey: 'sortie.empty',
         bossKey: 'sortie.boss',
-        modifier: true,
       }),
       archon: renderSortieLike({
         model: currentModel,
@@ -1948,6 +2234,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
     document.fonts.ready.then(scheduleMasonry).catch(() => {});
   }
 
+  syncAdaptiveButton();
   renderLayoutEditor();
   renderStatus();
   renderBody();

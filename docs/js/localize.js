@@ -43,12 +43,16 @@ export function createLocalizer(lang, terms) {
   const templateEntries = Object.values(data.templates || {});
   const conquestData = data.conquest || { conditions: {}, lab: {}, hex: {}, personal: {} };
 
+  function stripNumberGrouping(value) {
+    return String(value ?? '').replace(/(\d),(?=\d)/g, '$1');
+  }
+
   function fallbackText(value) {
-    return String(value ?? '');
+    return stripNumberGrouping(value);
   }
 
   function normalizeChineseCopy(value) {
-    const input = String(value ?? '');
+    const input = stripNumberGrouping(value);
     if (!isZh || !hasCjk(input)) return input;
     return input
       .replace(/([\u3400-\u9fff])([A-Za-z0-9])/g, '$1 $2')
@@ -56,9 +60,7 @@ export function createLocalizer(lang, terms) {
       .replace(/\s+([，。！？；：、）】」』])/g, '$1')
       .replace(/([（【「『])\s+/g, '$1')
       .replace(/\(([^()]*)\)/g, '（$1）')
-      .replace(/(\d),(\d)/g, '$1\u0000$2')
       .replace(/,/g, '，')
-      .replace(/\u0000/g, ',')
       .replace(/;/g, '；')
       .replace(/!/g, '！')
       .replace(/\?/g, '？')
@@ -108,7 +110,7 @@ export function createLocalizer(lang, terms) {
 
   function node(value) {
     const text = String(value ?? '').trim();
-    if (!isZh) return text.replace(/\(Veil\)/g, '(Veil Proxima)');
+    if (!isZh) return stripNumberGrouping(text.replace(/\(Veil\)/g, '(Veil Proxima)'));
     const match = /^(.*?)\s*[（(]([^）)]+)[）)]\s*$/.exec(text);
     if (!match) {
       return nodes[normalizeKey(text)] || exact(text) || fallbackText(text);
@@ -134,7 +136,7 @@ export function createLocalizer(lang, terms) {
   function item(value) {
     let text = String(value ?? '').trim();
     if (!text) return '';
-    if (!isZh) return text;
+    if (!isZh) return stripNumberGrouping(text);
 
     const countMatch = /^(\d+)\s*[xX×]\s+(.+)$/.exec(text);
     if (countMatch) {
@@ -145,7 +147,7 @@ export function createLocalizer(lang, terms) {
     if (direct) return direct;
 
     const creditMatch = /^([\d,]+)\s+Credits? Cache$/i.exec(text);
-    if (creditMatch) return `${creditMatch[1]} 现金匣`;
+    if (creditMatch) return `${stripNumberGrouping(creditMatch[1])} 现金匣`;
 
     const blueprint = /^(.+?)\s+Blueprint$/i.exec(text);
     if (blueprint) {
@@ -157,7 +159,7 @@ export function createLocalizer(lang, terms) {
 
     const amount = /^([\d,]+)\s+(.+)$/.exec(text);
     if (amount && !/^\d+\s*[xX×]\s+/.test(text)) {
-      return `${amount[1]} ${item(amount[2])}`;
+      return `${stripNumberGrouping(amount[1])} ${item(amount[2])}`;
     }
 
     const relic = /^(Lith|Meso|Neo|Axi|Requiem)\s+(.+?)\s+Relic$/i.exec(text);
@@ -273,9 +275,12 @@ export function createLocalizer(lang, terms) {
 
   function sentence(value) {
     const raw = String(value || '').trim();
-    const alias = nightwaveAliases.get(normalizeKey(raw).replace(/[.!?]+$/, ''));
+    // The live parser sometimes uses "in a mission" where the official
+    // Nightwave string uses "on a mission"; normalize that harmless variant.
+    const officialVariant = raw.replace(/\bwhile in a mission\b/gi, 'while on a mission');
+    const alias = nightwaveAliases.get(normalizeKey(officialVariant).replace(/[.!?]+$/, ''));
     if (isZh && alias) return alias;
-    const translated = isZh ? (exact(raw) || template(raw)) : null;
+    const translated = isZh ? (exact(officialVariant) || template(officialVariant)) : null;
     const text = normalizeChineseCopy(translated || fallbackText(raw));
     if (!text) return '';
     if (/[\u3002\uFF01\uFF1F\u2026\u201D]$/.test(text)) return text;
@@ -338,7 +343,7 @@ export function createLocalizer(lang, terms) {
   function text(value) {
     const raw = String(value ?? '').trim();
     if (!raw) return '';
-    if (!isZh) return raw;
+    if (!isZh) return stripNumberGrouping(raw);
     if (hasCjk(raw)) return normalizeChineseCopy(fallbackText(raw));
     const direct = exact(raw);
     if (direct) return direct;
