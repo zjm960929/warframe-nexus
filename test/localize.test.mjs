@@ -116,3 +116,11 @@ test('templates with unavailable values still render explanatory copy', () => {
   const value = loc.personal('AoeDebuff', 'description', '[PH] Aoe Debuff Desc');
   assert.equal(value, '具有范围攻击的武器爆炸半径固定为（官方数值未提供）米。');
 });
+
+test('worldstate event names resolve from the official per-event groups', () => {
+  // The 活动 module renders `description` verbatim, so names such as the
+  // Thermia Fractures event must not fall back to English.
+  assert.equal(loc.text('Thermia Fractures'), '\u70ed\u7f8e\u4e9a\u88c2\u7f1d');
+  assert.equal(loc.text('Operation: Buried Debts'), '\u884c\u52a8\u4ee3\u53f7\uff1a\u96ea\u85cf\u7684\u6069\u6028');
+  assert.equal(loc.text('Thermia Fractures Sealed'), 'Thermia Fractures Sealed');
+});

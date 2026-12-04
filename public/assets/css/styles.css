@@ -1002,6 +1002,20 @@ img, svg {
 .module .section-heading__copy {
   grid-column: 1;
   grid-row: 1 / span 2;
+  min-width: 0;
+}
+
+/* Module titles never wrap: the heading switches arrangement instead. */
+.module .section-heading__title {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.module .section-heading__title h2 {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .module .module-actions {
@@ -1046,6 +1060,36 @@ img, svg {
     padding-inline-end: 0.1rem;
     line-height: 1.2;
   }
+}
+
+/* Measured fallback (adaptModuleHeading in live.js): the container query only
+   knows the module width, so when the real title, countdown and action pills
+   cannot share one row the countdown drops below the pills instead of squeezing
+   the title onto a second line. */
+.module .section-heading.is-tight {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.section-heading.is-tight .section-heading__copy {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.section-heading.is-tight .module-actions {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.section-heading.is-tight .module-countdown {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: auto;
+  justify-self: end;
+  margin-inline-start: 0;
+  padding-inline-end: 0;
+  line-height: 1.2;
 }
 
 .module-action {

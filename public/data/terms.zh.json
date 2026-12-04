@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-12-03T16:27:06.425Z",
+    "generatedAt": "2026-12-04T17:10:41.381Z",
     "source": "Warframe_zh_en.tsv",
     "note": "Official Simplified Chinese strings extracted with ee-localization. English fallback is retained when no direct entry exists."
   },
@@ -11748,7 +11748,25 @@
     "zoom mode shows heat signatures.": "Zoom mode shows heat signatures.",
     "upgrade slots": "UPGRADE SLOTS",
     "increases upgrade capacity.": "Increases upgrade capacity.",
-    "winchester": "Winchester"
+    "winchester": "Winchester",
+    "destroy the animo processor": "摧毁 ANIMO 处理器",
+    "operation: ambulas reborn": "智踱恐鸟重生",
+    "the pacifism defect": "和平者之叛",
+    "operation: buried debts": "行动代号：雪藏的恩怨",
+    "cryotic front": "永冻晶矿前线",
+    "thermia fractures": "热美亚裂缝",
+    "avalanche offensive": "雪崩进攻",
+    "breeding grounds": "清巢行动",
+    "mutalist incursions": "异融者入侵",
+    "rathuum": "死亡角斗场",
+    "gate crash": "摧毁传送门",
+    "false profit": "变造利益",
+    "storm crash offensive": "瓦解风暴进攻行动",
+    "operation: eight claw": "《行动代号：八爪》",
+    "operation: belly of the beast": "《行动代号：兽之腹》",
+    "operation atramentum": "行动代号：墨痕",
+    "operation: blood of perita": "行动代号：佩里塔之血",
+    "epoch operation: taubound": "纪元行动：奔赴 Tau 星系"
   },
   "templates": {
     "<timer> chemistry resets in |time|": {
