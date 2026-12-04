@@ -45,6 +45,10 @@ test('Nightwave titles and challenge templates match official punctuation', () =
     loc.sentence('Deploy a Glyph while in a mission.'),
     '在任务中设置一枚浮印。',
   );
+  assert.equal(
+    loc.sentence('Kill 150 Enemies with a Radiation Damage.'),
+    '使用辐射伤害击杀 150 名敌人。',
+  );
 });
 
 test('Zariman node names resolve through the official Zariman namespace', () => {

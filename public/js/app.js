@@ -40,6 +40,7 @@ const state = {
   renderToken: 0,
   refreshBlockedUntil: 0,
   refreshFailures: 0,
+  expiryRefreshAfter: 0,
 };
 
 const main = document.getElementById('main');
@@ -564,6 +565,20 @@ function updateCountdowns() {
     node.textContent = state.i18n.formatCountdown(remaining);
     node.classList.toggle('is-ended', remaining <= 0);
   }
+
+  const hasEndedCycle = [...document.querySelectorAll('#cycles [data-expiry]')]
+    .some((node) => {
+      const end = Date.parse(node.dataset.expiry);
+      return Number.isFinite(end) && end <= now;
+    });
+  if (!hasEndedCycle || parseHash().page !== 'live' || document.visibilityState !== 'visible') return;
+
+  const cached = state.data.get(dataKey(state.lang, state.region));
+  if (!cached || cached.meta?.static) return;
+  if (now < state.expiryRefreshAfter) return;
+
+  state.expiryRefreshAfter = now + 30_000;
+  window.setTimeout(() => refreshLive(false), 50);
 }
 
 function setupAutoHideHeader() {
