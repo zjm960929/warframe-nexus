@@ -315,6 +315,28 @@ function main() {
     addCandidate(allowed, row.key, row.en, row.zh);
   }
 
+  // Event names are rendered verbatim by the worldstate 活动 module, but DE
+  // keeps them in per-event groups (G1Quests, JadeShadows, TauPrologue, ...)
+  // that are not otherwise on the allow list. Read every EventName/EventTitle
+  // row so an active event such as "Thermia Fractures" always resolves.
+  const EVENT_NAME_KEY = /Event(?:Name|Title)$/;
+  const EVENT_NAME_DENY = [
+    /\/Inbox\//,
+    /\/Subtitles\//,
+    /\/Lore\//,
+    /\/Fragments\//,
+    /\/CommunityMessages\//,
+    /\/Cosmetics\//,
+    /\/Items\//,
+  ];
+  for (const row of rows) {
+    if (!EVENT_NAME_KEY.test(row.key)) continue;
+    if (EVENT_NAME_DENY.some((re) => re.test(row.key))) continue;
+    if (!isUsable(row.en, row.zh) || row.en.length > 80) continue;
+    addCandidate(all, row.key, row.en, row.zh);
+    addCandidate(allowed, row.key, row.en, row.zh);
+  }
+
   const snapshotPath = args.worldstate;
   if (snapshotPath && fs.existsSync(snapshotPath)) {
     const snapshot = JSON.parse(fs.readFileSync(snapshotPath, 'utf8'));

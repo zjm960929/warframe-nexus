@@ -1160,6 +1160,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
   let currentModules = null;
   let currentWarning = null;
   let masonryFrame = 0;
+  const headingMetricCache = new Map();
   let widthOverrides = loadLayoutWidths();
   let adaptiveLayout = loadAdaptiveLayout();
   let hiddenModules = loadHiddenModules();
@@ -1888,6 +1889,52 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
     return Math.max(1, Math.round(columns / 3));
   }
 
+  /**
+   * Module titles stay on one line, so the heading has to decide how to arrange
+   * itself from the real text widths. The container query in the stylesheet can
+   * only see the module width, which is why a long title used to be squeezed
+   * onto a second line while the countdown kept its place on the first row.
+   *
+   * Measure the natural width of the copy block, the action pills and the
+   * countdown, then flag the heading as `is-tight` when they do not fit side by
+   * side; the stylesheet then moves the countdown below the pills.
+   */
+  function headingWidths(heading) {
+    const cached = headingMetricCache.get(heading);
+    if (cached) return cached;
+    const naturalWidth = (element) => {
+      if (!element) return 0;
+      const previous = element.style.width;
+      element.style.width = 'max-content';
+      const width = element.getBoundingClientRect().width;
+      element.style.width = previous;
+      return width;
+    };
+    const widths = {
+      copy: naturalWidth(heading.querySelector('.section-heading__copy')),
+      actions: naturalWidth(heading.querySelector('.module-actions')),
+      countdown: naturalWidth(heading.querySelector('.module-countdown')),
+    };
+    headingMetricCache.set(heading, widths);
+    return widths;
+  }
+
+  function adaptModuleHeading(node) {
+    const heading = node?.querySelector(':scope > .section-heading');
+    if (!heading) return false;
+    const available = heading.clientWidth;
+    if (available <= 0) return false;
+    const { copy, actions, countdown } = headingWidths(heading);
+    if (!copy) return false;
+    const gap = Number.parseFloat(getComputedStyle(heading).columnGap) || 12;
+    const columnCount = (actions > 0 ? 1 : 0) + (countdown > 0 ? 1 : 0);
+    const needed = copy + actions + countdown + gap * columnCount;
+    const tight = available + 0.5 < needed;
+    if (heading.classList.contains('is-tight') === tight) return false;
+    heading.classList.toggle('is-tight', tight);
+    return true;
+  }
+
   function widthCandidates(module, columns) {
     if (!module || module.span !== 'flex') {
       return [spanToColumns(module?.span || 'third', columns)];
@@ -1914,6 +1961,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
 
   function applyStandardLayout() {
     if (!currentModules || !body.isConnected) return;
+    headingMetricCache.clear();
     const computed = getComputedStyle(body);
     const columns = `${computed.gridTemplateColumns}`.split(' ').filter(Boolean).length || 12;
     for (const item of body.children) {
@@ -1926,6 +1974,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
       }
       item.style.gridColumn = `span ${fixedModuleWidth(module, columns)}`;
       item.style.gridRow = '';
+      adaptModuleHeading(item);
     }
   }
 
@@ -1950,6 +1999,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
       node.classList.contains('module') || node.classList.contains('inline-warning')
     ));
     if (!items.length) return;
+    headingMetricCache.clear();
 
     // Clear inline placement so each item is measured at its natural width.
     for (const item of items) {
@@ -1974,6 +2024,9 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
       const candidates = widths.map((width) => {
         item.style.gridColumn = `1 / span ${width}`;
         item.style.gridRow = '';
+        // Adapt the heading for this width before measuring, so the row span
+        // matches the arrangement the module ends up in.
+        adaptModuleHeading(item);
         const height = item.getBoundingClientRect().height;
         return {
           width,
@@ -2011,6 +2064,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
       }
       item.style.gridColumn = `${best.column + 1} / span ${best.width}`;
       item.style.gridRow = `${best.row + 1} / span ${best.units}`;
+      adaptModuleHeading(item);
       for (let offset = 0; offset < best.width; offset += 1) {
         heights[best.column + offset] = best.row + best.units;
       }
