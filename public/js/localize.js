@@ -52,7 +52,7 @@ export function createLocalizer(lang, terms) {
   }
 
   function normalizeChineseCopy(value) {
-    const input = stripNumberGrouping(value);
+    const input = stripNumberGrouping(value).replace(/<[^>]+>/g, '');
     if (!isZh || !hasCjk(input)) return input;
     return input
       .replace(/([\u3400-\u9fff])([A-Za-z0-9])/g, '$1 $2')
@@ -81,6 +81,7 @@ export function createLocalizer(lang, terms) {
   function template(value) {
     if (!isZh || !templateEntries.length) return null;
     const input = normalizeKey(value)
+      .replace(/<[^>]+>/g, '')
       .replace(/\bmerulina\b/g, 'atomicycle')
       .replace(/,\s+or\b/g, ' or')
       .replace(/\bany\s+(?=\d)/g, '')
@@ -89,6 +90,7 @@ export function createLocalizer(lang, terms) {
     if (!input) return null;
     for (const entry of templateEntries) {
       const en = normalizeKey(entry.en)
+        .replace(/<[^>]+>/g, '')
         .replace(/,\s+or\b/g, ' or')
         .replace(/\bany\s+(?=\d)/g, '')
         .replace(/[.!?]+$/, '')
@@ -277,7 +279,9 @@ export function createLocalizer(lang, terms) {
     const raw = String(value || '').trim();
     // The live parser sometimes uses "in a mission" where the official
     // Nightwave string uses "on a mission"; normalize that harmless variant.
-    const officialVariant = raw.replace(/\bwhile in a mission\b/gi, 'while on a mission');
+    const officialVariant = raw
+      .replace(/\bwhile in a mission\b/gi, 'while on a mission')
+      .replace(/\bwith a radiation damage\b/gi, 'with radiation damage');
     const alias = nightwaveAliases.get(normalizeKey(officialVariant).replace(/[.!?]+$/, ''));
     if (isZh && alias) return alias;
     const translated = isZh ? (exact(officialVariant) || template(officialVariant)) : null;
