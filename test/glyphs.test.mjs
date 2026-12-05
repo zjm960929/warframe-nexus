@@ -25,7 +25,7 @@ test('glyph archive contains the complete official asset set', () => {
     assert.ok(!ids.has(glyph.id), `duplicate ${glyph.id}`);
     ids.add(glyph.id);
     assert.ok(glyph.name && glyph.en, glyph.id);
-    assert.ok(glyph.ways.length > 0, `${glyph.id} has no acquisition route`);
+    assert.equal(glyph.ways.length, 1, `${glyph.id} should have exactly one route`);
     for (const way of glyph.ways) {
       assert.ok(channels.has(way.channel), `${glyph.id}: ${way.channel}`);
       assert.ok(tiers.has(way.tier), `${glyph.id}: ${way.tier}`);
