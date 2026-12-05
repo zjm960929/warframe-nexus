@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-12-04T17:10:41.381Z",
+    "generatedAt": "2026-12-05T02:40:24.953Z",
     "source": "Warframe_zh_en.tsv",
     "note": "Official Simplified Chinese strings extracted with ee-localization. English fallback is retained when no direct entry exists."
   },
@@ -13344,7 +13344,7 @@
       },
       "HungryPillars": {
         "name": "辐化御敌",
-        "description": "所有敌人都是无敌的，只有在受到辐射异常状态影响时才会受到伤害。辐射柱体随机出现并造成 辐射异常状态。"
+        "description": "所有敌人都是无敌的，只有在受到辐射异常状态影响时才会受到伤害。辐射柱体随机出现并造成辐射异常状态。"
       },
       "InfiniteTide": {
         "name": "无情肢潮",
@@ -13393,7 +13393,8 @@
         "description": "无人机在弗莱尔上方飞行，向他喷射艾弗旺气体。"
       },
       "ContaminationZone": {
-        "name": "屏住呼吸"
+        "name": "屏住呼吸",
+        "description": "整个区域会随着玩家停留时间的延长而造成毒素伤害，地狱净化器附近区域除外。有些敌人可能会掉落过滤器，可用于创造额外稳定的临时安全区。"
       },
       "DisruptiveSounds": {
         "name": "吸血摇滚",
@@ -13424,7 +13425,8 @@
         "description": "每一代传承种都更加强大，但同时也需要更长的时间来逃脱。"
       },
       "HostileSecurity": {
-        "name": "破坏之音"
+        "name": "破坏之音",
+        "description": "弗莱尔在自身周围发出一个干扰力场，干扰技能并消耗能量。如果范围内没有玩家，弗莱尔将流失生命值。他会根据范围内的玩家数量获得生命值。"
       },
       "MutatedEnemies": {
         "name": "平行进化",
@@ -13440,7 +13442,7 @@
       },
       "TankSuperToxic": {
         "name": "剧毒坦克",
-        "description": "坦克拥有 毒素光环，留下 毒素尾迹，并且所有的攻击会造成 毒素伤害。"
+        "description": "坦克拥有毒素光环，留下毒素尾迹，并且所有的攻击会造成毒素伤害。"
       },
       "TechrotConjunction": {
         "name": "科腐围攻",
@@ -13478,11 +13480,11 @@
       },
       "Conductive": {
         "name": "导电侵袭",
-        "description": "每隔几秒就会受到 电击伤害。"
+        "description": "每隔几秒就会受到电击伤害。"
       },
       "ContactDamage": {
         "name": "二次伤害",
-        "description": "每次受到伤害时，获得 1 层 穿刺异常状态。"
+        "description": "每次受到伤害时，获得 1 层穿刺异常状态。"
       },
       "DamageMomentum": {
         "name": "致命速率",
@@ -13514,7 +13516,7 @@
       },
       "InfectedWounds": {
         "name": "感染伤口",
-        "description": "每次受到伤害时，获得一层 毒素异常状态。"
+        "description": "每次受到伤害时，获得一层毒素异常状态。"
       },
       "Knifestep": {
         "name": "如履刀尖",
@@ -13542,7 +13544,7 @@
       },
       "Sanguine": {
         "name": "血色减益",
-        "description": "每当你受到伤害时，还会陷入 切割异常状态。"
+        "description": "每当你受到伤害时，还会陷入切割异常状态。"
       },
       "ScarcityCurse": {
         "name": "弹药枯竭",

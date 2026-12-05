@@ -28,6 +28,19 @@ test('Arcocanid legacy key resolves to the official Chinese description', () => 
   assert.equal(value, '当暴戾弧犬发起攻击时，它们会将战甲拉向自己。');
 });
 
+test('Temporal Archimedea long descriptions resolve to official Chinese', () => {
+  const value = loc.conquest(
+    'temporal',
+    'ContaminationZone',
+    'description',
+    'The entire region deals Toxin damage over time, increasing the longer players remain..',
+  );
+  assert.equal(
+    value,
+    '整个区域会随着玩家停留时间的延长而造成毒素伤害，地狱净化器附近区域除外。有些敌人可能会掉落过滤器，可用于创造额外稳定的临时安全区。',
+  );
+});
+
 test('official templates receive values from the raw description', () => {
   const value = loc.personal('TimeDilation', 'description', 'Ability durations reduced by 50%.');
   assert.equal(value, '技能持续时间减少 50%。');

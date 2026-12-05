@@ -44,7 +44,7 @@ async function main() {
     // The China snapshot is optional when its build-time feed is unavailable.
   }
 
-  const [htmlTemplate, css, zhLocale, enLocale, terms, snapshot, arbitrationCsv, arbitrationNodes, arbitrationNodeMeta] = await Promise.all([
+  const [htmlTemplate, css, zhLocale, enLocale, terms, snapshot, arbitrationCsv, arbitrationNodes, arbitrationNodeMeta, glyphs] = await Promise.all([
     fs.readFile(path.join(PUBLIC_DIR, 'index.html'), 'utf8'),
     fs.readFile(path.join(PUBLIC_DIR, 'assets', 'css', 'styles.css'), 'utf8'),
     readJson(path.join(PUBLIC_DIR, 'locales', 'zh-CN.json')),
@@ -54,6 +54,7 @@ async function main() {
     fs.readFile(path.join(PUBLIC_DIR, 'data', 'arbitration-schedule.csv'), 'utf8'),
     readJson(path.join(PUBLIC_DIR, 'data', 'arbitration-nodes.json')),
     readJson(path.join(PUBLIC_DIR, 'data', 'arbitration-node-meta.json')),
+    readJson(path.join(PUBLIC_DIR, 'data', 'glyphs.json')),
   ]);
 
   // The standalone file lives outside public/, so a relative mask URL would
@@ -138,6 +139,8 @@ async function main() {
       ...(cnSnapshot ? { cn: cnSnapshot } : {}),
     },
     simarisIcons,
+    glyphs,
+    glyphBase: './public/assets/glyphs/',
     arbitration: {
       csv: arbitrationCsv,
       nodes: arbitrationNodes,
