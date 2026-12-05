@@ -455,5 +455,7 @@
   "glyphs.feedback": "Report acquisition error",
   "glyphs.channel.activity": "Event",
   "glyphs.feedbackMissing": "Report missing glyph",
-  "glyphs.priceType": "Price type"
+  "glyphs.priceType": "Price type",
+  "nav.scrollLeft": "Scroll navigation left",
+  "nav.scrollRight": "Scroll navigation right"
 }

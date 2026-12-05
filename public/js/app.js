@@ -152,6 +152,50 @@ function renderNav() {
     ),
   );
   if (nav) nav.setAttribute('aria-label', state.i18n.t('nav.label'));
+  scheduleNavScrollHints();
+}
+
+let navScrollFrame = 0;
+
+function syncNavScrollHints() {
+  navScrollFrame = 0;
+  if (!nav) return;
+  const shell = nav.closest('.site-nav-shell');
+  if (!shell) return;
+  const maxScroll = Math.max(0, nav.scrollWidth - nav.clientWidth);
+  const canLeft = nav.scrollLeft > 2;
+  const canRight = nav.scrollLeft < maxScroll - 2;
+  shell.classList.toggle('can-scroll-left', canLeft);
+  shell.classList.toggle('can-scroll-right', canRight);
+  const left = shell.querySelector('.nav-scroll-hint--left');
+  const right = shell.querySelector('.nav-scroll-hint--right');
+  if (left) left.disabled = !canLeft;
+  if (right) right.disabled = !canRight;
+}
+
+function scheduleNavScrollHints() {
+  if (navScrollFrame) return;
+  navScrollFrame = requestAnimationFrame(syncNavScrollHints);
+}
+
+function setupNavScrollHints() {
+  if (!nav) return;
+  const shell = nav.closest('.site-nav-shell');
+  const left = shell?.querySelector('.nav-scroll-hint--left');
+  const right = shell?.querySelector('.nav-scroll-hint--right');
+  const scrollNav = (direction) => {
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const distance = Math.max(160, Math.round(nav.clientWidth * 0.65));
+    nav.scrollBy({ left: direction * distance, behavior });
+  };
+  if (left) left.addEventListener('click', () => scrollNav(-1));
+  if (right) right.addEventListener('click', () => scrollNav(1));
+  nav.addEventListener('scroll', scheduleNavScrollHints, { passive: true });
+  window.addEventListener('resize', scheduleNavScrollHints, { passive: true });
+  if (typeof ResizeObserver === 'function' && navList) {
+    new ResizeObserver(scheduleNavScrollHints).observe(navList);
+  }
+  scheduleNavScrollHints();
 }
 
 function updateNav(activeRoute) {
@@ -774,6 +818,7 @@ async function init() {
   applyStaticTranslations();
   syncControls();
   renderNav();
+  setupNavScrollHints();
   setupControls();
   setupStorageSync();
   setupServiceWorker();

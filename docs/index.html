@@ -87,9 +87,17 @@
         </div>
       </div>
     </div>
-    <nav class="site-nav" aria-label="Primary navigation">
-      <ul class="nav-list" id="nav-list"></ul>
-    </nav>
+    <div class="site-nav-shell">
+      <nav class="site-nav" aria-label="Primary navigation">
+        <ul class="nav-list" id="nav-list"></ul>
+      </nav>
+      <button class="nav-scroll-hint nav-scroll-hint--left" type="button" disabled data-i18n-aria-label="nav.scrollLeft">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M10 4 6 8l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="nav-scroll-hint nav-scroll-hint--right" type="button" disabled data-i18n-aria-label="nav.scrollRight">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
   </header>
 
   <main id="main" class="site-main" tabindex="-1"></main>
