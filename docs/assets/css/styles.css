@@ -5378,3 +5378,842 @@ body.layout-editing {
     grid-template-columns: 1fr;
   }
 }
+
+/* Glyph Archive */
+
+.glyph-page {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.glyph-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1.5rem;
+  padding-bottom: 0.35rem;
+}
+
+.glyph-hero .page-heading__title {
+  gap: 0.7rem;
+}
+
+.glyph-hero .lede {
+  max-width: 62ch;
+}
+
+.glyph-hero__stats {
+  display: grid;
+  align-content: end;
+  justify-items: end;
+  min-width: 8rem;
+  padding-inline-start: 1.2rem;
+  border-inline-start: 1px solid var(--border);
+}
+
+.glyph-hero__count {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: clamp(2.4rem, 4vw, 4rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.glyph-hero__count-label {
+  margin-top: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.glyph-controls {
+  display: grid;
+  gap: 0.85rem;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.glyph-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.glyph-search__icon {
+  position: absolute;
+  left: 0.8rem;
+  display: grid;
+  place-items: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.glyph-search__icon .icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.glyph-search__input {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.65rem 2.6rem 0.65rem 2.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.glyph-search__input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.glyph-search__clear {
+  position: absolute;
+  right: 0.45rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.glyph-search__clear:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+
+.glyph-filter-block {
+  min-width: 0;
+}
+
+.glyph-filter-block + .glyph-filter-block {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.glyph-filter-block--actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.glyph-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem 1.2rem;
+  flex-wrap: wrap;
+}
+
+.glyph-tier-filter,
+.glyph-channel-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.glyph-channel-row {
+  align-items: flex-start;
+}
+
+.glyph-channel-filter {
+  flex: 1 1 28rem;
+  min-width: 0;
+}
+
+.glyph-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+
+.glyph-chip {
+  min-height: 2rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.glyph-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.glyph-chip.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.glyph-chip:focus-visible,
+.glyph-select:focus-visible,
+.glyph-reset:focus-visible,
+.glyph-copy:focus-visible,
+.glyph-card:focus-visible,
+.glyph-dialog__close-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.glyph-selects {
+  display: flex;
+  align-items: end;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.glyph-select-field {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.glyph-select-label {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.glyph-select {
+  min-height: 2rem;
+  max-width: 11rem;
+  padding: 0.25rem 1.7rem 0.25rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.glyph-reset {
+  min-height: 2rem;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+}
+
+.glyph-result-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-height: 1.4rem;
+}
+
+.glyph-result-count {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.glyph-source-note {
+  max-width: 48ch;
+  margin: 0;
+  color: var(--text-faint);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.glyph-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.2rem, 1fr));
+  gap: 0.8rem;
+  align-items: start;
+}
+
+.glyph-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 130ms ease, border-color 130ms ease, box-shadow 130ms ease;
+}
+
+.glyph-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-strong);
+  transform: translateY(-2px);
+}
+
+.glyph-card__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 42%, var(--accent-soft), transparent 62%),
+    var(--surface-2);
+}
+
+.glyph-card__art::after {
+  content: "";
+  position: absolute;
+  inset: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--border-strong) 60%, transparent);
+  border-radius: calc(var(--radius) - 0.25rem);
+  pointer-events: none;
+}
+
+.glyph-card__art.is-missing::before {
+  content: "?";
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 2rem;
+}
+
+.glyph-card__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.glyph-card__body {
+  display: block;
+  min-width: 0;
+  padding: 0.6rem 0.65rem 0.6rem;
+}
+
+.glyph-card__name {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.28;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.glyph-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.67rem;
+  line-height: 1.2;
+}
+
+.glyph-card__channel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.glyph-card__multi {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+}
+
+.glyph-card__tier {
+  width: max-content;
+  max-width: 100%;
+  padding: 0.12rem 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.glyph-card__tier--free {
+  border-color: color-mix(in srgb, var(--ok) 40%, var(--border));
+  color: var(--ok);
+}
+
+.glyph-card__tier--platinum,
+.glyph-card__tier--paid {
+  border-color: color-mix(in srgb, var(--gold) 42%, var(--border));
+  color: var(--gold);
+}
+
+.glyph-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.65rem;
+  padding: 2.5rem 1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.glyph-empty p {
+  margin: 0;
+}
+
+.glyph-more-row {
+  display: flex;
+  justify-content: center;
+  padding: 0.25rem 0 0.5rem;
+}
+
+.glyph-more {
+  min-width: 10rem;
+}
+
+.glyph-dialog {
+  width: min(60rem, calc(100vw - 2rem));
+  max-height: min(90dvh, 52rem);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-strong);
+}
+
+.glyph-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.glyph-dialog::backdrop {
+  background: rgb(7 12 16 / 68%);
+  backdrop-filter: blur(3px);
+}
+
+.glyph-dialog__panel {
+  position: relative;
+  max-height: inherit;
+  overflow: auto;
+}
+
+.glyph-dialog__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 3;
+  margin: 0;
+}
+
+.glyph-dialog__close-button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.glyph-dialog__close-button:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.glyph-dialog__layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.glyph-dialog__visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  min-height: 100%;
+  padding: 1.6rem 1.35rem;
+  border-inline-end: 1px solid var(--border);
+  background:
+    radial-gradient(circle at 50% 38%, var(--accent-soft), transparent 66%),
+    linear-gradient(145deg, var(--bg-elevated), var(--surface-2));
+}
+
+.glyph-dialog__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 17rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 58%, transparent);
+}
+
+.glyph-dialog__art.is-missing::before {
+  content: "?";
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 2rem;
+}
+
+.glyph-dialog__art img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.glyph-dialog__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.6rem 1.6rem 1.3rem;
+}
+
+.glyph-dialog__header {
+  padding-inline-end: 2.5rem;
+}
+
+.glyph-dialog__title {
+  margin: 0.15rem 0 0;
+  font-size: clamp(1.55rem, 2.8vw, 2.3rem);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.glyph-dialog__en {
+  margin: 0.4rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.glyph-dialog__note {
+  margin: 0.55rem 0 0;
+  color: var(--text-faint);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.glyph-ways {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.glyph-way {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+
+.glyph-way__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.glyph-way__index {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.glyph-way__meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.glyph-way__field {
+  display: grid;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.glyph-way__field dt {
+  color: var(--text-faint);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.glyph-way__field dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.glyph-code {
+  display: grid;
+  gap: 0.55rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--border);
+}
+
+.glyph-code__value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.glyph-code__label {
+  color: var(--text-faint);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.glyph-code code {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.glyph-code__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.glyph-copy,
+.glyph-redeem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.glyph-copy {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.glyph-copy:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.glyph-redeem {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  text-decoration: none;
+}
+
+.glyph-redeem:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--accent-contrast);
+}
+
+.glyph-redeem:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.glyph-feedback {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.glyph-feedback__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.glyph-feedback__link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.glyph-feedback__link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .site-nav {
+    overflow-x: visible;
+  }
+
+  .nav-list {
+    flex-wrap: wrap;
+    row-gap: 0.1rem;
+  }
+
+  .glyph-hero {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    align-items: start;
+  }
+
+  .glyph-hero__stats {
+    justify-items: start;
+    grid-auto-flow: column;
+    align-items: baseline;
+    justify-content: start;
+    gap: 0.45rem;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .glyph-hero__count {
+    font-size: 2.4rem;
+  }
+
+  .glyph-hero__count-label {
+    margin: 0;
+  }
+
+  .glyph-filter-row {
+    align-items: start;
+  }
+
+  .glyph-filter-actions {
+    width: 100%;
+    justify-content: flex-start;
+    margin-inline-start: 0;
+  }
+
+  .glyph-result-row {
+    align-items: start;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .glyph-source-note {
+    max-width: none;
+    text-align: left;
+  }
+
+  .glyph-grid {
+    grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr));
+    gap: 0.55rem;
+  }
+
+  .glyph-card__body {
+    padding: 0.5rem 0.5rem 0.6rem;
+  }
+
+  .glyph-card__name {
+    font-size: 0.76rem;
+  }
+
+  .glyph-card__meta {
+    font-size: 0.61rem;
+  }
+
+  .glyph-dialog__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .glyph-dialog__visual {
+    min-height: auto;
+    padding: 1.2rem;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .glyph-dialog__art {
+    width: min(100%, 13rem);
+    margin-inline: auto;
+  }
+
+  .glyph-dialog__copy {
+    gap: 0.9rem;
+    padding: 1.2rem 1rem 1rem;
+  }
+
+  .glyph-dialog__header {
+    padding-inline-end: 2.1rem;
+  }
+
+  .glyph-dialog__close {
+    top: 0.65rem;
+    right: 0.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glyph-card {
+    transition: none;
+  }
+}

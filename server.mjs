@@ -495,7 +495,8 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
-  if (!takeToken(`static:${ip}`, 60, 250)) {
+  const glyphAsset = url.pathname.startsWith('/assets/glyphs/');
+  if (!takeToken(glyphAsset ? `glyphs:${ip}` : `static:${ip}`, glyphAsset ? 600 : 60, glyphAsset ? 1_000 : 250)) {
     sendText(response, 429, 'Too many requests', { 'Retry-After': '1' });
     return;
   }

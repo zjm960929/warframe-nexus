@@ -437,7 +437,7 @@ function main() {
   for (const row of rows) {
     const match = /\/Conquest\/(Condition|MissionVariant_LabConquest|MissionVariant_HexConquest|PersonalMod)_([A-Za-z0-9]+?)(_Desc)?$/.exec(row.key);
     if (!match) continue;
-    if (!row.en || !row.zh || row.en.length > 200) continue;
+    if (!row.en || !row.zh || row.en.length > 500) continue;
     if (/\[PH\]/i.test(row.en) || /\[PH\]/i.test(row.zh)) continue;
     const [, prefix, id, isDesc] = match;
     const table = prefix === 'Condition'
@@ -449,7 +449,7 @@ function main() {
           : conquest.personal;
     const target = table[id] || (table[id] = {});
     const value = row.zh
-      .replace(/<[^>]+>/g, '')
+      .replace(/\s*<[^>]+>\s*/g, '')
       .replace(/\s+/g, ' ')
       .trim();
     if (!value) continue;

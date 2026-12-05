@@ -9,6 +9,7 @@ import { renderHome } from './pages/home.js';
 import { createLivePage } from './pages/live.js';
 import { createArbitrationPage } from './pages/arbitration.js';
 import { createRivenPage } from './pages/riven.js';
+import { createGlyphsPage } from './pages/glyphs.js';
 import { renderNotFound, renderPlaceholder } from './pages/placeholder.js';
 
 const THEME_KEY = 'wf-nexus-theme';
@@ -253,6 +254,15 @@ function renderRoute(options = {}) {
     state.page = page;
     setRouteView(page.node);
     setDocumentMeta(state.i18n.t('riven.title'), state.i18n.t('feature.riven.desc'));
+    state.pendingSection = null;
+    return;
+  }
+
+  if (feature.id === 'glyphs') {
+    const page = createGlyphsPage({ i18n: state.i18n, lang: state.lang });
+    state.page = page;
+    setRouteView(page.node);
+    setDocumentMeta(state.i18n.t('glyphs.title'), state.i18n.t('feature.glyphs.desc'));
     state.pendingSection = null;
     return;
   }
