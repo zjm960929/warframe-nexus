@@ -208,7 +208,7 @@ Then serve `docs/` through a static server and verify the main routes.
 
 ## Release
 
-The current release is **v0.9.1**.
+The current release is **v0.9.2**.
 
 1. Run `npm test`.
 2. Build `docs/`.
