@@ -455,7 +455,5 @@
   "glyphs.feedback": "获取方式错误反馈",
   "glyphs.channel.activity": "活动",
   "glyphs.feedbackMissing": "未收录浮印反馈",
-  "glyphs.priceType": "价格类型",
-  "nav.scrollLeft": "向左滚动功能导航",
-  "nav.scrollRight": "向右滚动功能导航"
+  "glyphs.priceType": "价格类型"
 }
