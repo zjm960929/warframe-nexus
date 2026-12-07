@@ -380,7 +380,7 @@ test('fissures are ordered by era within each group', () => {
   );
 });
 
-test('void trader, Sentient anomaly, Simaris, and global boosts normalize', () => {
+test('void trader, Sentient anomaly, and global boosts normalize', () => {
   const raw = {
     voidTraders: [{
       character: 'Baro Ki\'Teer',
@@ -395,7 +395,6 @@ test('void trader, Sentient anomaly, Simaris, and global boosts normalize', () =
       expiry: '2026-11-25T00:30:00.000Z',
       mission: { node: 'Nsu Grid (Veil)', faction: 'Grineer', type: 'Skirmish' },
     },
-    simaris: { target: 'Guardsman', isTargetActive: false },
     globalUpgrades: [{
       id: 'boost-1',
       upgrade: 'Resource Drop Chance',
@@ -410,8 +409,6 @@ test('void trader, Sentient anomaly, Simaris, and global boosts normalize', () =
   assert.equal(model.voidTrader.active, true);
   assert.equal(model.voidTrader.inventory[0].name, 'Primed Continuity');
   assert.equal(model.sentientOutpost.node, 'Nsu Grid (Veil)');
-  assert.equal(model.simaris.target, 'Guardsman');
-  assert.equal(model.simaris.end, '2026-11-26T00:00:00.000Z');
   assert.equal(model.globalUpgrades[0].value, 2);
   assert.equal(model.globalUpgrades[0].end, '2026-11-26T00:00:00.000Z');
 });

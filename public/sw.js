@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'wf-nexus-shell-v2';
-const DATA_CACHE = 'wf-nexus-data-v2';
+const SHELL_CACHE = 'wf-nexus-shell-v3';
+const DATA_CACHE = 'wf-nexus-data-v3';
 const SCOPE = self.registration.scope;
 
 function scoped(path) {
@@ -66,7 +66,8 @@ function isDataRequest(pathname) {
 
 function shouldBypassCache(pathname) {
   return pathname.includes('/assets/ocr/')
-    || pathname.endsWith('/data/arbitration-schedule.csv');
+    || pathname.endsWith('/data/arbitration-schedule.csv')
+    || pathname.endsWith('/data/drops.json');
 }
 
 self.addEventListener('fetch', (event) => {

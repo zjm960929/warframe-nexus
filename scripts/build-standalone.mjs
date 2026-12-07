@@ -44,7 +44,7 @@ async function main() {
     // The China snapshot is optional when its build-time feed is unavailable.
   }
 
-  const [htmlTemplate, css, zhLocale, enLocale, terms, snapshot, arbitrationCsv, arbitrationNodes, arbitrationNodeMeta, glyphs] = await Promise.all([
+  const [htmlTemplate, css, zhLocale, enLocale, terms, snapshot, arbitrationCsv, arbitrationNodes, arbitrationNodeMeta, glyphs, drops] = await Promise.all([
     fs.readFile(path.join(PUBLIC_DIR, 'index.html'), 'utf8'),
     fs.readFile(path.join(PUBLIC_DIR, 'assets', 'css', 'styles.css'), 'utf8'),
     readJson(path.join(PUBLIC_DIR, 'locales', 'zh-CN.json')),
@@ -55,6 +55,7 @@ async function main() {
     readJson(path.join(PUBLIC_DIR, 'data', 'arbitration-nodes.json')),
     readJson(path.join(PUBLIC_DIR, 'data', 'arbitration-node-meta.json')),
     readJson(path.join(PUBLIC_DIR, 'data', 'glyphs.json')),
+    readJson(path.join(PUBLIC_DIR, 'data', 'drops.json')),
   ]);
 
   // The standalone file lives outside public/, so a relative mask URL would
@@ -120,16 +121,6 @@ async function main() {
     );
   }
 
-  const simarisIconDir = path.join(PUBLIC_DIR, 'assets', 'icons', 'simaris');
-  const simarisIcons = {};
-  for (const file of await fs.readdir(simarisIconDir)) {
-    if (!file.endsWith('.png')) continue;
-    const icon = await fs.readFile(path.join(simarisIconDir, file));
-    const dataUri = `data:image/png;base64,${icon.toString('base64')}`;
-    simarisIcons[file] = dataUri;
-    code = code.replaceAll(`./assets/icons/simaris/${file}`, dataUri);
-  }
-
   const embedded = {
     locales: { zh: zhLocale, en: enLocale },
     terms,
@@ -138,9 +129,9 @@ async function main() {
       global: snapshot,
       ...(cnSnapshot ? { cn: cnSnapshot } : {}),
     },
-    simarisIcons,
     glyphs,
     glyphBase: './public/assets/glyphs/',
+    drops,
     arbitration: {
       csv: arbitrationCsv,
       nodes: arbitrationNodes,

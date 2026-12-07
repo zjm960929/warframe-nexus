@@ -37,28 +37,15 @@ function socialLink(href, label, markup, external = true) {
   return link;
 }
 
-function searchText(i18n, feature) {
-  return [
-    i18n.t(`feature.${feature.id}.name`),
-    i18n.t(`feature.${feature.id}.desc`),
-    i18n.t(`feature.${feature.id}.keywords`),
-    feature.id,
-  ].join(' ').normalize('NFKC').toLowerCase();
-}
-
 export function renderHome({ i18n }) {
   const cards = [];
-  const searchIndex = new Map();
   const features = FEATURES.filter((feature) => feature.available);
 
   for (const feature of features) {
-    const text = searchText(i18n, feature);
-    searchIndex.set(feature.id, text);
     cards.push(el('a', {
       class: 'tool-card tool-card--available',
       href: `#/${feature.path}`,
       dataset: { feature: feature.id },
-      attrs: { 'data-search': text },
     },
       el('span', { class: 'tool-card__icon' }, icon(feature.icon, 'icon icon--large')),
       el('span', { class: 'tool-card__title', text: i18n.t(`feature.${feature.id}.name`) }),
@@ -66,74 +53,15 @@ export function renderHome({ i18n }) {
   }
 
   const moreTitle = i18n.t('home.moreTitle');
-  searchIndex.set('more', moreTitle.normalize('NFKC').toLowerCase());
   cards.push(el('div', {
     class: 'tool-card tool-card--more',
     dataset: { feature: 'more' },
-    attrs: { 'data-search': searchIndex.get('more') },
   },
     el('span', { class: 'tool-card__icon' }, icon('more', 'icon icon--large')),
     el('span', { class: 'tool-card__title', text: moreTitle }),
   ));
 
   const grid = el('div', { class: 'tool-grid', id: 'tool-grid' }, cards);
-  const empty = el('p', {
-    class: 'empty-state search-empty',
-    text: i18n.t('home.searchNoResults'),
-    hidden: true,
-  });
-
-  const input = el('input', {
-    id: 'tool-search',
-    class: 'search-input',
-    type: 'search',
-    name: 'q',
-    autocomplete: 'off',
-    spellcheck: false,
-    attrs: { 'aria-label': i18n.t('home.searchLabel') },
-  });
-
-  const form = el('form', {
-    class: 'search-form',
-    attrs: { role: 'search' },
-    onSubmit(event) {
-      event.preventDefault();
-      const first = grid.querySelector('a.tool-card:not([hidden])');
-      if (first) window.location.hash = first.getAttribute('href');
-    },
-  },
-    el('label', { class: 'visually-hidden', for: 'tool-search', text: i18n.t('home.searchLabel') }),
-    el('span', { class: 'search-form__icon' }, icon('search', 'icon')),
-    input,
-    el('button', {
-      class: 'button button--ghost search-clear',
-      type: 'button',
-      text: '×',
-      attrs: { 'aria-label': i18n.t('home.searchClear') },
-      hidden: true,
-    }),
-  );
-
-  const clearButton = form.querySelector('.search-clear');
-
-  function applyFilter() {
-    const query = input.value.normalize('NFKC').toLowerCase().trim();
-    let visible = 0;
-    for (const card of cards) {
-      const match = !query || searchIndex.get(card.dataset.feature).includes(query);
-      card.hidden = !match;
-      if (match) visible += 1;
-    }
-    empty.hidden = visible !== 0;
-    clearButton.hidden = query.length === 0;
-  }
-
-  input.addEventListener('input', applyFilter);
-  clearButton.addEventListener('click', () => {
-    input.value = '';
-    applyFilter();
-    input.focus();
-  });
 
   const social = el('div', {
     class: 'home-social',
@@ -149,21 +77,9 @@ export function renderHome({ i18n }) {
     el('section', { class: 'hero hero--home', attrs: { 'aria-labelledby': 'home-title' } },
       el('h1', { id: 'home-title', text: i18n.t('app.name') }),
       social,
-      form,
     ),
-    el('section', { class: 'home-tools' }, grid, empty),
+    el('section', { class: 'home-tools' }, grid),
   );
-
-  // A small keyboard affordance, only while the home page is mounted.
-  const onKeydown = (event) => {
-    const tag = document.activeElement?.tagName;
-    if (event.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
-      event.preventDefault();
-      input.focus();
-    }
-  };
-  document.addEventListener('keydown', onKeydown);
-  home._cleanup = () => document.removeEventListener('keydown', onKeydown);
 
   return home;
 }

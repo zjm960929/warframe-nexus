@@ -158,18 +158,6 @@ function normalizeSentientOutpost(raw, now) {
   };
 }
 
-function normalizeSimaris(raw, now) {
-  const target = String(raw?.target || '').trim();
-  if (!target || target === 'N/A') return null;
-  const end = getDailyReset(now);
-  return {
-    target,
-    active: Boolean(raw.isTargetActive),
-    end: end.toISOString(),
-    remainingMs: Math.max(0, end.getTime() - now.getTime()),
-  };
-}
-
 function normalizeGlobalUpgrades(raw, now) {
   return (Array.isArray(raw) ? raw : [])
     .filter((upgrade) => {
@@ -557,7 +545,6 @@ export function normalizeWorldstate(raw, now = new Date(), options = {}) {
   const archon = normalizeSortieLike(raw.archonHunt, now);
   const voidTrader = normalizeVoidTrader(raw, now);
   const sentientOutpost = normalizeSentientOutpost(raw.sentientOutposts, now);
-  const simaris = normalizeSimaris(raw.simaris, now);
   const globalUpgrades = normalizeGlobalUpgrades(raw.globalUpgrades, now);
 
   const archimedeas = (Array.isArray(raw.archimedeas) ? raw.archimedeas : [])
@@ -745,7 +732,6 @@ export function normalizeWorldstate(raw, now = new Date(), options = {}) {
     darvo,
     voidTrader,
     sentientOutpost,
-    simaris,
     globalUpgrades,
     nightwave,
     weekly,

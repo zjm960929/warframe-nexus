@@ -18,6 +18,7 @@ const ICONS = {
   external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   more: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',
   search: '<circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.2 4.2"/>',
+  close: '<path d="m7 7 10 10M17 7 7 17"/>',
 };
 
 export function icon(name, className = 'icon') {

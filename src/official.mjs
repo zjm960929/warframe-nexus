@@ -33,7 +33,7 @@ export async function fetchOfficialRaw({ region = 'global', timeoutMs = DEFAULT_
     const response = await fetch(upstream, {
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'warframe-nexus/0.9.4 (community fan utility)',
+        'User-Agent': 'warframe-nexus/1.0.0 (community fan utility)',
       },
       signal: AbortSignal.timeout(timeout),
       cache: 'no-store',
@@ -134,6 +134,7 @@ async function parseOfficialWorldstateInternal(rawText) {
 export function sanitizeWorldstateData(data) {
   const clone = structuredClone(data);
   delete clone.news;
+  delete clone.simaris;
   // Bounty reward pools are not part of the official feed. The parser can
   // normally fill them from a community API, but that lookup is disabled here.
   for (const mission of clone.syndicateMissions || []) {

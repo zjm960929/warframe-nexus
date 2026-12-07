@@ -1,6 +1,6 @@
 # Warframe Nexus
 
-A bilingual Warframe utility hub for live worldstate, arbitration schedules, glyph acquisition lookup, local Riven screenshot analysis, and the small details that are easy to miss between resets.
+A bilingual Warframe utility hub for live worldstate, arbitration schedules, glyph acquisition lookup, drop tables, local Riven screenshot analysis, and the small details that are easy to miss between resets.
 
 [![Deploy Pages](https://github.com/zjm960929/warframe-nexus/actions/workflows/pages.yml/badge.svg)](https://github.com/zjm960929/warframe-nexus/actions/workflows/pages.yml)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.18-339933)](https://nodejs.org/)
@@ -23,17 +23,18 @@ English | [中文](README.zh.md)
 
 ## Features
 
-- **Minimal home page**: centered title, social links, and square tool cards; filtering keeps the title, search box, card size, and layout fixed while matching results stay centered.
-- **Worldstate**: seven world time displays, daily and weekly reset countdowns, Darvo's Deal, Void Trader, Nightwave, arbitration, alerts, invasions, current events, Sortie, Archon Hunt, The Circuit (normal Warframes and Steel Path Incarnon weapons), the Steel Path weekly shop and daily incursions, Deep and Temporal Archimedea, Synthesis Targets, Sentient Anomalies, and three fissure modules. Event cards show the event name, remaining time, and progress bar.
+- **Minimal home page**: centered title, social links, and square tool cards linking to every available page.
+- **Worldstate**: world cycle timers, daily and weekly reset countdowns, Darvo's Deal, Void Trader, Nightwave, arbitration, alerts, invasions, current events, Sortie, Archon Hunt, The Circuit (normal Warframes and Steel Path Incarnon weapons), the Steel Path weekly shop and daily incursions, Deep and Temporal Archimedea, Sentient Anomalies, and three fissure modules. Event cards show the event name, remaining time, and progress bar.
 - **Global and China servers**: a capsule switch beside the Worldstate title loads the international feed or the China Tencent feed; the choice is saved locally.
 - **Arbitration schedule**: current and next arbitration, a local-time grouped schedule, 1/3/7/30/90-day views, mission-type and enemy-faction filters, and inline type/faction badges.
-- **Riven calculator**: normal and September spliced stat ranges by weapon type, Riven Mod rank, and stat count, with the fixed 1.20x disposition; the analysis follows the actual selected positive and negative stats. Upload or paste a Riven screenshot for local Tesseract OCR, then edit the detected weapon, attributes, and values before analysis. OCR needs an HTTP-served page because Tesseract uses Worker/WASM assets; use `npm start` or the deployed site. The analysis mode also shows the matching stat tables below, while the separate **Query attribute values** view can inspect any rank and attribute setup without changing the analysis.
-- **Glyph Archive**: browse 1,716 official glyphs, search by name or channel, filter by cost and channel, then open a detail view with channel and copyable codes. Images are served from Warframe Public Export and the game cache.
+- **Riven calculator**: normal and spliced stat ranges by weapon type, Riven Mod rank, and stat count, with the fixed 1.20x disposition; the analysis follows the actual selected positive and negative stats. Upload or paste a Riven screenshot for local Tesseract OCR, then edit the detected weapon, attributes, and values before analysis. OCR needs an HTTP-served page because Tesseract uses Worker/WASM assets; use `npm start` or the deployed site. The analysis mode also shows the matching stat tables below, while the separate **Query attribute values** view can inspect any rank and attribute setup without changing the analysis.
+- **Glyph Archive**: browse 1,716 official glyphs, search by name, promo code, or channel, filter by price type and channel, then open a detail view with channel and copyable codes. Images are served from Warframe Public Export and the game cache.
+- **Drop Table**: search 2,774 items by Chinese or English name and see every known source, real drop rate, rarity, and mod/resource drop chance. Hover a rate to see the source chance and item chance separately. Data comes from DE's official drop-table page and names are localized with the game localization table.
 - **Readable fissures**: normal fissures, Steel Path fissures, and Void Storms are sorted by era: Lith, Meso, Neo, Axi, Requiem, Omnia.
 - **Bilingual UI**: Chinese and English with saved language preference; light, dark, and system themes.
 - **Custom layout**: drag modules in the layout editor or directly on the page while editing, with live placement previews and animated reflow; mouse drags use native drag and touch drags use Pointer Events. Hidden-module actions, per-module visibility, completed-module temporary hiding, automatic restoration after content refresh, and unhide-completed/unhide-all/reset controls are saved in the browser. Each module also has a width menu (auto, 1/3, 1/2, 2/3, or full), and the arrangement switch offers compact masonry or row-aligned grids.
 - **Responsive arrangement**: compact masonry fills gaps under short modules by default, or row alignment keeps each row at its tallest module; tablets use at most two columns.
-- **Installable PWA**: a web app manifest and service worker cache the app shell and small data files while deliberately bypassing large OCR and arbitration CSV assets. When a new worker is waiting, a persistent update banner offers **Update now** or **Later** instead of reloading unexpectedly.
+- **Installable PWA**: a web app manifest and service worker cache the app shell and small data files while deliberately bypassing the large OCR, arbitration CSV, and drop-table data assets. When a new worker is waiting, a persistent update banner offers **Update now** or **Later** instead of reloading unexpectedly.
 
 ## Requirements
 
@@ -106,11 +107,12 @@ To let GitHub Pages use the Render service, set the repository variable `WF_NEXU
 ```bash
 npm ci
 npm test
+npm run build:drops
 npm run build:pages
 npm run build:standalone
 ```
 
-`build:pages` writes the static site to `docs/`. `build:standalone` writes the self-contained `test.html`.
+`build:drops` refreshes the official drop-table index. `build:pages` writes the static site to `docs/`. `build:standalone` writes the self-contained `test.html`.
 
 If the official feed is unavailable during a Pages build, the build reuses the committed `worldstate.json` snapshot and continues.
 
@@ -118,14 +120,15 @@ The optional repository variable `WF_NEXUS_API_BASE` configures the external API
 
 ## Usage
 
-- Use the top navigation for **Home**, **Worldstate**, **Arbitration Schedule**, and **Riven Calculator**.
-- The home search filters square tool cards by name, description, and keywords; press `/` to focus it. Filtering keeps the centered hero and card sizes fixed.
+- Use the top navigation for **Home**, **Worldstate**, **Arbitration Schedule**, **Riven Calculator**, **Glyph Archive**, and **Drop Table**.
 - Use the language and theme switches in the header. Preferences are stored locally.
 - On the **Riven Calculator**, upload, drop, or paste a screenshot; local OCR fills the weapon, stats, and values. The analysis uses the actual selected positive and negative stats, and the separate **Query attribute values** view can inspect other rank/stat combinations without changing the analysis.
 - On **Worldstate**, use **Customize layout** to drag modules into a new order. Other modules animate out of the way while you hold the drag; modules on the page can be dragged directly while the editor is open. Use the width menu to resize each module, or press Alt + ↑/↓ with focus. Dragging near the top or bottom edge scrolls the page gradually. Countdowns update each minute, data refreshes every five minutes, and **Refresh data** requests a fresh response.
 - The Circuit shows this week's three normal Warframes and five Steel Path Incarnon weapons, with full rotation dialogs; the Steel Path module shows the eight-item weekly shop rotation and six daily incursions.
 - Fissure modules are ordered by era, then by remaining time within the same era.
 - On **Arbitration Schedule**, change the date range and filter by mission type or enemy faction; mission type and faction badges stay inline with the node.
+- On **Glyph Archive**, search by name, promo code, or channel, filter the results, and open a glyph for its acquisition details and copyable redemption code.
+- On **Drop Table**, search an item by Chinese or English name. The result lists every known source with the real drop rate; hover a rate to see the original source and item chances.
 
 ## How it works
 
@@ -177,12 +180,13 @@ warframe-nexus/
       i18n.js                UI copy and date/countdown formatting
       riven-weapons.js       Official Riven weapon index
       steel-path-incursions.js  Bundled Steel Path incursion schedule
-      pages/                 Home, worldstate, arbitration, riven, placeholder
+      pages/                 Home, worldstate, arbitration, riven, glyphs, drops, placeholder
     locales/                 en.json and zh-CN.json
-    data/                    Terms, arbitration tables, and rotation metadata
+    data/                    Terms, arbitration tables, glyph index, and drop index
   scripts/
     build-pages.mjs          Static Pages build
     build-standalone.mjs     Self-contained build
+    build-drops.mjs          Official drop-table index build
     build-arbitration-nodes.mjs
     build-terms.mjs
   docs/                      GitHub Pages output
@@ -196,7 +200,7 @@ npm ci
 npm test
 ```
 
-The Node test suite covers normalization, arbitration selection, localization, bilingual copy consistency, term mappings, fissure ordering, Riven scanning, and Riven calculations.
+The Node test suite covers normalization, arbitration selection, localization, bilingual copy consistency, term mappings, fissure ordering, Riven scanning, Riven calculations, glyph data integrity, and drop-table data integrity/localization.
 
 ### Local build smoke test
 
@@ -208,10 +212,10 @@ Then serve `docs/` through a static server and verify the main routes.
 
 ## Release
 
-The current release is **v0.9.4**.
+The current release is **v1.0.0**.
 
 1. Run `npm test`.
-2. Build `docs/`.
+2. Refresh `npm run build:drops`, then build `docs/`.
 3. Commit the source and generated artifacts.
 4. Create an annotated tag matching `package.json`.
 5. Push `main` and the tag.

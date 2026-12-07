@@ -12,7 +12,6 @@ import { hasCjk } from '../localize.js';
 import { findRivenWeapon } from '../riven-weapons.js';
 import { darvoFallbackToken, sortieFallbackToken } from '../time.js';
 import { resolveSteelPathIncursions } from '../steel-path-incursions.js';
-import { simarisTargetArt } from '../simaris-targets.js';
 
 const LAYOUT_KEY = 'wf-nexus-worldstate-layout';
 const WIDTH_KEY = 'wf-nexus-worldstate-widths';
@@ -20,11 +19,11 @@ const ADAPTIVE_KEY = 'wf-nexus-worldstate-adaptive';
 const HIDDEN_KEY = 'wf-nexus-worldstate-hidden';
 const COMPLETED_KEY = 'wf-nexus-worldstate-completed';
 const LAYOUT_VERSION_KEY = 'wf-nexus-worldstate-layout-version';
-const LAYOUT_VERSION = '7';
+const LAYOUT_VERSION = '8';
 
 const COMPLETABLE_MODULES = new Set([
   'arbitration', 'sortie', 'archon', 'nightwave', 'circuit',
-  'archimedeaDeep', 'archimedeaTemporal', 'steelPathShop', 'steelPathIncursions', 'darvo', 'simaris',
+  'archimedeaDeep', 'archimedeaTemporal', 'steelPathShop', 'steelPathIncursions', 'darvo',
 ]);
 
 const MODULE_DEFS = [
@@ -46,7 +45,6 @@ const MODULE_DEFS = [
   { key: 'fissuresNormal', labelKey: 'section.fissuresNormal', span: 'flex', preferred: 4, min: 4, max: 8 },
   { key: 'fissuresSteel', labelKey: 'section.fissuresSteel', span: 'flex', preferred: 4, min: 4, max: 8 },
   { key: 'fissuresStorm', labelKey: 'section.fissuresStorm', span: 'flex', preferred: 4, min: 4, max: 8 },
-  { key: 'simaris', labelKey: 'section.simaris', span: 'flex', preferred: 4, min: 4, max: 8 },
   { key: 'sentientAnomaly', labelKey: 'section.sentientAnomaly', span: 'flex', preferred: 4, min: 4, max: 8 },
 ];
 
@@ -69,11 +67,11 @@ const PREVIOUS_DEFAULT_LAYOUT_V6 = [
   'arbitration', 'invasions', 'nightwave', 'circuit',
   'steelPathIncursions', 'steelPathShop', 'archimedeaDeep', 'archimedeaTemporal',
   'darvo', 'fissuresNormal', 'fissuresSteel', 'fissuresStorm',
-  'simaris', 'sentientAnomaly',
+  'sentientAnomaly',
 ];
 
 const PREVIOUS_DEFAULT_LAYOUT_V5 = [
-  'cycles', 'events', 'voidTrader', 'sentientAnomaly', 'simaris', 'alerts',
+  'cycles', 'events', 'voidTrader', 'sentientAnomaly', 'alerts',
   'invasions', 'arbitration', 'sortie', 'archon',
   'fissuresNormal', 'fissuresSteel', 'fissuresStorm',
   'nightwave', 'circuit', 'archimedeaDeep', 'archimedeaTemporal',
@@ -119,6 +117,12 @@ const DEFAULT_LAYOUT = MODULE_DEFS.map((module) => module.key);
 const MODULE_BY_KEY = new Map(MODULE_DEFS.map((module) => [module.key, module]));
 const MASONRY_ROW_HEIGHT = 1;
 
+// Saved layouts can outlive a module. Drop every entry that is no longer
+// present in MODULE_DEFS so removed modules never leave empty slots behind.
+function filterKnownModuleKeys(keys) {
+  return keys.filter((key) => MODULE_BY_KEY.has(key));
+}
+
 function loadLayoutOrder() {
   try {
     const parsed = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
@@ -134,7 +138,7 @@ function loadLayoutOrder() {
       else if (key === 'steelPath') expanded.push('steelPathIncursions', 'steelPathShop');
       else expanded.push(key);
     }
-    const valid = expanded.filter((key) => MODULE_BY_KEY.has(key));
+    const valid = filterKnownModuleKeys(expanded);
     for (const key of DEFAULT_LAYOUT) {
       if (!valid.includes(key)) valid.push(key);
     }
@@ -161,9 +165,10 @@ function loadLayoutOrder() {
       saveLayoutOrder(next);
       return next;
     }
-    localStorage.setItem(LAYOUT_VERSION_KEY, LAYOUT_VERSION);
+    saveLayoutOrder(valid);
     return valid;
   } catch {
+    saveLayoutOrder([...DEFAULT_LAYOUT]);
     return [...DEFAULT_LAYOUT];
   }
 }
@@ -180,8 +185,11 @@ function saveLayoutOrder(order) {
 function loadLayoutWidths() {
   try {
     const parsed = JSON.parse(localStorage.getItem(WIDTH_KEY) || 'null');
-    if (!parsed || typeof parsed !== 'object') return {};
-    return Object.fromEntries(
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      saveLayoutWidths({});
+      return {};
+    }
+    const widths = Object.fromEntries(
       Object.entries(parsed)
         .filter(([key, width]) => {
           const module = MODULE_BY_KEY.get(key);
@@ -192,7 +200,10 @@ function loadLayoutWidths() {
         })
         .map(([key, width]) => [key, width]),
     );
+    saveLayoutWidths(widths);
+    return widths;
   } catch {
+    saveLayoutWidths({});
     return {};
   }
 }
@@ -224,9 +235,15 @@ function saveAdaptiveLayout(enabled) {
 function loadHiddenModules() {
   try {
     const parsed = JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]');
-    if (!Array.isArray(parsed)) return new Set();
-    return new Set(parsed.filter((key) => MODULE_BY_KEY.has(key)));
+    if (!Array.isArray(parsed)) {
+      saveHiddenModules(new Set());
+      return new Set();
+    }
+    const hidden = new Set(filterKnownModuleKeys(parsed));
+    saveHiddenModules(hidden);
+    return hidden;
   } catch {
+    saveHiddenModules(new Set());
     return new Set();
   }
 }
@@ -242,13 +259,19 @@ function saveHiddenModules(hidden) {
 function loadCompletedModules() {
   try {
     const parsed = JSON.parse(localStorage.getItem(COMPLETED_KEY) || '{}');
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-    return Object.fromEntries(
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      saveCompletedModules({});
+      return {};
+    }
+    const completed = Object.fromEntries(
       Object.entries(parsed).filter(([key, token]) => (
         COMPLETABLE_MODULES.has(key) && typeof token === 'string'
       )),
     );
+    saveCompletedModules(completed);
+    return completed;
   } catch {
+    saveCompletedModules({});
     return {};
   }
 }
@@ -306,7 +329,6 @@ function completionToken(key, model) {
     const entry = model.archimedeas?.find((item) => item.kind === kind);
     return `${key}:${entry?.end || weeklyCompletionToken()}`;
   }
-  if (key === 'simaris') return `simaris:${dailyCompletionToken()}`;
   return null;
 }
 
@@ -528,56 +550,6 @@ function renderSentientAnomaly(model, i18n, loc) {
   sectionNode.querySelector('.section-heading')?.append(
     el('span', { class: 'module-countdown' },
       timeElement(i18n, anomaly.end, 'countdown'),
-    ),
-  );
-  return sectionNode;
-}
-
-function renderSimaris(model, i18n, loc) {
-  const simaris = model.simaris;
-  if (!simaris) {
-    return section('simaris', i18n, 'section.simaris', emptyState(i18n.t('simaris.empty')));
-  }
-  const art = simarisTargetArt(simaris.target);
-  const places = art?.locations?.length
-    ? art.locations.map((entry) => loc.node(`${entry.node} (${entry.planet})`))
-    : [];
-  const embedded = globalThis.__WF_NEXUS_EMBEDDED__;
-  const targetImage = art?.image
-    ? (embedded?.simarisIcons?.[art.image] || `./assets/icons/simaris/${art.image}`)
-    : null;
-  const content = el('div', { class: 'simaris-target' },
-    el('div', { class: 'simaris-target__head' },
-      targetImage
-        ? el('img', {
-          class: 'simaris-target__image',
-          src: targetImage,
-          alt: '',
-          width: 200,
-          height: 200,
-          loading: 'lazy',
-          decoding: 'async',
-          attrs: { 'aria-hidden': 'true' },
-        })
-        : null,
-      el('div', { class: 'simaris-target__identity' },
-        el('span', { class: 'label', text: i18n.t('simaris.target') }),
-        localized('strong', simaris.target, loc),
-      ),
-    ),
-    places.length
-      ? el('div', { class: 'simaris-target__locations' },
-        el('span', { class: 'label', text: i18n.t('simaris.location') }),
-        el('ul', { class: 'simaris-target__places' },
-          places.map((place) => el('li', { text: place })),
-        ),
-      )
-      : null,
-  );
-  const sectionNode = section('simaris', i18n, 'section.simaris', content);
-  sectionNode.querySelector('.section-heading')?.append(
-    el('span', { class: 'module-countdown' },
-      timeElement(i18n, simaris.end, 'countdown'),
     ),
   );
   return sectionNode;
@@ -2199,7 +2171,6 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
       events: renderActivities(currentModel, i18n, loc),
       voidTrader: renderVoidTrader(currentModel, i18n, loc),
       sentientAnomaly: renderSentientAnomaly(currentModel, i18n, loc),
-      simaris: renderSimaris(currentModel, i18n, loc),
       sortie: renderSortieLike({
         model: currentModel,
         i18n,

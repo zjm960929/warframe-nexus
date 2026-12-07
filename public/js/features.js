@@ -5,7 +5,7 @@ export const FEATURES = [
   { id: 'glyphs', path: 'glyphs', icon: 'glyphs', available: true },
   { id: 'colors', path: 'colors', icon: 'colors' },
   { id: 'messenger', path: 'messenger', icon: 'messenger' },
-  { id: 'drops', path: 'drops', icon: 'drops' },
+  { id: 'drops', path: 'drops', icon: 'drops', available: true },
 ];
 
 export function featureById(id) {

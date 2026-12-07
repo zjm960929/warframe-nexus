@@ -13,3 +13,6 @@ test.html
 
 # Local workspace instructions; keep out of the published repository.
 AGENTS.md
+
+# Version notes live in GitHub Releases, not the repository.
+CHANGELOG.md
