@@ -28,8 +28,8 @@ English | [中文](README.zh.md)
 - **Global and China servers**: a capsule switch beside the Worldstate title loads the international feed or the China Tencent feed; the choice is saved locally.
 - **Arbitration schedule**: current and next arbitration, a local-time grouped schedule, 1/3/7/30/90-day views, mission-type and enemy-faction filters, and inline type/faction badges.
 - **Riven calculator**: normal and spliced stat ranges by weapon type, Riven Mod rank, and stat count, with the fixed 1.20x disposition; the analysis follows the actual selected positive and negative stats. Upload or paste a Riven screenshot for local Tesseract OCR, then edit the detected weapon, attributes, and values before analysis. OCR needs an HTTP-served page because Tesseract uses Worker/WASM assets; use `npm start` or the deployed site. The analysis mode also shows the matching stat tables below, while the separate **Query attribute values** view can inspect any rank and attribute setup without changing the analysis.
-- **Glyph Archive**: browse 1,716 official glyphs, search by name, promo code, or channel, filter by price type and channel, then open a detail view with channel and copyable codes. Images are served from Warframe Public Export and the game cache.
-- **Drop Table**: search 2,774 items by Chinese or English name and see every known source, real drop rate, rarity, and mod/resource drop chance. Hover a rate to see the source chance and item chance separately. Data comes from DE's official drop-table page and names are localized with the game localization table.
+- **Glyph Archive**: browse 1,723 official glyphs, search by name, promo code, or channel, filter by price type and channel, then open a detail view with channel and copyable codes. Images are served from Warframe Public Export and the game cache.
+- **Drop Table**: search 2,902 items by Chinese or English name and see every known source, real drop rate, rarity, and mod/resource drop chance. Hover a rate to see the source chance and item chance separately. Data comes from DE's official drop-table page and names are localized with the game localization table.
 - **Readable fissures**: normal fissures, Steel Path fissures, and Void Storms are sorted by era: Lith, Meso, Neo, Axi, Requiem, Omnia.
 - **Bilingual UI**: Chinese and English with saved language preference; light, dark, and system themes.
 - **Custom layout**: drag modules in the layout editor or directly on the page while editing, with live placement previews and animated reflow; mouse drags use native drag and touch drags use Pointer Events. Hidden-module actions, per-module visibility, completed-module temporary hiding, automatic restoration after content refresh, and unhide-completed/unhide-all/reset controls are saved in the browser. Each module also has a width menu (auto, 1/3, 1/2, 2/3, or full), and the arrangement switch offers compact masonry or row-aligned grids.
@@ -212,7 +212,7 @@ Then serve `docs/` through a static server and verify the main routes.
 
 ## Release
 
-The current release is **v1.0.0**.
+The current release is **v1.0.1**.
 
 1. Run `npm test`.
 2. Refresh `npm run build:drops`, then build `docs/`.

@@ -295,6 +295,60 @@ test('cycles and Darvo deal are normalised', () => {
   assert.equal(model.cycles[6].state, 'spring');
   assert.equal(model.darvo.item, 'Furax');
   assert.equal(model.darvo.salePrice, 112);
+
+  const fall = fixture();
+  fall.calendar.season = 'Fall';
+  assert.equal(normalizeWorldstate(fall, NOW).cycles[6].state, 'fall');
+});
+
+test('Tau fissure nodes use official display names and drop placeholder factions', () => {
+  const raw = fixture();
+  raw.fissures = [
+    {
+      id: 'tau-124',
+      node: 'TauNode124',
+      nodeKey: '',
+      missionType: 'Survival',
+      missionTypeKey: 'MT_SURVIVAL',
+      enemy: 'TauNode124',
+      enemyKey: '',
+      tier: 'Omnia',
+      tierNum: 6,
+      expiry: '2026-11-25T00:15:00.000Z',
+    },
+    {
+      id: 'tau-155',
+      node: 'TauNode155',
+      nodeKey: '',
+      missionType: 'Defense',
+      missionTypeKey: 'MT_DEFENSE',
+      enemy: 'TauNode155',
+      enemyKey: '',
+      tier: 'Omnia',
+      tierNum: 6,
+      expiry: '2026-11-25T00:20:00.000Z',
+    },
+    {
+      id: 'tau-156',
+      node: 'TauNode156',
+      nodeKey: '',
+      missionType: 'Convoy_defense',
+      missionTypeKey: 'MT_CONVOY',
+      enemy: 'TauNode156',
+      enemyKey: '',
+      tier: 'Omnia',
+      tierNum: 6,
+      expiry: '2026-11-25T00:25:00.000Z',
+    },
+  ];
+  const model = normalizeWorldstate(raw, NOW);
+  assert.equal(model.fissures.normal[0].node, 'Ooid (Tau)');
+  assert.equal(model.fissures.normal[0].enemy, 'Sump Dazannah');
+  assert.equal(model.fissures.normal[1].node, 'Coral (Tau)');
+  assert.equal(model.fissures.normal[1].enemy, 'Sump Dazannah');
+  assert.equal(model.fissures.normal[2].node, 'Basalt (Tau)');
+  assert.equal(model.fissures.normal[2].missionType, 'Convoy');
+  assert.equal(model.fissures.normal[2].enemy, 'Sump Dazannah');
 });
 
 test('static arbitration schedule fills current and next arbitration', () => {

@@ -270,6 +270,7 @@
   "cycle.state.spring": "春季",
   "cycle.state.summer": "夏季",
   "cycle.state.autumn": "秋季",
+  "cycle.state.fall": "秋季",
   "cycle.state.winter": "冬季",
   "cycle.dailyReset": "每日重置",
   "cycle.dailyResetHint": "每天 00:00（UTC）",

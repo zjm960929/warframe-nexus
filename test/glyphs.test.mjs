@@ -69,6 +69,30 @@ test('removed Scarlet Spear glyphs stay out of the catalogue', () => {
   );
 });
 
+test('Tau update glyphs use the correct purchase routes', () => {
+  const prime = [
+    'Kullervo Prime Glyph - Bright',
+    'Kullervo Prime Glyph - Dark',
+  ];
+  const platinum = [
+    'Brysko Glyph - Bright',
+    'Brysko Glyph - Dark',
+    'Brysko Quarryhunter Glyph - Bright',
+    'Brysko Quarryhunter Glyph - Dark',
+    'Koumei Enshoujo Glyph',
+  ];
+  for (const en of prime) {
+    const glyph = data.glyphs.find((item) => item.en === en);
+    assert.ok(glyph, en);
+    assert.deepEqual(glyph.ways, [{ tier: 'paid', channel: 'prime' }], en);
+  }
+  for (const en of platinum) {
+    const glyph = data.glyphs.find((item) => item.en === en);
+    assert.ok(glyph, en);
+    assert.deepEqual(glyph.ways, [{ tier: 'platinum', channel: 'market' }], en);
+  }
+});
+
 test('Ironmouse uses the official promo code', () => {
   const glyph = data.glyphs.find((item) => item.en === 'Ironmouse Glyph');
   assert.ok(glyph);

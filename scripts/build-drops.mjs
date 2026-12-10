@@ -41,6 +41,7 @@ const SOURCE_REPLACEMENTS = [
   ['The Descendia', '沉沦之地'],
   ['Dactolyst', '指节使'],
   ['Hunhullus', '英魂统使'],
+  ['Commander', '指挥官'],
   ['Steel Path', '钢铁之路'],
   ['Mobile Defense', '移动防御'],
   ['Arcana', '奥秘'],
@@ -422,11 +423,20 @@ function makeNameLocalizer(strings) {
   };
 }
 
+const MANUAL_SOURCE_TERMS = new Map([
+  ['commander', '指挥官'],
+]);
+
 function makeSourceLocalizer(strings) {
   const cache = new Map();
   return (source) => {
     if (!source) return source;
     if (cache.has(source)) return cache.get(source);
+    const manual = MANUAL_SOURCE_TERMS.get(source.toLowerCase());
+    if (manual) {
+      cache.set(source, manual);
+      return manual;
+    }
     const exact = strings.get(source.toLowerCase()) || translateRelicName(source);
     if (exact) {
       cache.set(source, exact);

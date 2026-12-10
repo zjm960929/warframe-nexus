@@ -73,6 +73,11 @@ test('official names and grouped numbers stay localized and ungrouped', () => {
   assert.equal(loc.text('Lenz'), '\u695e\u6b21\u5f13');
   assert.equal(loc.text('Captain Vor'), '\u6c83\u5c14\u4e0a\u5c09');
   assert.equal(loc.text('Razorback Armada'), '\u5229\u5203\u8c7a\u72fc\u8230\u961f');
+  assert.equal(loc.text('Jackal'), '\u8c7a\u72fc');
+  assert.equal(loc.text('Ambulas'), '\u667a\u8e31\u6050\u9e1f');
+  assert.equal(loc.text('The Grustrag Three'), 'Grustrag \u4e09\u9738');
+  assert.equal(loc.text('Raptors'), '\u731b\u79bd');
+  assert.equal(loc.item('Exilus Adapter'), '\u7279\u6b8a\u529f\u80fd\u69fd\u8fde\u63a5\u5668');
   assert.doesNotMatch(loc.item('50,000 Kuva'), /\d,\d/);
   assert.doesNotMatch(loc.item('1,234,567 Credits'), /\d,\d/);
 });
@@ -113,6 +118,15 @@ test('faction fallback resolves names even without a faction key', () => {
 test('Dark Sector mission types keep their prefix and Chinese name', () => {
   assert.equal(loc.missionType('MT_EXCAVATE', 'Dark Sector Excavation'), '黑暗地带挖掘');
   assert.equal(loc.missionType('', 'Dark Sector Excavation'), '黑暗地带挖掘');
+});
+
+test('Tau nodes use their official names and region', () => {
+  assert.equal(loc.node('Ooid (Tau)'), '卵石（Tau）');
+  assert.equal(loc.node('Coral (Tau)'), '珊瑚石（Tau）');
+  assert.equal(loc.node('Basalt (Tau)'), '玄武岩（Tau）');
+  assert.equal(loc.missionType('MT_CONVOY', 'Convoy'), '护送车队');
+  assert.equal(loc.faction('FC_TAU_SENTIENT', 'Fornax Drowners'), '熔城溺亡党');
+  assert.equal(loc.faction('FC_DAZANNAH', 'Sump Dazannah'), '污沼派达扎纳');
 });
 
 test('Veil nodes use the full Proxima region name', () => {

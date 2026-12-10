@@ -370,6 +370,7 @@ const NEXT_CYCLE_STATE = {
   spring: 'summer',
   summer: 'autumn',
   autumn: 'winter',
+  fall: 'winter',
   winter: 'spring',
 };
 

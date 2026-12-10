@@ -974,7 +974,7 @@
     "ballas": "Ballas",
     "baro kiteer": "Baro Ki'Teer",
     "alad v": "阿拉德 V",
-    "ambulas": "Ambulas",
+    "ambulas": "智踱恐鸟",
     "captain vor": "沃尔上尉",
     "councilor vay hek": "韦·海克议员",
     "general sargas ruk": "Sargas Ruk 将军",
@@ -11766,7 +11766,11 @@
     "operation: belly of the beast": "《行动代号：兽之腹》",
     "operation atramentum": "行动代号：墨痕",
     "operation: blood of perita": "行动代号：佩里塔之血",
-    "epoch operation: taubound": "纪元行动：奔赴 Tau 星系"
+    "epoch operation: taubound": "纪元行动：奔赴 Tau 星系",
+    "jackal": "豺狼",
+    "the grustrag three": "Grustrag 三霸",
+    "raptors": "猛禽",
+    "exilus adapter": "特殊功能槽连接器"
   },
   "templates": {
     "<timer> chemistry resets in |time|": {
@@ -13004,7 +13008,9 @@
     "Void Armageddon": "虚空决战",
     "Void Cascade": "虚空覆涌",
     "Void Flood": "虚空洪流",
-    "Volatile": "爆发"
+    "Volatile": "爆发",
+    "convoy": "护送车队",
+    "MT_CONVOY": "护送车队"
   },
   "bountyTypes": {
     "anxious activation": "紧张启动",
@@ -13592,7 +13598,12 @@
     "The Murmur": "低语者",
     "Scaldra": "炽蛇军",
     "Techrot": "科腐者",
-    "Tenno": "Tenno"
+    "Tenno": "Tenno",
+    "FC_TAU_SENTIENT": "熔城溺亡党",
+    "TauSentient": "熔城溺亡党",
+    "Fornax Drowners": "熔城溺亡党",
+    "FC_DAZANNAH": "污沼派达扎纳",
+    "Sump Dazannah": "污沼派达扎纳"
   },
   "syndicates": {
     "Ostrons": "Ostron",
@@ -13649,7 +13660,8 @@
     "Hollvania": "霍瓦尼亚",
     "Albrecht's Laboratories": "阿尔布雷希特实验室",
     "Sanctum Anatomica": "解剖圣所",
-    "The Circuit": "无尽回廊"
+    "The Circuit": "无尽回廊",
+    "tau": "Tau"
   },
   "nodes": {
     "abaddon": "Abaddon",
@@ -14156,7 +14168,10 @@
     "halako perimeter": "哈拉科防线",
     "tuvul commons": "涂沃主厅",
     "oro works": "奥金工场",
-    "the greenway": "翠径"
+    "the greenway": "翠径",
+    "ooid": "卵石",
+    "coral": "珊瑚石",
+    "basalt": "玄武岩"
   },
   "tiers": {
     "Lith": "古纪",

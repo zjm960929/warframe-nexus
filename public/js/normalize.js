@@ -427,6 +427,17 @@ const FISSURE_TIER_ORDER = {
   Omni: 6,
 };
 
+const TAU_NODE_NAMES = new Map([
+  ['TauNode124', 'Ooid (Tau)'],
+  ['TauNode155', 'Coral (Tau)'],
+  ['TauNode156', 'Basalt (Tau)'],
+]);
+const TAU_NODE_FACTIONS = new Map([
+  ['TauNode124', ['Sump Dazannah', 'FC_DAZANNAH']],
+  ['TauNode155', ['Sump Dazannah', 'FC_DAZANNAH']],
+  ['TauNode156', ['Sump Dazannah', 'FC_DAZANNAH']],
+]);
+
 function normalizeFissures(raw, now) {
   const all = (Array.isArray(raw.fissures) ? raw.fissures : [])
     .filter((fissure) => fissure && isActive(fissure, now))
@@ -439,14 +450,18 @@ function normalizeFissures(raw, now) {
         5: 'Requiem',
         6: 'Omnia',
       };
+      const tauNode = TAU_NODE_NAMES.get(fissure.node);
+      const tauFaction = TAU_NODE_FACTIONS.get(fissure.node);
       return {
         id: fissure.id || '',
-        node: fissure.node || '',
+        node: tauNode || fissure.node || '',
         nodeKey: fissure.nodeKey || '',
-        missionType: fissure.missionType || '',
-        missionTypeKey: fissure.missionTypeKey || '',
-        enemy: fissure.enemy || '',
-        enemyKey: fissure.enemyKey || '',
+        missionType: fissure.missionType === 'Convoy_defense' ? 'Convoy' : (fissure.missionType || ''),
+        missionTypeKey: fissure.missionType === 'Convoy_defense' ? 'MT_CONVOY' : (fissure.missionTypeKey || ''),
+        enemy: tauFaction?.[0]
+          || (/^TauNode\d+$/i.test(fissure.enemy || '') ? '' : (fissure.enemy || '')),
+        enemyKey: tauFaction?.[1]
+          || (/^TauNode\d+$/i.test(fissure.enemyKey || '') ? '' : (fissure.enemyKey || '')),
         tier: fissure.tier || '',
         tierKey: tierByNumber[Number(fissure.tierNum)] || '',
         tierNum: Number(fissure.tierNum) || 0,

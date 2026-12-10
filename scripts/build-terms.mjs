@@ -203,6 +203,11 @@ const FACTION_OVERRIDES = {
   Scaldra: '炽蛇军',
   Techrot: '科腐者',
   Tenno: 'Tenno',
+  FC_TAU_SENTIENT: '熔城溺亡党',
+  TauSentient: '熔城溺亡党',
+  'Fornax Drowners': '熔城溺亡党',
+  FC_DAZANNAH: '污沼派达扎纳',
+  'Sump Dazannah': '污沼派达扎纳',
 };
 
 const SYNDICATE_OVERRIDES = {
@@ -262,6 +267,18 @@ const REGION_OVERRIDES = {
   "Albrecht's Laboratories": '阿尔布雷希特实验室',
   'Sanctum Anatomica': '解剖圣所',
   'The Circuit': '无尽回廊',
+  Tau: 'Tau',
+};
+
+// Official entries that are present in the localization table under a
+// namespace the worldstate term index does not import. Keep these values
+// verbatim from the table.
+const MANUAL_TERMS = {
+  jackal: '豺狼',
+  ambulas: '智踱恐鸟',
+  'the grustrag three': 'Grustrag 三霸',
+  raptors: '猛禽',
+  'exilus adapter': '特殊功能槽连接器',
 };
 
 const TIER_OVERRIDES = {
@@ -376,6 +393,7 @@ function main() {
   for (const [key, value] of allowed) {
     strings[key] = value.zh;
   }
+  Object.assign(strings, MANUAL_TERMS);
 
   const templateStrings = {};
   for (const [key, value] of templates) {
@@ -417,6 +435,7 @@ function main() {
     'Infested Salvage': '/Lotus/Language/GameModes/InfestedSalvage',
     Hijack: '/Lotus/Language/GameModes/Hijack',
     Orphix: '/Lotus/Language/Missions/MissionName_RailjackOrphix',
+    MT_CONVOY: '/Lotus/Language/Missions/MissionName_ConvoyDefense',
   };
   for (const [name, key] of Object.entries(missionKeys)) {
     if (missionTypes[name]) continue;
@@ -492,6 +511,12 @@ function main() {
     if (hit) bountyTypes[normalize(type)] = hit.zh;
   }
 
+  const NODE_OVERRIDES = {
+    ooid: '卵石',
+    coral: '珊瑚石',
+    basalt: '玄武岩',
+  };
+
   const nodes = {};
   for (const row of rows) {
     if (!row.key.includes('/Locations/') && !/\/Zariman\/ZarimanNode/.test(row.key)) continue;
@@ -500,6 +525,7 @@ function main() {
     const key = normalize(row.en);
     if (!nodes[key]) nodes[key] = row.zh;
   }
+  Object.assign(nodes, NODE_OVERRIDES);
 
   const output = {
     meta: {

@@ -38,9 +38,9 @@ test('common items are searchable by English and Chinese names', () => {
   assert.equal(serration.zh, '膛线');
   assert.ok(serration.sources.some((source) => source.source === 'Nauseous Void Shade'));
 
-  const relic = data.items.find((item) => item.en === 'Axi A21 Relic');
+  const relic = data.items.find((item) => item.en === 'Axi A24 Relic');
   assert.ok(relic);
-  assert.equal(relic.zh, '后纪 A21 遗物');
+  assert.equal(relic.zh, '后纪 A24 遗物');
 
   const chassis = data.items.find((item) => item.en === 'Excalibur Chassis Blueprint');
   assert.ok(chassis);

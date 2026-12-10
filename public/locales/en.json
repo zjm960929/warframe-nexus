@@ -270,6 +270,7 @@
   "cycle.state.spring": "Spring",
   "cycle.state.summer": "Summer",
   "cycle.state.autumn": "Autumn",
+  "cycle.state.fall": "Fall",
   "cycle.state.winter": "Winter",
   "cycle.dailyReset": "Daily reset",
   "cycle.dailyResetHint": "Every day at 00:00 UTC",

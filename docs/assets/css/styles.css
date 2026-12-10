@@ -3317,52 +3317,113 @@ body.layout-editing {
   }
 }
 
+:root {
+  --faction-icon-grineer: url("../icons/factions/mono/light/grineer.png");
+  --faction-icon-corpus: url("../icons/factions/mono/light/corpus.png");
+  --faction-icon-infested: url("../icons/factions/mono/light/infested.png");
+  --faction-icon-orokin: url("../icons/factions/mono/light/orokin.png");
+  --faction-icon-narmer: url("../icons/factions/mono/light/narmer.png");
+  --faction-icon-murmur: url("../icons/factions/mono/light/murmur.png");
+  --faction-icon-sentient: url("../icons/factions/mono/light/sentient.png");
+  --faction-icon-drowners: url("../icons/factions/mono/light/drowners.png");
+  --faction-icon-dazannah: url("../icons/factions/mono/light/dazannah.png");
+  --faction-icon-amalgam: url("../icons/factions/mono/light/amalgam.png");
+  --faction-icon-deimos: url("../icons/factions/mono/light/deimos.png");
+  --faction-icon-kuva: url("../icons/factions/mono/light/kuva.png");
+  --faction-icon-scaldra: url("../icons/factions/mono/light/scaldra.png");
+  --faction-icon-techrot: url("../icons/factions/mono/light/techrot.png");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --faction-icon-grineer: url("../icons/factions/mono/dark/grineer.png");
+    --faction-icon-corpus: url("../icons/factions/mono/dark/corpus.png");
+    --faction-icon-infested: url("../icons/factions/mono/dark/infested.png");
+    --faction-icon-orokin: url("../icons/factions/mono/dark/orokin.png");
+    --faction-icon-narmer: url("../icons/factions/mono/dark/narmer.png");
+    --faction-icon-murmur: url("../icons/factions/mono/dark/murmur.png");
+    --faction-icon-sentient: url("../icons/factions/mono/dark/sentient.png");
+    --faction-icon-drowners: url("../icons/factions/mono/dark/drowners.png");
+    --faction-icon-dazannah: url("../icons/factions/mono/dark/dazannah.png");
+    --faction-icon-amalgam: url("../icons/factions/mono/dark/amalgam.png");
+    --faction-icon-deimos: url("../icons/factions/mono/dark/deimos.png");
+    --faction-icon-kuva: url("../icons/factions/mono/dark/kuva.png");
+    --faction-icon-scaldra: url("../icons/factions/mono/dark/scaldra.png");
+    --faction-icon-techrot: url("../icons/factions/mono/dark/techrot.png");
+  }
+}
+
+html[data-theme="dark"] {
+  --faction-icon-grineer: url("../icons/factions/mono/dark/grineer.png");
+  --faction-icon-corpus: url("../icons/factions/mono/dark/corpus.png");
+  --faction-icon-infested: url("../icons/factions/mono/dark/infested.png");
+  --faction-icon-orokin: url("../icons/factions/mono/dark/orokin.png");
+  --faction-icon-narmer: url("../icons/factions/mono/dark/narmer.png");
+  --faction-icon-murmur: url("../icons/factions/mono/dark/murmur.png");
+  --faction-icon-sentient: url("../icons/factions/mono/dark/sentient.png");
+  --faction-icon-drowners: url("../icons/factions/mono/dark/drowners.png");
+  --faction-icon-dazannah: url("../icons/factions/mono/dark/dazannah.png");
+  --faction-icon-amalgam: url("../icons/factions/mono/dark/amalgam.png");
+  --faction-icon-deimos: url("../icons/factions/mono/dark/deimos.png");
+  --faction-icon-kuva: url("../icons/factions/mono/dark/kuva.png");
+  --faction-icon-scaldra: url("../icons/factions/mono/dark/scaldra.png");
+  --faction-icon-techrot: url("../icons/factions/mono/dark/techrot.png");
+}
+
 .faction-icon--grineer {
-  background-image: url("../icons/factions/grineer.png");
+  background-image: var(--faction-icon-grineer);
 }
 
 .faction-icon--corpus {
-  background-image: url("../icons/factions/corpus.png");
+  background-image: var(--faction-icon-corpus);
 }
 
 .faction-icon--infested {
-  background-image: url("../icons/factions/infested.png");
+  background-image: var(--faction-icon-infested);
 }
 
 .faction-icon--orokin {
-  background-image: url("../icons/factions/orokin.png");
+  background-image: var(--faction-icon-orokin);
 }
 
 .faction-icon--narmer {
-  background-image: url("../icons/factions/narmer.png");
+  background-image: var(--faction-icon-narmer);
 }
 
 .faction-icon--murmur {
-  background-image: url("../icons/factions/murmur.png");
+  background-image: var(--faction-icon-murmur);
 }
 
 .faction-icon--sentient {
-  background-image: url("../icons/factions/sentient.png");
+  background-image: var(--faction-icon-sentient);
+}
+
+.faction-icon--drowners {
+  background-image: var(--faction-icon-drowners);
+}
+
+.faction-icon--dazannah {
+  background-image: var(--faction-icon-dazannah);
 }
 
 .faction-icon--amalgam {
-  background-image: url("../icons/factions/amalgam.png");
+  background-image: var(--faction-icon-amalgam);
 }
 
 .faction-icon--deimos {
-  background-image: url("../icons/factions/deimos.png");
+  background-image: var(--faction-icon-deimos);
 }
 
 .faction-icon--kuva {
-  background-image: url("../icons/factions/kuva.png");
+  background-image: var(--faction-icon-kuva);
 }
 
 .faction-icon--scaldra {
-  background-image: url("../icons/factions/scaldra.png");
+  background-image: var(--faction-icon-scaldra);
 }
 
 .faction-icon--techrot {
-  background-image: url("../icons/factions/techrot.png");
+  background-image: var(--faction-icon-techrot);
 }
 
 .shard-icon {

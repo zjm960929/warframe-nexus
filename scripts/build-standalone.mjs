@@ -73,14 +73,17 @@ async function main() {
     'grineer', 'corpus', 'infested', 'orokin',
     'narmer', 'murmur', 'sentient', 'amalgam',
     'deimos', 'kuva', 'scaldra', 'techrot',
+    'drowners', 'dazannah',
   ]) {
-    const icon = await fs.readFile(
-      path.join(PUBLIC_DIR, 'assets', 'icons', 'factions', `${faction}.png`),
-    );
-    inlinedCss = inlinedCss.replaceAll(
-      `url("../icons/factions/${faction}.png")`,
-      `url("data:image/png;base64,${icon.toString('base64')}")`,
-    );
+    for (const mode of ['light', 'dark']) {
+      const icon = await fs.readFile(
+        path.join(PUBLIC_DIR, 'assets', 'icons', 'factions', 'mono', mode, `${faction}.png`),
+      );
+      inlinedCss = inlinedCss.replaceAll(
+        `url("../icons/factions/mono/${mode}/${faction}.png")`,
+        `url("data:image/png;base64,${icon.toString('base64')}")`,
+      );
+    }
   }
 
   for (const shard of ['azure', 'amber', 'crimson']) {
