@@ -120,6 +120,17 @@ test('Dark Sector mission types keep their prefix and Chinese name', () => {
   assert.equal(loc.missionType('', 'Dark Sector Excavation'), '黑暗地带挖掘');
 });
 
+test('Void Trader inventory names use official Chinese text', () => {
+  assert.equal(loc.item('Liset Prop Baro Ki Teer Xenoflora Pedestal'), '异星花基座装饰');
+  assert.equal(loc.item("Baro Ki'teer Colors"), "Ki'Teer 调色盘");
+  assert.equal(loc.item('Neo O1 Relic (Intact)'), '中纪 O1 遗物（完整）');
+  assert.equal(loc.item('Sands Of Inaros Blueprint'), '《Inaros 之沙》蓝图');
+  assert.equal(loc.item('Baro Treasure Box'), '虚空余货');
+  assert.equal(loc.item('Protea Immortal Skin'), 'Protea 不朽外观');
+  assert.equal(loc.item('Mahd Luxxum Ornament'), '摇篮 乐升饰物');
+  assert.equal(loc.item('Basilisk Fighter Decoration'), '蛇妖战机装饰');
+});
+
 test('Tau nodes use their official names and region', () => {
   assert.equal(loc.node('Ooid (Tau)'), '卵石（Tau）');
   assert.equal(loc.node('Coral (Tau)'), '珊瑚石（Tau）');
