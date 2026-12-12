@@ -203,9 +203,9 @@ const FACTION_OVERRIDES = {
   Scaldra: '炽蛇军',
   Techrot: '科腐者',
   Tenno: 'Tenno',
-  FC_TAU_SENTIENT: '熔城溺亡党',
-  TauSentient: '熔城溺亡党',
-  'Fornax Drowners': '熔城溺亡党',
+  FC_TAU_SENTIENT: '熔城溺亡帮',
+  TauSentient: '熔城溺亡帮',
+  'Fornax Drowners': '熔城溺亡帮',
   FC_DAZANNAH: '污沼派达扎纳',
   'Sump Dazannah': '污沼派达扎纳',
 };
@@ -268,6 +268,8 @@ const REGION_OVERRIDES = {
   'Sanctum Anatomica': '解剖圣所',
   'The Circuit': '无尽回廊',
   Tau: 'Tau',
+  Fornax: '熔城',
+  Perita: '佩里塔',
 };
 
 // Official entries that are present in the localization table under a
@@ -331,6 +333,7 @@ const MANUAL_TERMS = {
   'puspa luxxum ornament': '花束 乐升饰物',
   'dvad luxxum ornament': '得瓦特 乐升饰物',
   'prisma veritux': '棱晶·真理巨剑',
+  'fornax drowners': '熔城溺亡帮',
   'basilisk fighter decoration': '蛇妖战机装饰',
   'cutter fighter decoration': '切割战机装饰',
   'flak fighter decoration': '高炮战机装饰',
@@ -570,6 +573,7 @@ function main() {
     ooid: '卵石',
     coral: '珊瑚石',
     basalt: '玄武岩',
+    'void cascade': '虚空覆涌',
   };
 
   const nodes = {};

@@ -342,13 +342,35 @@ test('Tau fissure nodes use official display names and drop placeholder factions
     },
   ];
   const model = normalizeWorldstate(raw, NOW);
-  assert.equal(model.fissures.normal[0].node, 'Ooid (Tau)');
+  assert.equal(model.fissures.normal[0].node, 'Ooid (Perita)');
   assert.equal(model.fissures.normal[0].enemy, 'Sump Dazannah');
-  assert.equal(model.fissures.normal[1].node, 'Coral (Tau)');
+  assert.equal(model.fissures.normal[1].node, 'Coral (Perita)');
   assert.equal(model.fissures.normal[1].enemy, 'Sump Dazannah');
-  assert.equal(model.fissures.normal[2].node, 'Basalt (Tau)');
+  assert.equal(model.fissures.normal[2].node, 'Basalt (Perita)');
   assert.equal(model.fissures.normal[2].missionType, 'Convoy');
   assert.equal(model.fissures.normal[2].enemy, 'Sump Dazannah');
+});
+
+test('TauNode104 uses the Fornax Void Cascade label and faction', () => {
+  const raw = fixture();
+  raw.fissures = [
+    {
+      id: 'tau-104',
+      node: 'TauNode104',
+      nodeKey: '',
+      missionType: 'Void Cascade',
+      missionTypeKey: 'Void Cascade',
+      enemy: 'TauNode104',
+      enemyKey: '',
+      tier: 'Omnia',
+      tierNum: 6,
+      expiry: '2026-11-25T00:15:00.000Z',
+    },
+  ];
+  const model = normalizeWorldstate(raw, NOW);
+  assert.equal(model.fissures.normal[0].node, 'Void Cascade (Fornax)');
+  assert.equal(model.fissures.normal[0].enemy, 'Fornax Drowners');
+  assert.equal(model.fissures.normal[0].enemyKey, 'FC_TAU_SENTIENT');
 });
 
 test('static arbitration schedule fills current and next arbitration', () => {

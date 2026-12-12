@@ -132,11 +132,12 @@ test('Void Trader inventory names use official Chinese text', () => {
 });
 
 test('Tau nodes use their official names and region', () => {
-  assert.equal(loc.node('Ooid (Tau)'), '卵石（Tau）');
-  assert.equal(loc.node('Coral (Tau)'), '珊瑚石（Tau）');
-  assert.equal(loc.node('Basalt (Tau)'), '玄武岩（Tau）');
+  assert.equal(loc.node('Ooid (Perita)'), '卵石（佩里塔）');
+  assert.equal(loc.node('Coral (Perita)'), '珊瑚石（佩里塔）');
+  assert.equal(loc.node('Basalt (Perita)'), '玄武岩（佩里塔）');
+  assert.equal(loc.node('Void Cascade (Fornax)'), '虚空覆涌（熔城）');
   assert.equal(loc.missionType('MT_CONVOY', 'Convoy'), '护送车队');
-  assert.equal(loc.faction('FC_TAU_SENTIENT', 'Fornax Drowners'), '熔城溺亡党');
+  assert.equal(loc.faction('FC_TAU_SENTIENT', 'Fornax Drowners'), '熔城溺亡帮');
   assert.equal(loc.faction('FC_DAZANNAH', 'Sump Dazannah'), '污沼派达扎纳');
 });
 

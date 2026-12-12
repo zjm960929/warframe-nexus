@@ -428,11 +428,13 @@ const FISSURE_TIER_ORDER = {
 };
 
 const TAU_NODE_NAMES = new Map([
-  ['TauNode124', 'Ooid (Tau)'],
-  ['TauNode155', 'Coral (Tau)'],
-  ['TauNode156', 'Basalt (Tau)'],
+  ['TauNode104', 'Void Cascade (Fornax)'],
+  ['TauNode124', 'Ooid (Perita)'],
+  ['TauNode155', 'Coral (Perita)'],
+  ['TauNode156', 'Basalt (Perita)'],
 ]);
 const TAU_NODE_FACTIONS = new Map([
+  ['TauNode104', ['Fornax Drowners', 'FC_TAU_SENTIENT']],
   ['TauNode124', ['Sump Dazannah', 'FC_DAZANNAH']],
   ['TauNode155', ['Sump Dazannah', 'FC_DAZANNAH']],
   ['TauNode156', ['Sump Dazannah', 'FC_DAZANNAH']],
