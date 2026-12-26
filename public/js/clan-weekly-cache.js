@@ -1,4 +1,4 @@
-const CACHE_PREFIX = 'wf-nexus-clan-weekly-v1:';
+const CACHE_PREFIX = 'wf-nexus-clan-weekly-v2:';
 
 function cacheKey(region) {
   return `${CACHE_PREFIX}${region || 'global'}`;

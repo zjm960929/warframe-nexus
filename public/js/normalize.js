@@ -25,6 +25,14 @@ export const BOUNTY_REGIONS = [
   { key: 'fornax', syndicateKey: 'TauFornaxSyndicate', labelKey: 'section.bountyFornax', localeRegion: '熔城' },
 ];
 
+// The feed represents some Endo rewards as rarity-prefixed fusion bundles.
+// Each bundle converts to its rarity's Endo value when claimed.
+const FUSION_BUNDLE_ENDO = new Map([
+  ['commonfusionbundle', 15],
+  ['uncommonfusionbundle', 50],
+  ['rarefusionbundle', 80],
+]);
+
 export function toDate(value) {
   if (value instanceof Date) return Number.isFinite(value.getTime()) ? value : null;
   if (typeof value !== 'string' && typeof value !== 'number') return null;
@@ -372,10 +380,19 @@ function normalizeClanWeekly(raw, weeklyReset) {
           .filter((reward) => reward && typeof reward === 'object')
           .map((reward) => {
             const pointsRequired = Number(reward.pointsRequired);
-            const count = Number(reward.count);
+            let count = Number(reward.count);
+            let rewardName = reward.reward || '';
+            const bundleLeaf = String(reward.uniqueName || '').split('/').filter(Boolean).pop() || '';
+            const labelKey = String(rewardName).replace(/\s+/g, '').toLowerCase();
+            const endoPerBundle = FUSION_BUNDLE_ENDO.get(bundleLeaf.toLowerCase())
+              ?? FUSION_BUNDLE_ENDO.get(labelKey);
+            if (endoPerBundle != null && Number.isFinite(count)) {
+              count *= endoPerBundle;
+              rewardName = 'Endo';
+            }
             return {
               pointsRequired: Number.isFinite(pointsRequired) ? pointsRequired : null,
-              reward: reward.reward || '',
+              reward: rewardName,
               uniqueName: reward.uniqueName || '',
               count: Number.isFinite(count) ? count : null,
               isClaimed: Boolean(reward.isClaimed),
