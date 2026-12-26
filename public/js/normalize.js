@@ -353,6 +353,50 @@ function normalizeArchimedea(raw, index, now) {
   };
 }
 
+function normalizeClanWeekly(raw, weeklyReset) {
+  const compareNullableNumbers = (left, right) => {
+    if (left == null && right == null) return 0;
+    if (left == null) return 1;
+    if (right == null) return -1;
+    return left - right;
+  };
+  const weeks = (Array.isArray(raw?.weeks) ? raw.weeks : [])
+    .filter((week) => week && typeof week === 'object')
+    .map((week) => {
+      const weekNumber = Number(week.week);
+      return {
+        week: Number.isFinite(weekNumber) ? weekNumber : null,
+        bonusRegion: week.bonusRegion || '',
+        regionUniqueName: week.regionUniqueName || '',
+        rewards: (Array.isArray(week.rewards) ? week.rewards : [])
+          .filter((reward) => reward && typeof reward === 'object')
+          .map((reward) => {
+            const pointsRequired = Number(reward.pointsRequired);
+            const count = Number(reward.count);
+            return {
+              pointsRequired: Number.isFinite(pointsRequired) ? pointsRequired : null,
+              reward: reward.reward || '',
+              uniqueName: reward.uniqueName || '',
+              count: Number.isFinite(count) ? count : null,
+              isClaimed: Boolean(reward.isClaimed),
+            };
+          })
+          .sort((left, right) => compareNullableNumbers(left.pointsRequired, right.pointsRequired)),
+      };
+    })
+    .sort((left, right) => compareNullableNumbers(left.week, right.week));
+  const expiresAt = weeklyReset instanceof Date && Number.isFinite(weeklyReset.getTime())
+    ? weeklyReset.toISOString()
+    : null;
+  return {
+    weeks,
+    updatedAt: expiresAt
+      ? new Date(Date.parse(expiresAt) - (7 * 24 * 60 * 60 * 1000)).toISOString()
+      : null,
+    expiresAt,
+  };
+}
+
 function normalizeBountyRewards(job) {
   const drops = Array.isArray(job.rewardPoolDrops) ? job.rewardPoolDrops : [];
   const pool = Array.isArray(job.rewardPool) ? job.rewardPool : [];
@@ -533,6 +577,7 @@ export function normalizeWorldstate(raw, now = new Date(), options = {}) {
   if (!raw || typeof raw !== 'object') {
     throw new TypeError('normalizeWorldstate expects a worldstate object');
   }
+  const weeklyReset = getWeeklyReset(now);
 
   const cycles = CYCLE_DEFINITIONS
     .map((definition) => normalizeCycle(definition, raw[definition.rawKey], now))
@@ -577,6 +622,7 @@ export function normalizeWorldstate(raw, now = new Date(), options = {}) {
   const voidTrader = normalizeVoidTrader(raw, now);
   const sentientOutpost = normalizeSentientOutpost(raw.sentientOutposts, now);
   const globalUpgrades = normalizeGlobalUpgrades(raw.globalUpgrades, now);
+  const clanWeekly = normalizeClanWeekly(raw.clanWeekly, weeklyReset);
 
   const archimedeas = (Array.isArray(raw.archimedeas) ? raw.archimedeas : [])
     .map((archimedea, index) => normalizeArchimedea(archimedea, index, now))
@@ -758,7 +804,7 @@ export function normalizeWorldstate(raw, now = new Date(), options = {}) {
   return {
     now: now.toISOString(),
     dailyReset: getDailyReset(now).toISOString(),
-    weeklyReset: getWeeklyReset(now).toISOString(),
+    weeklyReset: weeklyReset.toISOString(),
     cycles,
     darvo,
     voidTrader,
@@ -779,6 +825,7 @@ export function normalizeWorldstate(raw, now = new Date(), options = {}) {
     archimedeas,
     bounties,
     fissures,
+    clanWeekly,
     counts: {
       alerts: alerts.length,
       invasions: invasions.length,
