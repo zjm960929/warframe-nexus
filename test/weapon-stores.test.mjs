@@ -9,7 +9,10 @@ import {
   WEAPON_NAME_ZH,
   WEAPON_STORES,
   WEAPON_STORE_ROTATION_MS,
+  fetchRemoteWeaponStores,
   formatWeaponStoreBonus,
+  getCachedRemoteWeaponStores,
+  needsWeaponStoreRefresh,
   nextWeaponStoreReset,
 } from '../public/js/weapon-stores.js';
 
@@ -79,4 +82,60 @@ test('weapon store resets are derived locally from the four-day UTC epochs', () 
   assert.equal(nextWeaponStoreReset('coda', now).toISOString(), '2026-12-26T00:00:00.000Z');
   assert.equal(nextWeaponStoreReset('coda', Date.UTC(2026, 11, 26)).toISOString(), '2026-12-30T00:00:00.000Z');
   assert.equal(nextWeaponStoreReset('tenet', Date.UTC(2015, 11, 3)).toISOString(), '2015-12-07T00:00:00.000Z');
+});
+
+test('weapon stores are only re-requested when missing, expired, or at a rotation boundary', () => {
+  const now = Date.UTC(2026, 11, 26, 5, 30);
+  const stores = {
+    tenet: { offers: WEAPON_STORES.tenet.offers, resetsAt: '2026-12-29T00:00:00.000Z', expired: false },
+    coda: { offers: WEAPON_STORES.coda.offers, resetsAt: '2026-12-30T00:00:00.000Z', expired: false },
+  };
+  assert.equal(needsWeaponStoreRefresh(null, now), true);
+  assert.equal(needsWeaponStoreRefresh(stores, now), false);
+  assert.equal(needsWeaponStoreRefresh({ ...stores, coda: { ...stores.coda, expired: true } }, now), true);
+  assert.equal(needsWeaponStoreRefresh({ ...stores, tenet: { ...stores.tenet, offers: [] } }, now), true);
+  assert.equal(needsWeaponStoreRefresh({ ...stores, tenet: { ...stores.tenet, resetsAt: '' } }, now), true);
+  assert.equal(needsWeaponStoreRefresh(stores, Date.parse('2026-12-29T00:00:00.000Z')), true);
+});
+
+test('fresh remote weapon-store data is reused from local cache until its rotation ends', async () => {
+  const values = new Map();
+  const storage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: (key) => values.delete(key),
+  };
+  const previousStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const previousDesktop = Object.getOwnPropertyDescriptor(globalThis, 'wfNexusDesktop');
+  const now = Date.now();
+  const resetsAt = new Date(now + 2 * 24 * 60 * 60 * 1000).toISOString();
+  const data = {
+    tenet: { offers: WEAPON_STORES.tenet.offers, resetsAt, expired: false, source: 'vendor-rotation' },
+    coda: { offers: WEAPON_STORES.coda.offers, resetsAt, expired: false, source: 'vendor-rotation' },
+  };
+  let calls = 0;
+  Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true, writable: true });
+  Object.defineProperty(globalThis, 'wfNexusDesktop', {
+    value: { fetchWeaponStores: async () => { calls += 1; return { data, meta: { cacheStatus: 'fresh' } }; } },
+    configurable: true,
+    writable: true,
+  });
+  try {
+    assert.equal(getCachedRemoteWeaponStores(now), null);
+    const first = await fetchRemoteWeaponStores();
+    assert.equal(calls, 1);
+    assert.deepEqual(first.data, data);
+    assert.deepEqual(getCachedRemoteWeaponStores(now), data);
+    const second = await fetchRemoteWeaponStores();
+    assert.equal(calls, 1);
+    assert.equal(second.meta.cacheStatus, 'local-cache');
+    assert.equal(getCachedRemoteWeaponStores(Date.parse(resetsAt)), null);
+    await fetchRemoteWeaponStores();
+    assert.equal(calls, 2);
+  } finally {
+    if (previousStorage) Object.defineProperty(globalThis, 'localStorage', previousStorage);
+    else delete globalThis.localStorage;
+    if (previousDesktop) Object.defineProperty(globalThis, 'wfNexusDesktop', previousDesktop);
+    else delete globalThis.wfNexusDesktop;
+  }
 });

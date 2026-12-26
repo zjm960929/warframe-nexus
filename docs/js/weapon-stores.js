@@ -13,6 +13,7 @@ export const WEAPON_STORE_ROTATION_MS = 4 * 24 * 60 * 60 * 1000;
 
 const tenetEpoch = Date.UTC(2015, 11, 3);
 const codaEpoch = Date.UTC(2025, 2, 18);
+const REMOTE_CACHE_KEY = 'wf-nexus-weapon-stores-v1';
 
 export const WEAPON_ELEMENT_ICONS = Object.freeze({
   Impact: 'ImpactSymbol.png',
@@ -103,14 +104,63 @@ function validOffers(offers) {
   ));
 }
 
+/**
+ * The endpoint only needs re-querying for a store whose current data has
+ * expired/missing, or when its validated rotation time has passed. Between
+ * rotations the server data is immutable, so polling it with every worldstate
+ * refresh only adds redundant Render requests.
+ */
+export function needsWeaponStoreRefresh(stores, now = Date.now()) {
+  if (!stores || typeof stores !== 'object') return true;
+  return ['tenet', 'coda'].some((key) => {
+    const store = stores[key];
+    if (!store || store.expired || !validOffers(store.offers)) return true;
+    const resetsAt = Date.parse(store.resetsAt);
+    return !Number.isFinite(resetsAt) || now >= resetsAt;
+  });
+}
+
+/**
+ * Vendor-rotation data is immutable for its validated four-day window. Persist
+ * a successful response per browser origin so reloads and route changes do
+ * not request the same store data again before the next rotation.
+ */
+export function getCachedRemoteWeaponStores(now = Date.now()) {
+  try {
+    const raw = globalThis.localStorage?.getItem(REMOTE_CACHE_KEY);
+    if (!raw) return null;
+    const stores = JSON.parse(raw);
+    if (needsWeaponStoreRefresh(stores, now)) {
+      globalThis.localStorage?.removeItem(REMOTE_CACHE_KEY);
+      return null;
+    }
+    return stores;
+  } catch {
+    return null;
+  }
+}
+
+function cacheRemoteWeaponStores(stores) {
+  try {
+    globalThis.localStorage?.setItem(REMOTE_CACHE_KEY, JSON.stringify(stores));
+  } catch {
+    // Storage can be unavailable; the in-page fetch result still works.
+  }
+}
+
 /** Fetch the latest server-resolved store data (preferred dataset, then Wiki fallback). */
-export async function fetchRemoteWeaponStores({ fetchImpl = globalThis.fetch, timeoutMs = 30_000 } = {}) {
+export async function fetchRemoteWeaponStores({ fetchImpl = globalThis.fetch, timeoutMs = 30_000, force = false } = {}) {
+  if (!force) {
+    const cached = getCachedRemoteWeaponStores();
+    if (cached) return { data: cached, meta: { cacheStatus: 'local-cache' } };
+  }
   const desktop = globalThis.wfNexusDesktop;
   if (typeof desktop?.fetchWeaponStores === 'function') {
     const payload = await desktop.fetchWeaponStores();
     if (!validOffers(payload?.data?.tenet?.offers) || !validOffers(payload?.data?.coda?.offers)) {
       throw new Error('Malformed weapon-store data');
     }
+    if (!needsWeaponStoreRefresh(payload.data)) cacheRemoteWeaponStores(payload.data);
     return payload;
   }
   const doc = globalThis.document;
@@ -136,5 +186,6 @@ export async function fetchRemoteWeaponStores({ fetchImpl = globalThis.fetch, ti
   if (!validOffers(payload?.data?.tenet?.offers) || !validOffers(payload?.data?.coda?.offers)) {
     throw new Error('Malformed weapon-store data');
   }
+  if (!needsWeaponStoreRefresh(payload.data)) cacheRemoteWeaponStores(payload.data);
   return payload;
 }

@@ -17,6 +17,8 @@ import {
   WEAPON_STORES,
   fetchRemoteWeaponStores,
   formatWeaponStoreBonus,
+  getCachedRemoteWeaponStores,
+  needsWeaponStoreRefresh,
   nextWeaponStoreReset,
 } from '../weapon-stores.js';
 import { computeBountyJobs, HEX_ALLY_AGENTS } from '../bounty-seed.js';
@@ -1554,7 +1556,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
   let currentMeta = meta;
   let currentError = error;
   let loading = false;
-  let remoteWeaponStores = null;
+  let remoteWeaponStores = getCachedRemoteWeaponStores();
   let weaponStoresAlive = true;
   let weaponStoresLoading = false;
   let layoutOrder = loadLayoutOrder();
@@ -2708,7 +2710,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
     if ('loading' in next) setLoading(next.loading);
     renderStatus();
     renderBody({ preserveScroll: true });
-    refreshWeaponStores();
+    if (needsWeaponStoreRefresh(remoteWeaponStores)) refreshWeaponStores();
   }
 
   function refreshWeaponStores() {
@@ -2751,7 +2753,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
   renderLayoutEditor();
   renderStatus();
   renderBody();
-  refreshWeaponStores();
+  if (needsWeaponStoreRefresh(remoteWeaponStores)) refreshWeaponStores();
   completedTimer = window.setInterval(restoreCompletedModules, 60_000);
   return {
     node: page,
