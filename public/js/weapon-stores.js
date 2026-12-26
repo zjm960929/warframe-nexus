@@ -13,7 +13,8 @@ export const WEAPON_STORE_ROTATION_MS = 4 * 24 * 60 * 60 * 1000;
 
 const tenetEpoch = Date.UTC(2015, 11, 3);
 const codaEpoch = Date.UTC(2025, 2, 18);
-const REMOTE_CACHE_KEY = 'wf-nexus-weapon-stores-v1';
+const REMOTE_CACHE_KEY = 'wf-nexus-weapon-stores-v2';
+const LEGACY_REMOTE_CACHE_KEY = 'wf-nexus-weapon-stores-v1';
 
 export const WEAPON_ELEMENT_ICONS = Object.freeze({
   Impact: 'ImpactSymbol.png',
@@ -47,6 +48,42 @@ export const WEAPON_NAME_ZH = Object.freeze({
   'Coda Motovore': '终幕·噬轮',
   'Dual Coda Torxica': '终幕·孢蚀双枪',
 });
+
+/**
+ * Official item identifiers that can appear as display_name values in the
+ * vendor rotation feed. Normalize them to the storefront names used by
+ * WEAPON_NAME_ZH so internal IDs never reach the UI.
+ */
+export const WEAPON_NAME_ALIASES = Object.freeze({
+  '1999infsporepistolweapon': 'Dual Coda Torxica',
+  '1999infshotgunweapon': 'Coda Bassocyst',
+  'codabubonicocannon': 'Coda Bubonico',
+  'codacaustacyst': 'Coda Caustacyst',
+  'codacatabolyst': 'Coda Catabolyst',
+  'codahema': 'Coda Hema',
+  'codahirudo': 'Coda Hirudo',
+  'codamire': 'Coda Mire',
+  'codapathocyst': 'Coda Pathocyst',
+  'codapox': 'Coda Pox',
+  'codasporothrix': 'Coda Sporothrix',
+  'codasynapse': 'Coda Synapse',
+  'codatysis': 'Coda Tysis',
+  'inflichhammerweapon': 'Coda Motovore',
+  'crpbeferrox': 'Tenet Ferrox',
+  'crpbigslash': 'Tenet Exec',
+  'crpbriefcase2hkatana': 'Tenet Livia',
+  'crpbriefcasescythe': 'Tenet Grigori',
+  'crphammershield': 'Tenet Agendus',
+});
+
+/** Resolve official internal weapon IDs (or regular names) to display names. */
+export function canonicalWeaponStoreName(value) {
+  const raw = String(value ?? '').trim();
+  if (!raw) return '';
+  const leaf = raw.split('/').filter(Boolean).pop() || raw;
+  const key = leaf.replace(/[^A-Za-z0-9_']/g, '').toLowerCase();
+  return WEAPON_NAME_ALIASES[key] || raw;
+}
 
 export const WEAPON_STORES = Object.freeze({
   tenet: Object.freeze({
@@ -127,11 +164,14 @@ export function needsWeaponStoreRefresh(stores, now = Date.now()) {
  */
 export function getCachedRemoteWeaponStores(now = Date.now()) {
   try {
-    const raw = globalThis.localStorage?.getItem(REMOTE_CACHE_KEY);
+    const storage = globalThis.localStorage;
+    if (!storage) return null;
+    storage.removeItem(LEGACY_REMOTE_CACHE_KEY);
+    const raw = storage.getItem(REMOTE_CACHE_KEY);
     if (!raw) return null;
     const stores = JSON.parse(raw);
     if (needsWeaponStoreRefresh(stores, now)) {
-      globalThis.localStorage?.removeItem(REMOTE_CACHE_KEY);
+      storage.removeItem(REMOTE_CACHE_KEY);
       return null;
     }
     return stores;

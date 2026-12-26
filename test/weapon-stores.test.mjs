@@ -6,9 +6,11 @@ import { fileURLToPath } from 'node:url';
 import { createLocalizer } from '../public/js/localize.js';
 import {
   WEAPON_ELEMENT_ICONS,
+  WEAPON_NAME_ALIASES,
   WEAPON_NAME_ZH,
   WEAPON_STORES,
   WEAPON_STORE_ROTATION_MS,
+  canonicalWeaponStoreName,
   fetchRemoteWeaponStores,
   formatWeaponStoreBonus,
   getCachedRemoteWeaponStores,
@@ -58,6 +60,30 @@ test('weapon store snapshots contain the current Tenet and Coda offers', () => {
     assert.ok(WEAPON_ELEMENT_ICONS[offer.element], offer.element);
     assert.notEqual(loc.element(offer.element), offer.element, offer.element);
   }
+});
+
+test('internal weapon identifiers resolve to canonical English and official Chinese names', () => {
+  assert.equal(Object.keys(WEAPON_NAME_ALIASES).length, 19);
+  const currentCodaRotation = {
+    '1999InfSporePistolWeapon': 'Dual Coda Torxica',
+    CodaSporothrix: 'Coda Sporothrix',
+    InfLichHammerWeapon: 'Coda Motovore',
+    CodaHema: 'Coda Hema',
+    CodaPox: 'Coda Pox',
+    CodaMire: 'Coda Mire',
+    CodaCatabolyst: 'Coda Catabolyst',
+  };
+  for (const [raw, canonical] of Object.entries(currentCodaRotation)) {
+    assert.equal(canonicalWeaponStoreName(raw), canonical);
+    assert.equal(loc.item('', raw), WEAPON_NAME_ZH[canonical]);
+  }
+  for (const [internalId, canonical] of Object.entries(WEAPON_NAME_ALIASES)) {
+    assert.equal(canonicalWeaponStoreName(internalId), canonical, internalId);
+    assert.equal(loc.item('', internalId), WEAPON_NAME_ZH[canonical], internalId);
+    assert.notEqual(canonical, internalId);
+  }
+  assert.equal(canonicalWeaponStoreName('Tenet Ferrox'), 'Tenet Ferrox');
+  assert.equal(canonicalWeaponStoreName('/Lotus/StoreItems/Types/Items/MiscItems/CodaHema'), 'Coda Hema');
 });
 
 test('colored element icons are bundled for all weapon-store bonuses', () => {
@@ -121,7 +147,9 @@ test('fresh remote weapon-store data is reused from local cache until its rotati
     writable: true,
   });
   try {
+    storage.setItem('wf-nexus-weapon-stores-v1', 'legacy-cache');
     assert.equal(getCachedRemoteWeaponStores(now), null);
+    assert.equal(storage.getItem('wf-nexus-weapon-stores-v1'), null);
     const first = await fetchRemoteWeaponStores();
     assert.equal(calls, 1);
     assert.deepEqual(first.data, data);
