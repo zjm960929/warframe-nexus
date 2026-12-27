@@ -277,13 +277,15 @@ export function createGlyphsPage({ i18n, lang }) {
 
   const searchForm = el('form', {
     class: 'glyph-search',
-    attrs: { role: 'search', 'aria-label': i18n.t('glyphs.searchLabel') },
     onsubmit: (event) => event.preventDefault(),
   },
     el('span', { class: 'glyph-search__icon' }, icon('search')),
     searchInput,
     clearSearch,
   );
+  const searchRegion = el('search', {
+    attrs: { 'aria-label': i18n.t('glyphs.searchLabel') },
+  }, searchForm);
 
   const hero = el('header', { class: 'glyph-hero' },
     el('div', { class: 'glyph-hero__copy' },
@@ -296,7 +298,7 @@ export function createGlyphsPage({ i18n, lang }) {
     class: 'glyph-controls',
     attrs: { 'aria-label': i18n.t('glyphs.controlsLabel') },
   },
-    searchForm,
+    searchRegion,
     el('div', { class: 'glyph-filter-block' },
       el('div', { class: 'glyph-filter-row' }, tierGroup),
     ),

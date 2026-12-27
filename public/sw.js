@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'wf-nexus-shell-v22';
-const DATA_CACHE = 'wf-nexus-data-v22';
+const SHELL_CACHE = 'wf-nexus-shell-v23';
+const DATA_CACHE = 'wf-nexus-data-v23';
 const SCOPE = self.registration.scope;
 
 function scoped(path) {
@@ -30,6 +30,7 @@ const SHELL = [
   'js/icons.js',
   'js/kim.js',
   'js/localize.js',
+  'js/market.js',
   'js/normalize.js',
   'js/pages/arbitration.js',
   'js/pages/drops.js',
@@ -37,6 +38,7 @@ const SHELL = [
   'js/pages/home.js',
   'js/pages/kim.js',
   'js/pages/live.js',
+  'js/pages/market.js',
   'js/pages/palette.js',
   'js/pages/placeholder.js',
   'js/pages/riven.js',
@@ -54,6 +56,7 @@ const SHELL = [
   'js/time.js',
   'js/versioned-data.js',
   'js/weapon-stores.js',
+  'js/wfm-whisper.js',
   'js/worldstate-freshness.js',
   'locales/zh-CN.json',
   'locales/en.json',

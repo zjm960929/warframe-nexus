@@ -45,6 +45,7 @@ const REQUIRED_FILES = [
   '/electron/riven-trade-client.mjs',
   '/electron/update-controller.mjs',
   '/electron/worldstate-client.mjs',
+  '/electron/wfm-client.mjs',
   '/src/official.mjs',
   '/src/official-parse-worker.mjs',
   '/src/response-limit.mjs',

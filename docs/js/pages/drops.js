@@ -249,13 +249,15 @@ export function createDropsPage({ i18n, lang }) {
   }, icon('close'));
   const searchForm = el('form', {
     class: 'search-form drops-search',
-    attrs: { role: 'search', 'aria-label': i18n.t('drops.searchLabel') },
     onSubmit: (event) => event.preventDefault(),
   },
     el('span', { class: 'search-form__icon' }, icon('search')),
     input,
     clearButton,
   );
+  const searchRegion = el('search', {
+    attrs: { 'aria-label': i18n.t('drops.searchLabel') },
+  }, searchForm);
 
   const status = el('p', { class: 'drops-status', attrs: { role: 'status', 'aria-live': 'polite' } });
   const modeItemsButton = el('button', {
@@ -300,7 +302,7 @@ export function createDropsPage({ i18n, lang }) {
         el('h1', { text: i18n.t('drops.title') }),
       ),
     ),
-    searchForm,
+    searchRegion,
     meta,
     empty,
     status,

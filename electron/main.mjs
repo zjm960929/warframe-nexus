@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { readFile, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { createWorldstateClient } from './worldstate-client.mjs';
+import { createMarketClient } from './wfm-client.mjs';
 import { fetchRivenTradeText } from './riven-trade-client.mjs';
 import { setupAutoUpdater } from './update-controller.mjs';
 
@@ -179,6 +180,10 @@ const worldstateClient = createWorldstateClient({
   renderApiBase: configuredRenderBase(),
   pageVersion: app.getVersion(),
 });
+  const marketClient = createMarketClient({
+    renderApiBase: configuredRenderBase(),
+    pageVersion: app.getVersion(),
+  });
 
   ipcMain.handle('wf-nexus:worldstate', async (_event, options = {}) => {
     const result = await worldstateClient.fetchWorldstate({
@@ -197,6 +202,10 @@ const worldstateClient = createWorldstateClient({
   });
 
   ipcMain.handle('wf-nexus:weapon-stores', async () => worldstateClient.fetchWeaponStores());
+  ipcMain.handle('wf-nexus:market-items', async () => marketClient.fetchMarketItems());
+  ipcMain.handle('wf-nexus:market-orders', async (_event, options = {}) => (
+    marketClient.fetchMarketOrders(options)
+  ));
 
   ipcMain.handle('wf-nexus:diagnostics', async () => ({
     source: diagnostics.lastWorldstateSource,

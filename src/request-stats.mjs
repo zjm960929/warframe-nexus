@@ -6,7 +6,12 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const STATS_SCHEMA = 1;
 const VERSION_PATTERN = /^[0-9A-Za-z][0-9A-Za-z._+-]{0,31}$/;
-const KNOWN_APIS = new Set(['/api/worldstate', '/api/weapon-stores']);
+const KNOWN_APIS = new Set([
+  '/api/worldstate',
+  '/api/weapon-stores',
+  '/api/wfm/items',
+  '/api/wfm/orders',
+]);
 const WEB_RESOURCES = new Set([
   'web:document', 'web:css', 'web:js', 'web:data', 'web:image', 'web:font', 'web:other', 'web:sw.js',
 ]);

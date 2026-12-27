@@ -1,6 +1,6 @@
 # Warframe 星际枢纽
 
-一个简洁、双语、可自托管的 Warframe 实用工具站，集中提供待办事项、世界状态（含 1999 日历）与赏金、仲裁时间表、浮印查询、即时通对话查询与模拟、调色盘匹配、掉落表、裂罅截图分析与全服裂罅交易数据。
+一个简洁、双语、可自托管的 Warframe 实用工具站，集中提供待办事项、世界状态（含 1999 日历）与赏金、仲裁时间表、浮印查询、即时通对话查询与模拟、调色盘匹配、掉落表、裂罅截图分析与全服裂罅交易数据，以及 warframe.market 市场报价查询与游戏内私聊指令复制。
 
 [![Deploy Pages](https://github.com/zjm960929/warframe-nexus/actions/workflows/pages.yml/badge.svg)](https://github.com/zjm960929/warframe-nexus/actions/workflows/pages.yml)
 [![Build Windows desktop](https://github.com/zjm960929/warframe-nexus/actions/workflows/windows-desktop.yml/badge.svg)](https://github.com/zjm960929/warframe-nexus/actions/workflows/windows-desktop.yml)
@@ -33,6 +33,7 @@
 - **国际服与国服**：世界状态标题旁的胶囊开关可切换国际服官方数据与国服腾讯数据，选择会保存在本地。
 - **仲裁时间表**：当前与下一场仲裁、本地时区的按日分组表、1/3/7/30/90 天范围、任务类型与敌人派系筛选，以及行内任务类型/派系胶囊。
 - **裂罅计算器**：按武器类型、裂罅 MOD 等级和属性数量查看普通与熔接属性的正面、负面区间，裂罅倾向固定为 1.20x；分析结果按实际选择的正面/负面属性计算。支持上传或粘贴游戏内裂罅 Mod 截图，通过浏览器本地 Tesseract OCR 识别武器、属性和数值，识别后可继续手动修改；OCR 需要 HTTP 页面以加载 Worker/WASM 资源，请使用 `npm start` 或部署后的站点。数据分析下方会同步显示当前设置对应的数值表；独立的 **查询属性数值** 模块可以检查任意等级和属性组合，不影响当前分析。新增 **裂罅交易数据** 视图，读取 DE 每周裂罅市场数据，支持搜索、武器类型、同伴武器归类、洗练状态与排序筛选，并显示样本热度及平均、中位、最低、最高白金价格。
+- **市场**：本地搜索 warframe.market 物品目录的中文名或英文名，选择物品后查看 PC、PlayStation、Xbox、Switch、移动端当前玩家报价。可按跨平台（Switch 强制关闭）、物品等级、物品变体和玩家状态（全部、在线（含游戏中）、仅游戏中）筛选。搜索候选只显示中文名和英文名；搜索结果按玩家状态排序，游戏中优先，其次在线，离线最后，同一状态内保持原有价格顺序。每行显示价格和库存；有等级数据的物品会显示等级列，有鱼类大小、遗物精炼度、裂罅状态、阿耶檀识星数等变体数据的物品会显示变体列，等级和变体数值以普通文字显示（裂罅变体显示为「未揭示挑战 / 已揭示挑战」，复制的私聊仍使用 WFM 官方标签）；按批交易的订单还会显示每批数量，并将每批价格置于折算单件价上方突出显示。可复制官方格式的购买或出售私聊指令；购买指令始终使用英文模板，出售指令跟随界面语言。无法安全生成时改为跳转 warframe.market 原页面。搜索完全在浏览器本地执行，所有 warframe.market 请求均经过本项目的缓存与限速 BFF。本页只复制初始私聊，不会登录、发单、自动发送消息、邀请玩家或完成交易。
 - **浮印大全**：收录 1,724 枚官方浮印，支持按名称、兑换码或获取渠道搜索，按价格类型与渠道筛选，查看详情并复制兑换码；图片来自 Warframe 官方 Public Export 与游戏缓存。
 - **即时通（KIM）**：内置 14 位联系人、498 段对话的 KIM 对话数据，可按中文或英文原文搜索，并按对话归组显示说话者与匹配消息。对话模拟器按原始选项与条件分支推进，在对应消息旁显示好感度变化并统计本次累计值，可重新开始或切换联系人与对话。流程图在浏览器中根据内置节点、连线与坐标即时生成，使用同一份官方本地化文本，支持鼠标与触屏拖拽平移、滑块缩放和左右箭头步进缩放；不保存静态 SVG 文件。对话文本从 Warframe 官方本地化 TSV 构建，并与对话图一起内置。
 - **调色盘**：收录 89 个 Warframe 官方调色盘（含 16 个旧版变体），共 7,961 个色块，显示官方中英文名称以及通过 ee-assets-export 从游戏缓存提取的官方图标。可输入或选择目标颜色，比较每个色块的相似度，查看当前调色盘最接近的颜色与跨调色盘的相似色排行榜；点击任意色块可把它设为新的目标颜色。调色盘数据和颜色相似度公式来自 browse.wf 的公开导出，均内置在项目中。
@@ -48,6 +49,7 @@
 - **Node.js 22.18 或更高版本**：用于本地服务器、构建和测试。
 - 支持 ES Modules、`localStorage`、IndexedDB 与 Service Worker 的现代浏览器。
 - 不需要 Warframe 账号、API 密钥或第三方世界状态服务。
+- 市场页面使用 warframe.market 的公开数据，不需要 warframe.market 账号或 API 密钥。
 
 ## 安装
 
@@ -79,6 +81,7 @@ npm start
 | `HTTPS_PROXY` / `HTTP_PROXY` | 空 | 请求官方 feed 时使用的代理 |
 | `NODE_USE_ENV_PROXY` | 空 | 设为 `1` 时让 Node 使用上述代理变量 |
 | `WF_FRESH_MIN_INTERVAL_MS` | `5000` | 手动 `fresh=1` 刷新的最小间隔 |
+| `WF_WFM_API_BASE` | `https://api.warframe.market/v2` | 市场 BFF 的上游地址；仅用于测试或受控代理 |
 | `WF_ALLOWED_ORIGINS` | Pages、Render 和本地来源 | 逗号分隔的 CORS 白名单 |
 | `WF_TRUST_PROXY_HOPS` | `0`（Render 上为 `1`） | 从 `X-Forwarded-For` 中信任的反向代理跳数；显式设为 `0` 可关闭该回退 |
 | `WF_TRUST_CLOUDFLARE` | `0`（Render 上为 `1`） | 信任 Cloudflare 的 `CF-Connecting-IP` 作为访客地址；设为 `0` 可忽略 |
@@ -87,7 +90,7 @@ npm start
 | `WF_NEXUS_STATS_RETENTION_DAYS` | `30` | 聚合请求统计保留的 UTC 天数 |
 | `WF_NEXUS_STATS_FLUSH_MS` | `5000` | 写入统计快照前的防抖间隔 |
 
-服务器按 UTC 日期聚合请求的来源 IP、请求目标与页面／应用版本。对于 API 请求，版本来自 `v` 查询参数；静态数据文件的 `v` 是内容哈希，不会被当作应用版本。使用 `Authorization: Bearer <WF_NEXUS_STATS_TOKEN>` 请求 `GET /api/stats`，可获得 JSON 汇总（`byDate`、`byApi`、`byVersion`、`byIp`）以及每个组合的 `count`／`lastSeenAt`。`apiRequests` 与 `byApi` 只统计 `/api/*`；`byResource` 还会把静态应用流量（`web:*`）和 Render 内部健康检查（`system:health`）分桶，便于与 Render 的请求图对照。可选过滤参数为 `date=YYYY-MM-DD`、`api=/api/worldstate`（也接受 `api=web:js` 这样的资源桶）、`version=1.3.7`、`ip=...` 与 `limit=1..5000`。统计接口自身的请求不计入统计。未发送版本的客户端记为 `unknown`。快照保存在服务器文件系统；Render 默认文件系统是临时的，重新部署可能重置统计。
+服务器按 UTC 日期聚合请求的来源 IP、请求目标与页面／应用版本。对于 API 请求，版本来自 `v` 查询参数；静态数据文件的 `v` 是内容哈希，不会被当作应用版本。使用 `Authorization: Bearer <WF_NEXUS_STATS_TOKEN>` 请求 `GET /api/stats`，可获得 JSON 汇总（`byDate`、`byApi`、`byVersion`、`byIp`）以及每个组合的 `count`／`lastSeenAt`。`apiRequests` 与 `byApi` 只统计 `/api/*`；`byResource` 还会把静态应用流量（`web:*`）和 Render 内部健康检查（`system:health`）分桶，便于与 Render 的请求图对照。可选过滤参数为 `date=YYYY-MM-DD`、`api=/api/worldstate`（也接受 `api=web:js` 这样的资源桶）、`version=1.4.0`、`ip=...` 与 `limit=1..5000`。统计接口自身的请求不计入统计。未发送版本的客户端记为 `unknown`。快照保存在服务器文件系统；Render 默认文件系统是临时的，重新部署可能重置统计。
 
 示例：
 
@@ -178,9 +181,10 @@ Electron 版本通过本地 `wfnexus://app/` 协议加载随包附带的 `docs/`
 
 ## 使用
 
-- 使用顶栏的 **主页**、**待办事项**、**世界状态**、**仲裁时间表**、**裂罅计算器**、**掉落表**、**浮印大全**、**调色盘** 和 **即时通** 切换页面。
+- 使用顶栏的 **主页**、**待办事项**、**世界状态**、**仲裁时间表**、**裂罅计算器**、**市场**、**掉落表**、**浮印大全**、**调色盘** 和 **即时通** 切换页面。
 - 顶栏的语言和主题切换会保存在本地。
 - 在 **裂罅计算器** 上传、拖入或粘贴截图，本地 OCR 会填入武器、属性和数值；分析按实际选择的正面/负面属性计算，独立属性表可查看其它等级与属性组合，不改变当前分析。切换到 **裂罅交易数据** 可查看每周全服市场快照。
+- 在 **市场** 中输入中文或英文物品名称并选择建议项，搜索在本地完成。选择平台和可选筛选后，点击报价行的 **复制购买指令** 或 **复制出售指令**，再粘贴到游戏聊天框。购买指令始终使用英文模板，出售指令跟随界面语言。剪贴板失败时会显示已选中的文本框供手动复制。页面不会发送消息或自动交易。
 - 在 **世界状态** 页点击 **自定义布局**，拖动列表或页面中的真实模块调整顺序，包括七个赏金模块；按住拖动时会实时预览新位置，其它模块会动画让位。每个模块可用宽度菜单调整宽度；拖动到屏幕上边缘或下边缘时会缓慢自动滚动。聚焦后可按 Alt + ↑/↓。倒计时每分钟更新，数据每 5 分钟自动刷新，点击 **刷新数据** 请求最新数据。
 - 无尽回廊显示本周 3 个普通战甲和 5 把钢铁灵化武器，可打开完整轮换；钢铁之路显示 8 件每周商店轮换和每日 7 个侵袭任务。
 - 虚空裂缝模块先按纪年排序，同纪年内再按剩余时间排序。
@@ -206,6 +210,7 @@ api.warframe.com/cdn/worldState.php
 - 仲裁时间表来自内置的每小时轮换 CSV 和生成的显示元数据，不请求第三方 API。
 - `/api/worldstate` 使用可配置的 CORS 白名单；`fresh=1` 手动刷新带最小间隔、共享 in-flight 请求，并在上游失败时进入冷却。
 - 信条/终幕武器模块使用 `/api/weapon-stores`。服务端优先使用公开的 vendor-rotation 数据集，按过期重试计划刷新，并回退到 Warframe Wiki 的 `Tenet_Weapons` 和 `Coda_Weapons` 页面；仍无法确认更新时会标注数据源过期。客户端把有效响应保存在本地存储中直到最早的轮换时间，只在没有有效缓存时才重新请求该接口。
+- 市场页面从 `/api/wfm/items` 下载精简物品目录（在 `localStorage` 中缓存 24 小时），在浏览器本地搜索；只有选定物品后才请求 `/api/wfm/orders`，并只发送该物品的 slug 和筛选参数。全应用共享一个出站令牌桶，限制 warframe.market 流量为突发 3 次、持续 2.5 次/秒；服务端在有市场请求时最多每 45 分钟校验一次 `/v2/versions`，目录和订单缓存均支持并发合并与过期回退，并发送可识别的 `User-Agent`。浏览器不直接访问 `api.warframe.market`。私聊指令在服务端渲染，英文与简体中文均遵循官方 `wfm-localization` 的格式，只把后缀改为 `(warframe.market via Warframe Nexus)`。购买指令始终选择英文模板，出售指令跟随界面语言。
 - `region=global` 读取 DE 官方源，`region=cn` 读取腾讯国服源；Pages 构建会在上游可用时同时生成 `worldstate.json` 与 `worldstate-cn.json`。
 
 ## 安全与限制
@@ -217,6 +222,7 @@ api.warframe.com/cdn/worldState.php
 - **静态快照会过期**：自包含文件和 Pages 回退数据都是构建时快照，不是实时数据；超过五分钟的快照会被丢弃，不会作为当前世界状态显示。
 - **仲裁数据是静态的**：内置的每小时轮换表在官方调整轮换时可能过期。
 - **钢铁之路侵袭为内置静态数据**：每日 6 个侵袭任务来自本地生成的规划表，不请求第三方 API。
+- **市场数据来自第三方**：报价由 warframe.market 用户发布，可能延迟或过期。本项目与 warframe.market 及 Digital Extremes 均无关联，也不是 WFM 官网镜像。市场页面只读，不提供登录或写操作接口，也不会自动发送私聊或交易。请在游戏内核对卖家、物品、等级或变体、数量、价格与交易税，并在公开部署前确认 WFM 当前的开发者规则。
 - **无担保**：这是非官方粉丝项目，与 Digital Extremes 无隶属关系。
 
 ## 代码签名政策
@@ -239,11 +245,14 @@ Warframe Nexus 不需要账号，也不包含广告。托管在 Render 的 API �
 - 官方每周 Warframe 裂罅交易数据
 - 本项目维护的公开 vendor-rotation 数据集：获取信条与终幕武器商店轮换
 - Warframe Wiki 页面：作为武器商店轮换的回退数据源
+- warframe.market 公开 API：通过本项目的 Render API 或本地服务器获取物品目录、报价，以及所选物品的 slug／平台信息；自由文本搜索词保留在浏览器中
 - GitHub Releases：检查自动更新
 
 本地 OCR 在用户电脑上运行，不会上传截图。外部链接只有在用户点击后才会通过系统浏览器或邮件客户端打开。项目不会主动收集 Warframe 账号信息或截图。与其他任何互联网请求一样，第三方服务提供商可能收到 IP 地址等标准请求元数据。
 
 网页版会把语言、主题、布局、待办状态和数据缓存保存在浏览器本地；桌面版把偏好和缓存保存在 Electron 用户数据目录。
+
+报价数据包含公开的卖家名称与在线状态。服务端只在短时内存缓存中保留这些数据，不会写入请求统计快照或浏览器本地存储。
 
 ## 开发
 
@@ -251,7 +260,7 @@ Warframe Nexus 不需要账号，也不包含广告。托管在 Render 的 API �
 
 ```text
 warframe-nexus/
-  server.mjs                 静态服务器 + 世界状态/武器商店代理
+  server.mjs                 静态服务器 + 世界状态/武器商店/市场代理
   render.yaml                Render Web Service 蓝图
   src/official.mjs           官方数据获取、解析和请求拦截
   src/official-parse-worker.mjs  隔离的世界状态解析 worker
@@ -260,6 +269,7 @@ warframe-nexus/
   src/vendor-rotation.mjs    优先的 vendor-rotation 数据集获取与校验
   src/wiki-weapon-stores.mjs Warframe Wiki 原始武器商店源
   src/weapon-store-service.mjs  武器商店过期重试、回退与过期状态
+  src/wfm-service.mjs        warframe.market 限速 BFF、缓存、过期回退与私聊生成
   public/
     index.html
     manifest.json            可安装 Web App 清单
@@ -277,7 +287,9 @@ warframe-nexus/
       steel-path-incursions.js  内置钢铁之路侵袭规划表
       kim.js                 KIM 搜索、对话遍历与模拟器
       palette.js             调色盘解析、相似度计算与颜色辅助函数
-      pages/                 主页、世界状态、仲裁、裂罅、浮印、调色盘、即时通、掉落表、占位页
+      market.js              市场本地搜索、设置、目录缓存与 BFF 客户端
+      wfm-whisper.js         官方格式英文／简体中文私聊生成器
+      pages/                 主页、世界状态、仲裁、裂罅、市场、浮印、调色盘、即时通、掉落表、占位页
     locales/                 en.json 与 zh-CN.json
     data/                    术语表、仲裁数据、浮印索引、即时通对话数据、调色盘数据与掉落表索引
   scripts/
@@ -299,7 +311,7 @@ npm ci
 npm test
 ```
 
-测试覆盖归一化、赏金确定性生成、仲裁选择、本地化与模板占位符映射、双语文案一致性、术语映射、1999 日历与生日季节行为、武器商店待办同步、隐藏与完成状态同步、Render 与 Cloudflare 访客 IP 解析、解析 worker 超时、虚空裂缝排序、裂罅截图识别、裂罅数值计算、裂罅交易解析、浮印数据完整性、全部内置 KIM 对话的搜索与模拟、调色盘相似度与数据覆盖，以及掉落表数据／本地化完整性。
+测试覆盖归一化、赏金确定性生成、仲裁选择、本地化与模板占位符映射、双语文案一致性、术语映射、1999 日历与生日季节行为、武器商店待办同步、隐藏与完成状态同步、Render 与 Cloudflare 访客 IP 解析、解析 worker 超时、虚空裂缝排序、裂罅截图识别、裂罅数值计算、裂罅交易解析、市场搜索／设置／价格格式／BFF 路由／限速／缓存／过期回退与私聊安全性、浮印数据完整性、全部内置 KIM 对话的搜索与模拟、调色盘相似度与数据覆盖，以及掉落表数据／本地化完整性。
 
 ### 本地构建冒烟测试
 
@@ -311,7 +323,7 @@ npm run build:pages
 
 ## 发布
 
-当前版本为 **v1.3.7**。
+当前版本为 **v1.4.0**。
 
 1. 运行 `npm test`、`npm run build:pages` 与 `npm run build:standalone`，并用 `test.html` 或生成的站点验证主要路由。
 2. 同步 `package.json`、`package-lock.json`、两份 README、`public/index.html` 及生成的 `docs/index.html` 中的版本号（由 `build:pages` 重新生成）。行为或依赖变化时同步更新隐私说明、代码签名政策和第三方许可说明。

@@ -11,6 +11,7 @@ import { createTodoPage } from './pages/todo.js';
 import { createLivePage } from './pages/live.js';
 import { createArbitrationPage } from './pages/arbitration.js';
 import { createRivenPage } from './pages/riven.js';
+import { createMarketPage } from './pages/market.js';
 import { createGlyphsPage } from './pages/glyphs.js';
 import { createKimPage } from './pages/kim.js';
 import { createPalettePage } from './pages/palette.js';
@@ -98,6 +99,10 @@ const languageSwitch = document.getElementById('language-switch');
 const themeSwitch = document.getElementById('theme-switch');
 const colorCustomizeButton = document.getElementById('color-customize');
 const nav = document.querySelector('.site-nav');
+const navShell = nav?.closest('.site-nav-shell') || null;
+const navMenuButton = document.getElementById('nav-menu-button');
+const supportsNavPopover = typeof HTMLElement !== 'undefined'
+  && Object.hasOwn(HTMLElement.prototype, 'popover');
 let colorDialog = null;
 
 function readStorage(key) {
@@ -290,49 +295,96 @@ function renderNav() {
         text: item.label,
       }),
     )),
-    el('li', {},
-      el('span', {
-        class: 'nav-more',
-        text: state.i18n.t('nav.more'),
-        attrs: { 'aria-disabled': 'true' },
-      }),
-    ),
   );
   if (nav) nav.setAttribute('aria-label', state.i18n.t('nav.label'));
-  scheduleNavScrollHints();
+  scheduleNavLayout(true);
 }
 
-let navScrollFrame = 0;
+let navLayoutFrame = 0;
+let navLayoutForce = false;
+let lastNavShellWidth = -1;
 
-function syncNavScrollHints() {
-  navScrollFrame = 0;
-  if (!nav) return;
-  const shell = nav.closest('.site-nav-shell');
-  if (!shell) return;
-  const maxScroll = Math.max(0, nav.scrollWidth - nav.clientWidth);
-  const canLeft = nav.scrollLeft > 2;
-  const canRight = nav.scrollLeft < maxScroll - 2;
-  shell.classList.toggle('can-scroll-left', canLeft);
-  shell.classList.toggle('can-scroll-right', canRight);
-  const left = shell.querySelector('.nav-scroll-hint--left');
-  const right = shell.querySelector('.nav-scroll-hint--right');
-  if (left) left.hidden = maxScroll <= 2 || !canLeft;
-  if (right) right.hidden = maxScroll <= 2 || !canRight;
+function scheduleNavLayout(force = false) {
+  if (!nav || !navList || !navMenuButton || !navShell || !supportsNavPopover) return;
+  if (force) navLayoutForce = true;
+  if (navLayoutFrame) return;
+  navLayoutFrame = requestAnimationFrame(() => {
+    navLayoutFrame = 0;
+    const shouldForce = navLayoutForce;
+    navLayoutForce = false;
+    syncNavLayout(shouldForce);
+  });
 }
 
-function scheduleNavScrollHints() {
-  if (navScrollFrame) return;
-  navScrollFrame = requestAnimationFrame(syncNavScrollHints);
-}
+function syncNavLayout(force = false) {
+  if (!nav || !navList || !navMenuButton || !navShell || !supportsNavPopover) return;
+  const availableWidth = nav.clientWidth;
+  const wide = navShell.classList.contains('is-wide');
+  // While collapsed, only re-test when the row grows. Skipping shrink
+  // measurements avoids repeated layout work during short-lived resizes.
+  if (!force && !wide && lastNavShellWidth >= 0 && availableWidth <= lastNavShellWidth) return;
+  lastNavShellWidth = availableWidth;
 
-function setupNavScrollHints() {
-  if (!nav) return;
-  nav.addEventListener('scroll', scheduleNavScrollHints, { passive: true });
-  window.addEventListener('resize', scheduleNavScrollHints, { passive: true });
-  if (typeof ResizeObserver === 'function' && navList) {
-    new ResizeObserver(scheduleNavScrollHints).observe(navList);
+  const wasOpen = navList.matches(':popover-open');
+  navShell.classList.add('is-measuring');
+  navShell.classList.remove('is-wide');
+  navList.removeAttribute('popover');
+  const inlineWidth = Math.ceil(navList.getBoundingClientRect().width);
+  const fits = inlineWidth <= availableWidth;
+  navShell.classList.remove('is-measuring');
+  navShell.classList.toggle('is-wide', fits);
+  navShell.classList.toggle('is-collapsed', !fits);
+
+  if (fits) {
+    navList.removeAttribute('popover');
+    navMenuButton.setAttribute('aria-expanded', 'false');
+    return;
   }
-  scheduleNavScrollHints();
+
+  navList.setAttribute('popover', 'auto');
+  if (wasOpen) {
+    try {
+      navList.showPopover();
+    } catch {
+      // A popover can only reopen after the previous one has fully hidden.
+    }
+  }
+  navMenuButton.setAttribute('aria-expanded', String(navList.matches(':popover-open')));
+}
+
+function setupNav() {
+  if (!nav || !navList || !navMenuButton) return;
+  if (!supportsNavPopover) {
+    // Older browsers keep the previous horizontal-scroll navigation as a
+    // graceful fallback instead of receiving a non-functional menu button.
+    navShell?.classList.add('is-legacy');
+    navList.removeAttribute('popover');
+    navMenuButton.hidden = true;
+    return;
+  }
+
+  navList.addEventListener('toggle', () => {
+    if (navList.matches(':popover-open')
+      && !(typeof CSS !== 'undefined' && CSS.supports?.('anchor-name', '--nav-menu-button'))) {
+      const rect = navMenuButton.getBoundingClientRect();
+      navList.style.setProperty('--nav-popover-top', `${Math.round(rect.bottom + 6)}px`);
+      navList.style.setProperty('--nav-popover-left', `${Math.max(8, Math.round(rect.left))}px`);
+    }
+    navMenuButton.setAttribute('aria-expanded', String(navList.matches(':popover-open')));
+  });
+  navList.addEventListener('click', (event) => {
+    if (event.target.closest?.('a[href]') && navList.matches(':popover-open')) {
+      navList.hidePopover();
+    }
+  });
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(() => scheduleNavLayout()).observe(nav);
+  }
+  window.addEventListener('resize', () => scheduleNavLayout(), { passive: true });
+  if (document.fonts?.ready) {
+    void document.fonts.ready.then(() => scheduleNavLayout(true));
+  }
+  scheduleNavLayout(true);
 }
 
 function updateNav(activeRoute) {
@@ -693,6 +745,15 @@ function renderRoute(options = {}) {
     state.page = page;
     setRouteView(page.node);
     setDocumentMeta(state.i18n.t('riven.title'), state.i18n.t('feature.riven.desc'));
+    state.pendingSection = null;
+    return;
+  }
+
+  if (feature.id === 'market') {
+    const page = createMarketPage({ i18n: state.i18n, lang: state.lang });
+    state.page = page;
+    setRouteView(page.node, { focus: options.focus !== false });
+    setDocumentMeta(state.i18n.t('market.title'), state.i18n.t('feature.market.desc'));
     state.pendingSection = null;
     return;
   }
@@ -1786,7 +1847,7 @@ async function init() {
   applyStaticTranslations();
   syncControls();
   renderNav();
-  setupNavScrollHints();
+  setupNav();
   setupControls();
   setupColorControls();
   setupStorageSync();

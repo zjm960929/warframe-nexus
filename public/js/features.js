@@ -3,6 +3,7 @@ export const FEATURES = [
   { id: 'live', path: 'live', icon: 'live', available: true },
   { id: 'arbitration', path: 'arbitration', icon: 'arbitration', available: true },
   { id: 'riven', path: 'riven', icon: 'riven', available: true },
+  { id: 'market', path: 'market', icon: 'market', available: true },
   { id: 'drops', path: 'drops', icon: 'drops', available: true },
   { id: 'glyphs', path: 'glyphs', icon: 'glyphs', available: true },
   { id: 'palette', path: 'palette', icon: 'colors', available: true },

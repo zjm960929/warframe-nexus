@@ -1,5 +1,6 @@
 import http from 'node:http';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import {
@@ -21,9 +22,21 @@ import {
   resolveClientIp,
 } from './src/client-ip.mjs';
 import { WeaponStoreService } from './src/weapon-store-service.mjs';
+import {
+  WfmError,
+  WfmService,
+  parseWfmOrdersQuery,
+} from './src/wfm-service.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
+const APP_VERSION = require('./package.json').version || '0.0.0';
 const PUBLIC_DIR = path.join(ROOT, 'public');
+const DOCS_DATA_DIR = path.join(ROOT, 'docs', 'data');
+const STATIC_SNAPSHOT_FALLBACKS = new Map([
+  ['/data/worldstate.json', path.join(DOCS_DATA_DIR, 'worldstate.json')],
+  ['/data/worldstate-cn.json', path.join(DOCS_DATA_DIR, 'worldstate-cn.json')],
+]);
 const CACHE_DIR = path.join(ROOT, '.cache');
 const STATS_DIR = path.join(ROOT, '.data');
 const PORT = Number.parseInt(process.env.PORT || '4173', 10);
@@ -38,7 +51,10 @@ const FAILURE_MAX_MS = 300_000;
 const STATIC_CACHE_LIMIT = 128;
 // The unbundled app graph can request more than 60 files during first load,
 // while the service worker installs and precaches the same shell in parallel.
-const STATIC_RATE_LIMIT_CAPACITY = 300;
+// A first load fetches the module graph plus the service-worker shell in one
+// burst; keep that legitimate burst well inside the token budget while the
+// sustained refill rate continues to protect the local server.
+const STATIC_RATE_LIMIT_CAPACITY = 1200;
 const STATIC_RATE_LIMIT_REFILL_MS = 250;
 const allowedOrigins = new Set(
   (process.env.WF_ALLOWED_ORIGINS || [
@@ -74,6 +90,7 @@ const inflight = new Map();
 const gzipCache = new Map();
 const rateBuckets = new Map();
 const weaponStoreService = new WeaponStoreService();
+const wfmService = new WfmService({ version: APP_VERSION });
 const statsToken = process.env.WF_NEXUS_STATS_TOKEN || '';
 const statsFilePath = process.env.WF_NEXUS_STATS_FILE === 'off'
   ? null
@@ -371,6 +388,36 @@ function sendJson(response, status, value, extraHeaders = {}) {
   response.end(body);
 }
 
+function sendMarketJson(request, response, status, value, extraHeaders = {}) {
+  const raw = Buffer.from(JSON.stringify(value));
+  const headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    ...extraHeaders,
+  };
+  let body = raw;
+  if (raw.length > 1024) {
+    const vary = response.getHeader('Vary');
+    const varyValues = String(vary || '')
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter(Boolean);
+    if (!varyValues.some((entry) => entry.toLowerCase() === 'accept-encoding')) {
+      varyValues.push('Accept-Encoding');
+    }
+    response.setHeader('Vary', varyValues.join(', '));
+    if (acceptsGzip(request.headers['accept-encoding'])) {
+      body = gzipSync(raw, { level: 6 });
+      headers['Content-Encoding'] = 'gzip';
+    }
+  }
+  headers['Content-Length'] = body.length;
+  setSecurityHeaders(response);
+  response.writeHead(status, headers);
+  if (request.method === 'HEAD') response.end();
+  else response.end(body);
+}
+
 function isTextual(contentType) {
   return /^(text\/|application\/(json|javascript|xml)|image\/svg\+xml)/.test(contentType);
 }
@@ -414,6 +461,15 @@ async function serveStatic(request, response, url) {
       fileInfo = await stat(filePath);
     }
   } catch {
+    const snapshotFallback = STATIC_SNAPSHOT_FALLBACKS.get(pathname);
+    if (snapshotFallback) {
+      try {
+        filePath = snapshotFallback;
+        fileInfo = await stat(filePath);
+      } catch {
+        fileInfo = null;
+      }
+    }
     if (!path.extname(pathname)) {
       filePath = path.join(PUBLIC_DIR, 'index.html');
       try {
@@ -584,6 +640,80 @@ async function handleRequest(request, response) {
     return;
   }
 
+  if (url.pathname === '/api/wfm/items') {
+    if (!takeToken(`wfm:${ip}`, 30, 1_000)) {
+      sendJson(response, 429, { error: 'rate_limited' }, { 'Retry-After': '1' });
+      return;
+    }
+    try {
+      const envelope = await wfmService.getItems();
+      sendMarketJson(request, response, 200, envelope, {
+        'Cache-Control': envelope.meta?.stale
+          ? 'no-store'
+          : 'public, max-age=300, stale-while-revalidate=600',
+        'X-WF-Cache': envelope.meta?.stale ? 'stale' : 'fresh',
+      });
+    } catch (error) {
+      console.error(`[wfm] item catalog unavailable: ${error?.message || error}`);
+      const retryAfter = error?.retryAfterSeconds
+        ? { 'Retry-After': String(error.retryAfterSeconds) }
+        : {};
+      sendJson(response, 502, {
+        error: 'market_unavailable',
+        message: 'Could not reach the warframe.market API.',
+      }, retryAfter);
+    }
+    return;
+  }
+
+  if (url.pathname === '/api/wfm/orders') {
+    if (!takeToken(`wfm:${ip}`, 30, 1_000)) {
+      sendJson(response, 429, { error: 'rate_limited' }, { 'Retry-After': '1' });
+      return;
+    }
+    let query;
+    try {
+      query = parseWfmOrdersQuery(url.searchParams);
+    } catch (error) {
+      const invalid = error instanceof WfmError && error.code.startsWith('invalid_');
+      sendJson(response, invalid ? 400 : 500, {
+        error: invalid ? 'invalid_query' : 'server_error',
+        message: invalid ? error.message : 'Could not parse the market request.',
+      });
+      return;
+    }
+    try {
+      const envelope = await wfmService.getOrders(query);
+      sendMarketJson(request, response, 200, envelope, {
+        'X-WF-Cache': envelope.meta?.stale ? 'stale' : 'fresh',
+      });
+    } catch (error) {
+      console.error(`[wfm] orders unavailable: ${error?.message || error}`);
+      if (error instanceof WfmError && error.status === 400) {
+        sendJson(response, 400, {
+          error: 'invalid_query',
+          message: error.message,
+        });
+        return;
+      }
+      if (error instanceof WfmError && error.code === 'item_not_found') {
+        sendJson(response, 404, {
+          error: 'item_not_found',
+          message: 'warframe.market did not find this item.',
+        });
+        return;
+      }
+      const retryAfter = error?.retryAfterSeconds
+        ? { 'Retry-After': String(error.retryAfterSeconds) }
+        : {};
+      sendJson(response, 502, {
+        error: 'market_unavailable',
+        message: 'Could not reach the warframe.market API.',
+      }, retryAfter);
+    }
+    return;
+  }
+
   if (url.pathname === '/api/worldstate') {
     const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'zh';
     const fresh = url.searchParams.get('fresh') === '1';
@@ -658,6 +788,7 @@ server.listen(PORT, HOST, () => {
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {
     weaponStoreService.dispose();
+    wfmService.dispose();
     const finish = () => {
       void requestStats.close().finally(() => process.exit(0));
     };

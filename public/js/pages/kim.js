@@ -232,7 +232,10 @@ export function createKimPage({ i18n, lang }) {
     el('div', { class: 'kim-panel__heading' },
       el('h2', { id: 'kim-search-title', text: i18n.t('kim.search.title') }),
     ),
-    el('search', { class: 'kim-search' },
+    el('search', {
+      class: 'kim-search',
+      attrs: { 'aria-label': i18n.t('kim.search.label') },
+    },
       el('div', { class: 'kim-search__field' },
         icon('search', 'icon kim-search__icon'),
         searchInput,

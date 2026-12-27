@@ -69,3 +69,26 @@ test('light-theme faint text and trader currencies use contrast-safe theme token
   assert.match(css, /\.trader-price--ducats\s*\{[^}]*color:\s*var\(--gold\)/);
   assert.match(css, /\.trader-price--credits\s*\{[^}]*color:\s*var\(--blue\)/);
 });
+
+test('site navigation collapses into a native popover when its links do not fit', () => {
+  assert.match(index, /<button[^>]*id="nav-menu-button"[^>]*popovertarget="nav-list"/);
+  assert.match(index, /<ul[^>]*id="nav-list"[^>]*popover="auto"/);
+  assert.doesNotMatch(index, /nav-scroll-hint|nav-more/);
+  assert.match(app, /Object\.hasOwn\(HTMLElement\.prototype, 'popover'\)/);
+  assert.match(app, /navList\.addEventListener\('toggle'/);
+  assert.match(app, /navList\.setAttribute\('popover', 'auto'\)/);
+  assert.match(css, /\.nav-list\[popover\]\s*\{[^}]*position:\s*fixed/);
+  assert.match(css, /\.nav-list\[popover\] a\[aria-current="page"\]\s*\{/);
+});
+
+test('text-entry controls keep a one-rem minimum on every pointer type', () => {
+  assert.match(css, /font-size:\s*max\(1rem, 1em\) !important;/);
+  assert.match(css, /\/\* Keep text controls at least 16px on every device; this also prevents iOS focus zoom\. \*\//);
+  assert.match(css, /input:not\(\[type='checkbox'\]\):not\(\[type='radio'\]\):not\(\[type='range'\]\):not\(\[type='color'\]\):not\(\[type='file'\]\):not\(\[type='hidden'\]\),\s*select,\s*textarea\s*\{\s*font-size:\s*max\(1rem, 1em\) !important;\s*\}/);
+});
+
+test('phone header keeps the brand title on its own row above the social links', () => {
+  assert.match(css, /keep the brand title on its own row[\s\S]*?\.brand-lockup\s*\{[^}]*inline-size:\s*100%;[^}]*flex-wrap:\s*wrap;/);
+  assert.match(css, /\.brand\s*\{[^}]*flex:\s*1 1 100%;/);
+  assert.match(css, /\.brand-social\s*\{[^}]*justify-content:\s*flex-start;/);
+});

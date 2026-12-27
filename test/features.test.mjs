@@ -28,7 +28,17 @@ test('KIM messenger is available at the kim route', () => {
   assert.equal(featureByPath('messenger'), null);
 });
 
-test('drop table follows the Riven calculator in shared navigation order', () => {
+test('Market is an available feature route immediately after the Riven calculator', () => {
+  const feature = featureByPath('market');
+  assert.ok(feature);
+  assert.equal(feature.id, 'market');
+  assert.equal(feature.available, true);
+  assert.equal(featureById('market'), feature);
   const available = FEATURES.filter((feature) => feature.available).map((feature) => feature.id);
-  assert.equal(available.indexOf('drops'), available.indexOf('riven') + 1);
+  assert.equal(available.indexOf('market'), available.indexOf('riven') + 1);
+});
+
+test('drop table follows Market in shared navigation order', () => {
+  const available = FEATURES.filter((feature) => feature.available).map((feature) => feature.id);
+  assert.equal(available.indexOf('drops'), available.indexOf('market') + 1);
 });

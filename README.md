@@ -1,6 +1,6 @@
 # Warframe Nexus
 
-A bilingual Warframe utility hub for daily and weekly to-do tracking, live worldstate (including the 1999 Calendar) and bounty boards, arbitration schedules, glyph acquisition lookup, KIM dialogue search and simulation, color palette matching, drop tables, local Riven screenshot analysis, and global Riven trade data.
+A bilingual Warframe utility hub for daily and weekly to-do tracking, live worldstate (including the 1999 Calendar) and bounty boards, arbitration schedules, glyph acquisition lookup, KIM dialogue search and simulation, color palette matching, drop tables, local Riven screenshot analysis, global Riven trade data, and warframe.market offer search with in-game whisper copying.
 
 [![Deploy Pages](https://github.com/zjm960929/warframe-nexus/actions/workflows/pages.yml/badge.svg)](https://github.com/zjm960929/warframe-nexus/actions/workflows/pages.yml)
 [![Build Windows desktop](https://github.com/zjm960929/warframe-nexus/actions/workflows/windows-desktop.yml/badge.svg)](https://github.com/zjm960929/warframe-nexus/actions/workflows/windows-desktop.yml)
@@ -33,6 +33,7 @@ English | [中文](README.zh.md)
 - **Global and China servers**: a capsule switch beside the Worldstate title loads the international feed or the China Tencent feed; the choice is saved locally.
 - **Arbitration schedule**: current and next arbitration, a local-time grouped schedule, 1/3/7/30/90-day views, mission-type and enemy-faction filters, and inline type/faction badges.
 - **Riven calculator**: normal and spliced stat ranges by weapon type, Riven Mod rank, and stat count, with the fixed 1.20x disposition; the analysis follows the actual selected positive and negative stats. Upload or paste a Riven screenshot for local Tesseract OCR, then edit the detected weapon, attributes, and values before analysis. OCR needs an HTTP-served page because Tesseract uses Worker/WASM assets; use `npm start` or the deployed site. The analysis mode also shows the matching stat tables below, while the separate **Query attribute values** view can inspect any rank and attribute setup without changing the analysis. The **Riven trade data** view reads DE's weekly Riven market dataset and provides search, weapon-type, companion-weapon grouping, reroll-state, sorting, sample heat, and average/median/min/max platinum prices.
+- **Market**: search the warframe.market item catalog locally by Chinese or English name, then load current player offers for PC, PlayStation, Xbox, Switch, or Mobile. Optional filters cover crossplay (forced off on Switch), item rank, item variant, and player status (all, online including in-game players, or in-game only). Suggestions show only the Chinese and English names, and offers are grouped by player status — in game first, then online, then offline — with the existing price order inside each group. Each row shows the price and stock, with a rank column only for rankable items and a Variant column only when an item has data such as fish size, relic refinement, Riven state or Ayatan stars; rank and variant values are plain text rather than colored badges, and Riven variants are shown as Unrevealed Challenge / Revealed Challenge while copied whispers keep the official WFM labels. Batch orders show the per-trade quantity and emphasize the per-batch price above the derived unit price. Copy the official-format whisper: buy-whisper copy always uses the English template, while sell-whisper copy follows the interface language. If a message cannot be generated safely, the page links to the original warframe.market listing instead. Searching happens entirely in the browser, and all warframe.market requests go through this project's cache- and rate-limited BFF. The page only copies the initial message: it does not sign in, post offers, send messages, invite players, or complete trades.
 - **Glyph Archive**: browse 1,724 official glyphs, search by name, promo code, or channel, filter by price type and channel, then open a detail view with channel and copyable codes. Images are served from Warframe Public Export and the game cache.
 - **KIM messenger**: search the bundled 14-contact, 498-conversation KIM dialogue corpus by Chinese or English text and open grouped matches with speaker names. The simulator follows the original choice and condition branches, shows Chemistry deltas on the relevant messages, tracks the total for the run, and supports restarting and switching contacts or conversations. Flowcharts are generated in the browser from the bundled node graph and its positions using the same official-localization text, with mouse/touch drag panning, a zoom slider, and step zoom buttons; no static SVG files are stored. Dialogue text is built from Warframe's official localization TSV and bundled with the graph.
 - **Palette**: browse 89 official Warframe palettes (including 16 legacy variants) with localized names, official game-cache icons extracted via ee-assets-export, and 7,961 color swatches. Enter or pick a target color, compare every swatch, see the closest color in each palette and the top cross-palette matches, and click any swatch to set it as the new target. Palette data and the color-similarity formula come from browse.wf's public exports and are bundled locally.
@@ -48,6 +49,7 @@ English | [中文](README.zh.md)
 - **Node.js 22.18 or newer** for the local server, builds, and tests.
 - A modern browser with ES modules, `localStorage`, IndexedDB, and Service Worker support.
 - No Warframe account, API key, or third-party worldstate service is required.
+- The Market page uses warframe.market's public data and needs no warframe.market account or API key.
 
 ## Installation
 
@@ -79,6 +81,7 @@ Useful environment variables:
 | `HTTPS_PROXY` / `HTTP_PROXY` | empty | Proxy for the official feed request |
 | `NODE_USE_ENV_PROXY` | empty | Set to `1` to let Node use the proxy variables |
 | `WF_FRESH_MIN_INTERVAL_MS` | `5000` | Minimum interval for manual `fresh=1` refreshes |
+| `WF_WFM_API_BASE` | `https://api.warframe.market/v2` | Upstream base for the Market BFF; override only for testing or a controlled proxy |
 | `WF_ALLOWED_ORIGINS` | Pages, Render, and local origin | Comma-separated CORS allowlist |
 | `WF_TRUST_PROXY_HOPS` | `0` (`1` on Render) | Number of reverse-proxy hops to trust from `X-Forwarded-For`; an explicit `0` disables that fallback |
 | `WF_TRUST_CLOUDFLARE` | `0` (`1` on Render) | Trust Cloudflare's `CF-Connecting-IP` as the visitor address; set to `0` to ignore it |
@@ -87,7 +90,7 @@ Useful environment variables:
 | `WF_NEXUS_STATS_RETENTION_DAYS` | `30` | Number of UTC days of aggregated request statistics to retain |
 | `WF_NEXUS_STATS_FLUSH_MS` | `5000` | Debounce interval before writing the statistics snapshot |
 
-The server aggregates requests by source IP address, request target, and page/app version per UTC day. For API requests, the version comes from the `v` query parameter; static data-file `v` values are content hashes and are not treated as app versions. Query `GET /api/stats` with `Authorization: Bearer <WF_NEXUS_STATS_TOKEN>` to receive JSON summaries (`byDate`, `byApi`, `byVersion`, `byIp`) and per-combination `count`/`lastSeenAt` values. `apiRequests` and `byApi` cover only `/api/*`; `byResource` also buckets static app traffic (`web:*`) and Render internal health checks (`system:health`) so the total can be compared with Render's request graph. Optional query filters are `date=YYYY-MM-DD`, `api=/api/worldstate` (also accepts a resource bucket such as `api=web:js`), `version=1.3.7`, `ip=...`, and `limit=1..5000`. Statistics requests themselves are not counted. Clients that do not send a version are recorded as `unknown`. The snapshot lives on the server filesystem and Render's default filesystem is temporary, so redeploys can reset it.
+The server aggregates requests by source IP address, request target, and page/app version per UTC day. For API requests, the version comes from the `v` query parameter; static data-file `v` values are content hashes and are not treated as app versions. Query `GET /api/stats` with `Authorization: Bearer <WF_NEXUS_STATS_TOKEN>` to receive JSON summaries (`byDate`, `byApi`, `byVersion`, `byIp`) and per-combination `count`/`lastSeenAt` values. `apiRequests` and `byApi` cover only `/api/*`; `byResource` also buckets static app traffic (`web:*`) and Render internal health checks (`system:health`) so the total can be compared with Render's request graph. Optional query filters are `date=YYYY-MM-DD`, `api=/api/worldstate` (also accepts a resource bucket such as `api=web:js`), `version=1.4.0`, `ip=...`, and `limit=1..5000`. Statistics requests themselves are not counted. Clients that do not send a version are recorded as `unknown`. The snapshot lives on the server filesystem and Render's default filesystem is temporary, so redeploys can reset it.
 
 Example:
 
@@ -178,9 +181,10 @@ On Windows, pass `--config.directories.output=<a non-OneDrive directory>` to `el
 
 ## Usage
 
-- Use the top navigation for **Home**, **To-do List**, **Worldstate**, **Arbitration Schedule**, **Riven Calculator**, **Drop Table**, **Glyph Archive**, **Palette**, and **KIM Messenger**.
+- Use the top navigation for **Home**, **To-do List**, **Worldstate**, **Arbitration Schedule**, **Riven Calculator**, **Market**, **Drop Table**, **Glyph Archive**, **Palette**, and **KIM Messenger**.
 - Use the language and theme switches in the header. Preferences are stored locally.
 - On the **Riven Calculator**, upload, drop, or paste a screenshot; local OCR fills the weapon, stats, and values. The analysis uses the actual selected positive and negative stats, and the separate **Query attribute values** view can inspect other rank/stat combinations without changing the analysis. Switch to **Riven trade data** for the weekly global market snapshot.
+- On **Market**, type a Chinese or English item name and choose a suggestion; search runs locally. Pick the platform and optional filters, then use **Copy buy message** or **Copy sell message** on a row to copy the official-format whisper and paste it into in-game chat. Buy copies always use the English template; sell copies follow the interface language. Clipboard failures expose a selected textarea for manual copying. The page never sends messages or trades.
 - On **Worldstate**, use **Customize layout** to drag modules into a new order, including the seven bounty boards. Other modules animate out of the way while you hold the drag; modules on the page can be dragged directly while the editor is open. Use the width menu to resize each module, or press Alt + ↑/↓ with focus. Dragging near the top or bottom edge scrolls the page gradually. Countdowns update each minute, data refreshes every five minutes, and **Refresh data** requests a fresh response.
 - The Circuit shows this week's three normal Warframes and five Steel Path Incarnon weapons, with full rotation dialogs; the Steel Path module shows the eight-item weekly shop rotation and seven daily incursions.
 - Fissure modules are ordered by era, then by remaining time within the same era.
@@ -206,6 +210,7 @@ api.warframe.com/cdn/worldState.php
 - The arbitration timetable is a bundled hourly CSV plus generated display metadata; it is not a third-party API.
 - The `/api/worldstate` endpoint uses a configurable CORS allowlist. `fresh=1` is rate-limited, shares the in-flight request, and enters a failure cooldown when the upstream is unavailable.
 - The Tenet/Coda weapon modules use `/api/weapon-stores`. The server prefers the public vendor-rotation dataset, applies the expiry retry schedule, and falls back to the Warframe Wiki's `Tenet_Weapons` and `Coda_Weapons` pages; unresolved stale data is labeled expired. The client keeps a valid response in local storage until the earliest rotation time and only requests the endpoint again when no valid cached data is available.
+- The Market page downloads the compact item catalog from `/api/wfm/items` (cached in `localStorage` for 24 hours), searches it in the browser, and requests `/api/wfm/orders` only after an item is selected, sending its slug and filters. The server shares one outbound token bucket for all warframe.market traffic (burst 3, sustained 2.5 requests/second), revalidates `/v2/versions` at most every 45 minutes when Market data is requested, caches catalog and order responses with single-flight and stale fallback, and sends an identifiable `User-Agent`. The browser never calls `api.warframe.market` directly. Whispers are rendered server-side from the official `wfm-localization` layout in English and Simplified Chinese, with only the `(warframe.market via Warframe Nexus)` suffix added. Buy-whisper copy always selects the English template; sell-whisper copy follows the interface language.
 - `region=global` reads the DE feed; `region=cn` reads the Tencent feed. Pages builds both `worldstate.json` and `worldstate-cn.json` when the upstreams are reachable.
 
 ## Security and limitations
@@ -217,6 +222,7 @@ api.warframe.com/cdn/worldState.php
 - **Static snapshots age**: the self-contained file and Pages fallback are build-time snapshots, not live data. Snapshots older than five minutes are discarded instead of being displayed as current worldstate.
 - **Arbitration data is static**: the hourly rotation table is bundled and can become outdated if the schedule changes.
 - **Steel Path incursions are bundled static data**: the six daily missions come from a generated local schedule, not a third-party API.
+- **Market data is third-party**: offers are posted by warframe.market users and may be delayed or outdated. This project is not affiliated with warframe.market or Digital Extremes, and is not a mirror of the WFM website. The Market page is read-only, has no login or write API, and never sends whispers or trades. Confirm the seller, item, rank or variant, quantity, price, and tax in game, and confirm current WFM developer rules before a public deployment.
 - **No warranty**: this is an unofficial fan project and is not affiliated with Digital Extremes.
 
 ## Code signing policy
@@ -239,11 +245,14 @@ Depending on the version used, the application contacts these public services to
 - The official weekly Warframe Riven trade dataset
 - The project-maintained public vendor-rotation dataset for Tenet and Coda weapon stores
 - Warframe Wiki pages as a fallback for weapon-store rotations
+- warframe.market's public API through this project's Render API or local server for the item catalog, offers, and the selected item slug/platform; free-text searches remain in the browser
 - GitHub Releases for automatic update checks
 
 The local OCR implementation runs on the user's computer and does not upload screenshots. External links are opened in the system browser or mail client only after the user clicks them. No Warframe account information or screenshots are intentionally collected. As with any internet request, third-party service providers may receive standard request metadata such as IP addresses.
 
 The web version stores language, theme, layout, to-do state, and data caches locally in the browser. The desktop version stores its preferences and caches in the Electron user-data directory.
+
+Offer data includes public seller names and status. The server keeps that data only in short-lived memory caches and does not write it to the request-statistics snapshot or browser storage.
 
 ## Development
 
@@ -251,7 +260,7 @@ The web version stores language, theme, layout, to-do state, and data caches loc
 
 ```text
 warframe-nexus/
-  server.mjs                 Static server + worldstate/weapon-store proxy
+  server.mjs                 Static server + worldstate/weapon-store/Market proxy
   render.yaml                Render Web Service blueprint
   src/official.mjs           Official fetch, parse, and request guard
   src/official-parse-worker.mjs  Isolated worldstate parser worker
@@ -260,6 +269,7 @@ warframe-nexus/
   src/vendor-rotation.mjs    Preferred vendor-rotation dataset fetch and validation
   src/wiki-weapon-stores.mjs Fallback Warframe Wiki weapon-store source
   src/weapon-store-service.mjs  Weapon-store expiry retries, fallback, and stale state
+  src/wfm-service.mjs        warframe.market rate-limited BFF, caches, stale fallback and whisper generation
   public/
     index.html
     manifest.json            Installable web app manifest
@@ -277,7 +287,9 @@ warframe-nexus/
       steel-path-incursions.js  Bundled Steel Path incursion schedule
       kim.js                 KIM search, conversation traversal, and simulator
       palette.js             Palette parsing, similarity scoring, and color helpers
-      pages/                 Home, worldstate, arbitration, riven, glyphs, palette, KIM, drops, placeholder
+      market.js              Local Market search, settings, catalog cache and BFF client
+      wfm-whisper.js         Official-format English/Simplified Chinese whisper renderer
+      pages/                 Home, worldstate, arbitration, riven, market, glyphs, palette, KIM, drops, placeholder
     locales/                 en.json and zh-CN.json
     data/                    Terms, arbitration tables, glyph index, KIM dialogues, palettes, and drop index
   scripts/
@@ -299,7 +311,7 @@ npm ci
 npm test
 ```
 
-The Node test suite covers normalization, deterministic bounty generation, arbitration selection, localization and template placeholder mapping, bilingual copy consistency, term mappings, 1999 Calendar and birthday season behavior, weapon-shop task synchronization, hide/completion sync, Render and Cloudflare client IP resolution, parser worker timeouts, fissure ordering, Riven scanning/calculations/trade parsing, glyph data integrity, KIM search/simulation across every bundled conversation, palette similarity/data coverage, and drop-table data integrity/localization.
+The Node test suite covers normalization, deterministic bounty generation, arbitration selection, localization and template placeholder mapping, bilingual copy consistency, term mappings, 1999 Calendar and birthday season behavior, weapon-shop task synchronization, hide/completion sync, Render and Cloudflare client IP resolution, parser worker timeouts, fissure ordering, Riven scanning/calculations/trade parsing, Market search/settings/price formatting/BFF routing/rate limiting/caching/stale fallback and whisper safety checks, glyph data integrity, KIM search/simulation across every bundled conversation, palette similarity/data coverage, and drop-table data integrity/localization.
 
 ### Local build smoke test
 
@@ -311,7 +323,7 @@ Then serve `docs/` through a static server and verify the main routes.
 
 ## Release
 
-The current release is **v1.3.7**.
+The current release is **v1.4.0**.
 
 1. Run `npm test`, `npm run build:pages`, and `npm run build:standalone`; validate the main routes with `test.html` or the generated site.
 2. Synchronize the version in `package.json`, `package-lock.json`, both README files, `public/index.html`, and the generated `docs/index.html` (rebuilt by `build:pages`). Update the privacy, code-signing policy, and third-party notices when behavior or dependencies change.

@@ -61,8 +61,8 @@ test('language preference is committed only after the target locale loads', () =
 
 test('service worker precaches the complete unbundled module graph and optional worldstate snapshots', () => {
   const source = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
-  assert.match(source, /const SHELL_CACHE = 'wf-nexus-shell-v22';/);
-  assert.match(source, /const DATA_CACHE = 'wf-nexus-data-v22';/);
+  assert.match(source, /const SHELL_CACHE = 'wf-nexus-shell-v23';/);
+  assert.match(source, /const DATA_CACHE = 'wf-nexus-data-v23';/);
   const shell = source.match(/const SHELL = \[([\s\S]*?)\]\.map\(scoped\);/)?.[1] ?? '';
   const listed = new Set([...shell.matchAll(/'([^']*)'/g)].map((match) => match[1]));
   const jsFiles = fs.readdirSync(path.join(ROOT, 'public/js'), { recursive: true })

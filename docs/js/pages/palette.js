@@ -138,7 +138,10 @@ export function createPalettePage({ i18n, lang }) {
     el('div', { class: 'palette-panel-head' },
       el('h2', { id: 'palette-library-title', text: i18n.t('palette.library.title') }),
     ),
-    el('div', { class: 'palette-search' },
+    el('search', {
+      class: 'palette-search',
+      attrs: { 'aria-label': i18n.t('palette.search.label') },
+    },
       icon('search', 'icon palette-search__icon'),
       searchInput,
       clearSearch,

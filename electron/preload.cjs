@@ -9,5 +9,16 @@ contextBridge.exposeInMainWorld('wfNexusDesktop', {
   }),
   getRivenTradeData: () => ipcRenderer.invoke('wf-nexus:riven-trade'),
   fetchWeaponStores: () => ipcRenderer.invoke('wf-nexus:weapon-stores'),
+  fetchMarketItems: () => ipcRenderer.invoke('wf-nexus:market-items'),
+  fetchMarketOrders: (options = {}) => ipcRenderer.invoke('wf-nexus:market-orders', {
+    slug: options.slug,
+    platform: options.platform,
+    crossplay: options.crossplay === true,
+    playerStatus: options.playerStatus === 'online' || options.playerStatus === 'ingame'
+      ? options.playerStatus
+      : 'all',
+    rank: options.rank,
+    subtype: options.subtype,
+  }),
   getDiagnostics: () => ipcRenderer.invoke('wf-nexus:diagnostics'),
 });

@@ -34,11 +34,29 @@ test('loading labels use the unified loading text', () => {
 });
 
 test('every feature has bilingual card copy and keywords', () => {
-  for (const id of ['live', 'arbitration', 'riven', 'glyphs', 'palette', 'kim', 'drops']) {
+  for (const id of ['live', 'arbitration', 'riven', 'market', 'glyphs', 'palette', 'kim', 'drops']) {
     for (const key of ['name', 'desc', 'keywords']) {
       assert.ok(zh[`feature.${id}.${key}`], `zh feature.${id}.${key}`);
       assert.ok(en[`feature.${id}.${key}`], `en feature.${id}.${key}`);
     }
+  }
+});
+
+test('Market disclosure, copy feedback and filter labels are bilingual', () => {
+  for (const key of [
+    'nav.market',
+    'market.title',
+    'market.disclaimer',
+    'market.searchPlaceholder',
+    'market.copyBuy',
+    'market.copySell',
+    'market.copySuccess',
+    'market.emptyTitle',
+    'market.platform.switch',
+    'market.crossplayUnavailable',
+  ]) {
+    assert.ok(zh[key], `zh ${key}`);
+    assert.ok(en[key], `en ${key}`);
   }
 });
 

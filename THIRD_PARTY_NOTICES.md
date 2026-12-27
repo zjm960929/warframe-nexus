@@ -36,6 +36,25 @@ confirm a current rotation, the server falls back to the public Warframe Wiki
 pages <https://wiki.warframe.com/w/Tenet_Weapons> and
 <https://wiki.warframe.com/w/Coda_Weapons>.
 
+## warframe.market
+
+Market quotes are requested at runtime through the public API at
+<https://api.warframe.market/v2>. No warframe.market account, API key, OAuth
+token, or order-writing endpoint is used by this project.
+
+The in-game whisper template and subtype labels follow the public
+[`42bytes-team/wfm-localization`](https://github.com/42bytes-team/wfm-localization)
+files (the `app.order.clipboard.template` and `app.subtype.*` entries). The
+only intentional change is the final application suffix,
+`(warframe.market via Warframe Nexus)`. The server renders both English and
+Simplified Chinese messages so the copied text matches the official WFM
+format; it does not rewrite the sentence around that suffix.
+
+warframe.market names, offer data, clipboard templates, subtype labels, and
+trademarks belong to warframe.market and their respective contributors. This
+project is unofficial integration and is not affiliated with, endorsed by, or
+operated by warframe.market or Digital Extremes.
+
 Warframe game data, names, and assets are property of Digital Extremes. This is
 an unofficial fan project and is not affiliated with Digital Extremes.
 

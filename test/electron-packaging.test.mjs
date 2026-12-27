@@ -199,6 +199,7 @@ test('electron-builder packages the staged renderer, trimmed worldstate data, an
     '/src/official-parse-worker.mjs',
     '/src/response-limit.mjs',
     '/electron/worldstate-client.mjs',
+    '/electron/wfm-client.mjs',
     '/public/js/weapon-stores.js',
     '/public/js/page-version.js',
   ]) {
