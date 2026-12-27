@@ -20,6 +20,7 @@ export function worldstateUrl(region = 'global') {
 }
 
 const DEFAULT_TIMEOUT_MS = 20_000;
+const DEFAULT_PARSE_TIMEOUT_MS = 30_000;
 const MAX_WORLDSTATE_BYTES = 4 * 1024 * 1024;
 
 export async function fetchOfficialRaw({ region = 'global', timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
@@ -80,8 +81,8 @@ let parseQueue = Promise.resolve();
  * non-official request with an empty local 404, so the parent process never
  * mutates global fetch and concurrent app requests keep using the real one.
  */
-export function parseOfficialWorldstate(rawText) {
-  const task = parseQueue.then(() => parseOfficialWorldstateInternal(rawText));
+export function parseOfficialWorldstate(rawText, options = {}) {
+  const task = parseQueue.then(() => parseOfficialWorldstateInternal(rawText, options));
   parseQueue = task.catch(() => {});
   return task;
 }
@@ -108,30 +109,60 @@ export function attachSyndicateSeeds(raw, data) {
   return data;
 }
 
-function parseInWorker(rawText) {
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./official-parse-worker.mjs', import.meta.url), {
-      workerData: { rawText },
-    });
-    let settled = false;
-    worker.once('message', (message) => {
-      settled = true;
-      if (message.ok) resolve(message);
-      else {
-        const error = new Error(message.error?.message || 'worldstate parser failed');
-        if (message.error?.stack) error.stack = message.error.stack;
-        reject(error);
-      }
-    });
-    worker.once('error', (error) => { settled = true; reject(error); });
-    worker.once('exit', (code) => {
-      if (!settled) reject(new Error(`worldstate parser worker exited with code ${code}`));
-    });
+function createParserWorker(rawText) {
+  return new Worker(new URL('./official-parse-worker.mjs', import.meta.url), {
+    workerData: { rawText },
   });
 }
 
-async function parseOfficialWorldstateInternal(rawText) {
-  const { data, blockedRequests } = await parseInWorker(rawText);
+function parseInWorker(rawText, {
+  timeoutMs = DEFAULT_PARSE_TIMEOUT_MS,
+  workerFactory = createParserWorker,
+} = {}) {
+  return new Promise((resolve, reject) => {
+    let worker;
+    try {
+      worker = workerFactory(rawText);
+    } catch (error) {
+      reject(error);
+      return;
+    }
+    let settled = false;
+    let timer = 0;
+    const finish = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      worker.removeListener('message', onMessage);
+      callback(value);
+    };
+    function onMessage(message) {
+      if (message.ok) finish(resolve, message);
+      else {
+        const error = new Error(message.error?.message || 'worldstate parser failed');
+        if (message.error?.stack) error.stack = message.error.stack;
+        finish(reject, error);
+      }
+    }
+    worker.once('message', onMessage);
+    worker.once('error', (error) => finish(reject, error));
+    worker.once('exit', (code) => {
+      if (!settled) finish(reject, new Error(`worldstate parser worker exited with code ${code}`));
+    });
+    const effectiveTimeout = Number.isFinite(timeoutMs) && timeoutMs > 0
+      ? timeoutMs
+      : DEFAULT_PARSE_TIMEOUT_MS;
+    timer = setTimeout(() => {
+      const error = new Error(`worldstate parser worker timed out after ${effectiveTimeout}ms`);
+      error.code = 'WORLDSTATE_PARSE_TIMEOUT';
+      finish(reject, error);
+      Promise.resolve(worker.terminate()).catch(() => {});
+    }, effectiveTimeout);
+  });
+}
+
+async function parseOfficialWorldstateInternal(rawText, options = {}) {
+  const { data, blockedRequests } = await parseInWorker(rawText, options);
   const raw = JSON.parse(rawText);
   attachSyndicateSeeds(raw, data);
   attachWeeklyVault(raw, data);

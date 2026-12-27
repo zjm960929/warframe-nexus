@@ -1,6 +1,6 @@
 # Warframe 星际枢纽
 
-一个简洁、双语、可自托管的 Warframe 实用工具站，集中提供待办事项、世界状态与赏金、仲裁时间表、浮印查询、即时通对话查询与模拟、调色盘匹配、掉落表、裂罅截图分析与全服裂罅交易数据。
+一个简洁、双语、可自托管的 Warframe 实用工具站，集中提供待办事项、世界状态（含 1999 日历）与赏金、仲裁时间表、浮印查询、即时通对话查询与模拟、调色盘匹配、掉落表、裂罅截图分析与全服裂罅交易数据。
 
 [![Deploy Pages](https://github.com/zjm960929/warframe-nexus/actions/workflows/pages.yml/badge.svg)](https://github.com/zjm960929/warframe-nexus/actions/workflows/pages.yml)
 [![Build Windows desktop](https://github.com/zjm960929/warframe-nexus/actions/workflows/windows-desktop.yml/badge.svg)](https://github.com/zjm960929/warframe-nexus/actions/workflows/windows-desktop.yml)
@@ -27,8 +27,9 @@
 ## 功能
 
 - **极简主页**：居中标题、社交链接与方形工具卡片，点击卡片进入对应页面。
-- **待办事项**：集中展示每日、每周与限时任务及刷新倒计时，包括卡图拉斯特商店等每周限购内容；已完成与已隐藏状态保存在本地，新周期会自动恢复，隐藏项目可以随时查看并恢复。完成待办事项时会同时暂时完成对应的世界状态模块，完成世界状态模块也会同步完成对应待办；一个模块对应多个待办时，需要全部完成才会隐藏该模块。隐藏一个模块对应的全部待办时也会永久隐藏该模块，隐藏模块则会隐藏其全部对应待办；只隐藏部分待办不会隐藏模块，取消隐藏某个待办会重新显示模块，但不会清除其他单独隐藏的待办。每周重置不会清除隐藏状态。
+- **待办事项**：集中展示每日、每周与限时任务及刷新倒计时，包括卡图拉斯特商店、信条与终幕武器商店等每周限购内容；已完成与已隐藏状态保存在本地，新周期会自动恢复，隐藏项目可以随时查看并恢复。完成待办事项时会同时暂时完成对应的世界状态模块，完成世界状态模块也会同步完成对应待办；一个模块对应多个待办时，需要全部完成才会隐藏该模块。隐藏一个模块对应的全部待办时也会永久隐藏该模块，隐藏模块则会隐藏其全部对应待办；只隐藏部分待办不会隐藏模块，取消隐藏某个待办会重新显示模块，但不会清除其他单独隐藏的待办。每周重置不会清除隐藏状态。
 - **世界状态**：世界时间与循环状态、每日与每周刷新倒计时、Darvo 每日特惠、虚空商人、午夜电波、仲裁、警报、入侵、活动、突击、执刑官猎杀、氏族每周倡议（本周与下周的资源加成星球及奖励档位，按周缓存至下次重置并显示更新时间）、无尽回廊（普通战甲与钢铁灵化武器）、钢铁之路每周商店与每日侵袭、深层科研、时光科研、Sentient 异常，以及三个虚空裂缝模块。希图斯、福尔图娜、殁世幽都、扎里曼、解剖圣所、霍瓦尼亚和熔城七个赏金模块，展示本地化目标、敌人派系、任务类型、同伴与刷新倒计时；熔城模块包含终绽休息室、万生巢 90-BF、长者锈园三个据点。活动卡片仅显示活动名称、剩余时间和进度条。信条武器与终幕武器模块显示 Ergo Glast 与 Eleanor 当前出售的武器、彩色元素图标、本地化武器与元素名称、附加元素数值，以及按本地时间计算的四天刷新倒计时。API 可用时，`/api/weapon-stores` 优先读取本项目的公开 vendor-rotation 数据集。若轮换数据已过期，服务端会在过期后 1 分钟首次获取，之后每隔 90 秒最多再重试 3 次，仍不可用则回退到 Warframe Wiki 数据源（首选源请求失败会立即回退）。轮换数据过期且仍在重试时，模块会显式标注“数据源已过期”；回退源也无法确认数据已更新时标记继续保留，直到收到有效的新轮换数据才清除。有效响应会在浏览器中缓存到最早一个商店的轮换重置时间，因此刷新页面、切换路由或轮询世界状态时会复用未变化的商店数据，不再重复请求；已过期或无效的响应不会写入缓存。内置快照是最终回退。
+- **1999 日历**：显示当前 1999 季节、本地化任务、奖励与覆写，以及当季角色生日；同日奖励与覆写合并为带项目符号的分组选项，所有条目随页面完整展开，模块内部不再滚动。完成状态与对应待办联动，并跟随日历倒计时。
 - **国际服与国服**：世界状态标题旁的胶囊开关可切换国际服官方数据与国服腾讯数据，选择会保存在本地。
 - **仲裁时间表**：当前与下一场仲裁、本地时区的按日分组表、1/3/7/30/90 天范围、任务类型与敌人派系筛选，以及行内任务类型/派系胶囊。
 - **裂罅计算器**：按武器类型、裂罅 MOD 等级和属性数量查看普通与熔接属性的正面、负面区间，裂罅倾向固定为 1.20x；分析结果按实际选择的正面/负面属性计算。支持上传或粘贴游戏内裂罅 Mod 截图，通过浏览器本地 Tesseract OCR 识别武器、属性和数值，识别后可继续手动修改；OCR 需要 HTTP 页面以加载 Worker/WASM 资源，请使用 `npm start` 或部署后的站点。数据分析下方会同步显示当前设置对应的数值表；独立的 **查询属性数值** 模块可以检查任意等级和属性组合，不影响当前分析。新增 **裂罅交易数据** 视图，读取 DE 每周裂罅市场数据，支持搜索、武器类型、同伴武器归类、洗练状态与排序筛选，并显示样本热度及平均、中位、最低、最高白金价格。
@@ -79,12 +80,14 @@ npm start
 | `NODE_USE_ENV_PROXY` | 空 | 设为 `1` 时让 Node 使用上述代理变量 |
 | `WF_FRESH_MIN_INTERVAL_MS` | `5000` | 手动 `fresh=1` 刷新的最小间隔 |
 | `WF_ALLOWED_ORIGINS` | Pages、Render 和本地来源 | 逗号分隔的 CORS 白名单 |
+| `WF_TRUST_PROXY_HOPS` | `0`（Render 上为 `1`） | 从 `X-Forwarded-For` 中信任的反向代理跳数；显式设为 `0` 可关闭该回退 |
+| `WF_TRUST_CLOUDFLARE` | `0`（Render 上为 `1`） | 信任 Cloudflare 的 `CF-Connecting-IP` 作为访客地址；设为 `0` 可忽略 |
 | `WF_NEXUS_STATS_TOKEN` | 空 | `/api/stats` 的 Bearer 令牌；为空时统计接口关闭 |
 | `WF_NEXUS_STATS_FILE` | `.data/request-stats.json` | 请求统计快照路径；设为 `off` 可关闭持久化 |
 | `WF_NEXUS_STATS_RETENTION_DAYS` | `30` | 聚合请求统计保留的 UTC 天数 |
 | `WF_NEXUS_STATS_FLUSH_MS` | `5000` | 写入统计快照前的防抖间隔 |
 
-服务器按 UTC 日期聚合请求的来源 IP、请求目标与页面／应用版本。对于 API 请求，版本来自 `v` 查询参数；静态数据文件的 `v` 是内容哈希，不会被当作应用版本。使用 `Authorization: Bearer <WF_NEXUS_STATS_TOKEN>` 请求 `GET /api/stats`，可获得 JSON 汇总（`byDate`、`byApi`、`byVersion`、`byIp`）以及每个组合的 `count`／`lastSeenAt`。`apiRequests` 与 `byApi` 只统计 `/api/*`；`byResource` 还会把静态应用流量（`web:*`）和 Render 内部健康检查（`system:health`）分桶，便于与 Render 的请求图对照。可选过滤参数为 `date=YYYY-MM-DD`、`api=/api/worldstate`（也接受 `api=web:js` 这样的资源桶）、`version=1.3.6`、`ip=...` 与 `limit=1..5000`。统计接口自身的请求不计入统计。未发送版本的客户端记为 `unknown`。快照保存在服务器文件系统；Render 默认文件系统是临时的，重新部署可能重置统计。
+服务器按 UTC 日期聚合请求的来源 IP、请求目标与页面／应用版本。对于 API 请求，版本来自 `v` 查询参数；静态数据文件的 `v` 是内容哈希，不会被当作应用版本。使用 `Authorization: Bearer <WF_NEXUS_STATS_TOKEN>` 请求 `GET /api/stats`，可获得 JSON 汇总（`byDate`、`byApi`、`byVersion`、`byIp`）以及每个组合的 `count`／`lastSeenAt`。`apiRequests` 与 `byApi` 只统计 `/api/*`；`byResource` 还会把静态应用流量（`web:*`）和 Render 内部健康检查（`system:health`）分桶，便于与 Render 的请求图对照。可选过滤参数为 `date=YYYY-MM-DD`、`api=/api/worldstate`（也接受 `api=web:js` 这样的资源桶）、`version=1.3.7`、`ip=...` 与 `limit=1..5000`。统计接口自身的请求不计入统计。未发送版本的客户端记为 `unknown`。快照保存在服务器文件系统；Render 默认文件系统是临时的，重新部署可能重置统计。
 
 示例：
 
@@ -149,6 +152,7 @@ npm run build:standalone
 ```bash
 npm ci
 npm run build:pages
+npm run desktop:install # 下载本地 Electron 运行时，供 desktop:start 和本地打包使用
 npm run desktop:start   # 可选：本地调试启动
 npm run desktop:pack    # 仅发布准备：生成 dist-electron 下的未打包目录
 npm run desktop:build   # 仅发布准备：生成 Windows x64 NSIS 安装包
@@ -217,7 +221,7 @@ api.warframe.com/cdn/worldState.php
 
 ## 代码签名政策
 
-Windows 版本由 SignPath.io 提供免费代码签名，证书由 SignPath Foundation 提供。
+Warframe Nexus 正在申请由 SignPath.io 提供的免费代码签名，证书由 SignPath Foundation 提供。
 
 - 提交者与审核者：[@zjm960929](https://github.com/zjm960929)
 - 批准者：[@zjm960929](https://github.com/zjm960929)
@@ -233,6 +237,8 @@ Warframe Nexus 不需要账号，也不包含广告。托管在 Render 的 API �
 
 - Render API：获取世界状态数据；不可用时直接回退到 Digital Extremes 或腾讯官方世界状态源
 - 官方每周 Warframe 裂罅交易数据
+- 本项目维护的公开 vendor-rotation 数据集：获取信条与终幕武器商店轮换
+- Warframe Wiki 页面：作为武器商店轮换的回退数据源
 - GitHub Releases：检查自动更新
 
 本地 OCR 在用户电脑上运行，不会上传截图。外部链接只有在用户点击后才会通过系统浏览器或邮件客户端打开。项目不会主动收集 Warframe 账号信息或截图。与其他任何互联网请求一样，第三方服务提供商可能收到 IP 地址等标准请求元数据。
@@ -248,6 +254,8 @@ warframe-nexus/
   server.mjs                 静态服务器 + 世界状态/武器商店代理
   render.yaml                Render Web Service 蓝图
   src/official.mjs           官方数据获取、解析和请求拦截
+  src/official-parse-worker.mjs  隔离的世界状态解析 worker
+  src/client-ip.mjs          受信任代理与 Cloudflare 访客 IP 解析
   src/weekly-vault.mjs       公开 WeeklyVaultBonusRewards 解析器
   src/vendor-rotation.mjs    优先的 vendor-rotation 数据集获取与校验
   src/wiki-weapon-stores.mjs Warframe Wiki 原始武器商店源
@@ -261,7 +269,8 @@ warframe-nexus/
     js/
       app.js                 启动、路由、主题、语言、刷新
       normalize.js           世界状态纯函数归一化
-clan-weekly-cache.js   氏族每周倡议缓存与更新时间
+      calendar-birthdays.js  1999 日历静态生日与季节筛选
+      clan-weekly-cache.js   氏族每周倡议缓存与更新时间
       localize.js            官方术语本地化
       i18n.js                界面文案与日期/倒计时格式
       riven-weapons.js       裂罅武器官方索引
@@ -290,7 +299,7 @@ npm ci
 npm test
 ```
 
-测试覆盖归一化、赏金确定性生成、仲裁选择、本地化、双语文案一致性、术语映射、虚空裂缝排序、裂罅截图识别、裂罅数值计算、裂罅交易解析、浮印数据完整性、全部内置 KIM 对话的搜索与模拟、调色盘相似度与数据覆盖，以及掉落表数据/本地化完整性。
+测试覆盖归一化、赏金确定性生成、仲裁选择、本地化与模板占位符映射、双语文案一致性、术语映射、1999 日历与生日季节行为、武器商店待办同步、隐藏与完成状态同步、Render 与 Cloudflare 访客 IP 解析、解析 worker 超时、虚空裂缝排序、裂罅截图识别、裂罅数值计算、裂罅交易解析、浮印数据完整性、全部内置 KIM 对话的搜索与模拟、调色盘相似度与数据覆盖，以及掉落表数据／本地化完整性。
 
 ### 本地构建冒烟测试
 
@@ -302,15 +311,15 @@ npm run build:pages
 
 ## 发布
 
-当前版本为 **v1.3.6**。
+当前版本为 **v1.3.7**。
 
-1. 运行 `npm test`。
-2. 运行 `npm run build:pages`（数据有变化时先运行 `npm run build:data` 或对应构建脚本）。
-3. 提交源码和构建产物。
-4. 创建与 `package.json` 一致的注释标签。
-5. 推送 `main` 与标签。
-6. 确认 GitHub Pages 工作流成功完成。
-7. 确认 Windows 桌面工作流已生成安装包产物。发布 Electron 更新时，把安装包、`.blockmap` 和 `latest.yml` 一起附加到已发布的 GitHub Release。
+1. 运行 `npm test`、`npm run build:pages` 与 `npm run build:standalone`，并用 `test.html` 或生成的站点验证主要路由。
+2. 同步 `package.json`、`package-lock.json`、两份 README、`public/index.html` 及生成的 `docs/index.html` 中的版本号（由 `build:pages` 重新生成）。行为或依赖变化时同步更新隐私说明、代码签名政策和第三方许可说明。
+3. 起草中英双语 Release Note 并取得确认，确认前不得进行任何对外操作。草稿保留在仓库外。
+4. 删除 `test.html`、`artifacts/`、`.cache/` 等本地临时产物。
+5. 使用英文 Conventional Commit 提交，再创建与版本一致的注释标签 `vX.Y.Z`。
+6. 推送 `main` 与标签，等待 Pages 和 Windows 桌面工作流全部成功。
+7. 验证安装包、`.blockmap` 与 `latest.yml` 的版本、大小和 SHA-512 一致，发布 GitHub Release，并确认线上站点与下载附件可用。
 
 ## 贡献
 

@@ -151,3 +151,44 @@ test('server records API traffic and exposes aggregated statistics only with a b
     await fs.promises.rm(dir, { recursive: true, force: true });
   }
 });
+
+test('the unbundled app shell tolerates a first-load and precache request burst', { timeout: 20_000 }, async () => {
+  const port = await freePort();
+  const child = spawn(process.execPath, ['server.mjs'], {
+    cwd: ROOT,
+    env: {
+      ...process.env,
+      PORT: String(port),
+      HOST: '127.0.0.1',
+      WF_NEXUS_STATS_FILE: 'off',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  try {
+    await waitForServer(child);
+    const source = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+    const block = source.match(/const SHELL = \[([\s\S]*?)\]\.map\(scoped\);/)?.[1] ?? '';
+    const entries = [...block.matchAll(/'([^']*)'/g)].map((match) => match[1]);
+    assert.ok(entries.length >= 50, 'expected the full app shell');
+    const urls = [...entries, ...entries].map((entry) => (
+      `http://127.0.0.1:${port}/${entry}`
+    ));
+    const statuses = await Promise.all(urls.map(async (url) => {
+      const response = await fetch(url);
+      await response.arrayBuffer();
+      return response.status;
+    }));
+    assert.deepEqual(
+      [...new Set(statuses)],
+      [200],
+      `expected all ${statuses.length} shell requests to succeed`,
+    );
+  } finally {
+    if (child.exitCode === null) child.kill();
+    await new Promise((resolve) => {
+      if (child.exitCode !== null) return resolve();
+      const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2_000);
+      child.once('exit', () => { clearTimeout(timer); resolve(); });
+    });
+  }
+});

@@ -3,6 +3,14 @@ import { MODULE_TODO_TASKS, TODO_TASK_MODULES } from './completion-sync.js';
 export const TODO_HIDDEN_TASKS_KEY = 'wf-nexus-todo-hidden';
 export const WORLDSTATE_HIDDEN_MODULES_KEY = 'wf-nexus-worldstate-hidden';
 
+function defaultStorage() {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 function readIds(storage, key) {
   if (!storage) return new Set();
   try {
@@ -22,19 +30,19 @@ function writeIds(storage, key, ids) {
   }
 }
 
-export function readHiddenTodoTasks(storage = globalThis.localStorage) {
+export function readHiddenTodoTasks(storage = defaultStorage()) {
   return readIds(storage, TODO_HIDDEN_TASKS_KEY);
 }
 
-export function saveHiddenTodoTasks(tasks, storage = globalThis.localStorage) {
+export function saveHiddenTodoTasks(tasks, storage = defaultStorage()) {
   writeIds(storage, TODO_HIDDEN_TASKS_KEY, tasks);
 }
 
-export function readHiddenWorldstateModules(storage = globalThis.localStorage) {
+export function readHiddenWorldstateModules(storage = defaultStorage()) {
   return readIds(storage, WORLDSTATE_HIDDEN_MODULES_KEY);
 }
 
-export function saveHiddenWorldstateModules(modules, storage = globalThis.localStorage) {
+export function saveHiddenWorldstateModules(modules, storage = defaultStorage()) {
   writeIds(storage, WORLDSTATE_HIDDEN_MODULES_KEY, modules);
 }
 
@@ -47,7 +55,7 @@ function showMappedTasks(tasks, moduleKey) {
 }
 
 /** Hide a todo task; a shared worldstate module hides once all its tasks are hidden. */
-export function hideTodoTask(taskId, storage = globalThis.localStorage) {
+export function hideTodoTask(taskId, storage = defaultStorage()) {
   const tasks = readHiddenTodoTasks(storage);
   const modules = readHiddenWorldstateModules(storage);
   tasks.add(taskId);
@@ -58,10 +66,11 @@ export function hideTodoTask(taskId, storage = globalThis.localStorage) {
   }
   saveHiddenTodoTasks(tasks, storage);
   saveHiddenWorldstateModules(modules, storage);
+  return { tasks, modules };
 }
 
 /** Restore a todo and reveal its module, leaving other individually hidden tasks hidden. */
-export function unhideTodoTask(taskId, storage = globalThis.localStorage) {
+export function unhideTodoTask(taskId, storage = defaultStorage()) {
   const tasks = readHiddenTodoTasks(storage);
   const modules = readHiddenWorldstateModules(storage);
   tasks.delete(taskId);
@@ -69,10 +78,11 @@ export function unhideTodoTask(taskId, storage = globalThis.localStorage) {
   if (moduleKey) modules.delete(moduleKey);
   saveHiddenTodoTasks(tasks, storage);
   saveHiddenWorldstateModules(modules, storage);
+  return { tasks, modules };
 }
 
 /** Hide a worldstate module and all of its mapped todo tasks. */
-export function hideWorldstateModule(moduleKey, storage = globalThis.localStorage) {
+export function hideWorldstateModule(moduleKey, storage = defaultStorage()) {
   const tasks = readHiddenTodoTasks(storage);
   const modules = readHiddenWorldstateModules(storage);
   modules.add(moduleKey);
@@ -82,7 +92,7 @@ export function hideWorldstateModule(moduleKey, storage = globalThis.localStorag
 }
 
 /** Restore a worldstate module and all of its mapped todo tasks. */
-export function unhideWorldstateModule(moduleKey, storage = globalThis.localStorage) {
+export function unhideWorldstateModule(moduleKey, storage = defaultStorage()) {
   const tasks = readHiddenTodoTasks(storage);
   const modules = readHiddenWorldstateModules(storage);
   modules.delete(moduleKey);
@@ -91,7 +101,7 @@ export function unhideWorldstateModule(moduleKey, storage = globalThis.localStor
   saveHiddenWorldstateModules(modules, storage);
 }
 
-export function unhideTodoTasksForModules(moduleKeys, storage = globalThis.localStorage) {
+export function unhideTodoTasksForModules(moduleKeys, storage = defaultStorage()) {
   const tasks = readHiddenTodoTasks(storage);
   for (const moduleKey of moduleKeys) showMappedTasks(tasks, moduleKey);
   saveHiddenTodoTasks(tasks, storage);
@@ -102,7 +112,7 @@ export function unhideTodoTasksForModules(moduleKeys, storage = globalThis.local
  * their module, and a hidden module covers all mapped tasks. A partial todo
  * hide stays todo-only.
  */
-export function reconcileHiddenVisibility(storage = globalThis.localStorage) {
+export function reconcileHiddenVisibility(storage = defaultStorage()) {
   const tasks = readHiddenTodoTasks(storage);
   const modules = readHiddenWorldstateModules(storage);
   let changed = false;

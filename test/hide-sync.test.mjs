@@ -21,6 +21,17 @@ function memoryStorage(initial = {}) {
   };
 }
 
+function unavailableStorage() {
+  return {
+    getItem: () => {
+      throw new Error('storage unavailable');
+    },
+    setItem: () => {
+      throw new Error('storage unavailable');
+    },
+  };
+}
+
 test('hiding Clan Weekly Initiative in todo also hides its worldstate module', () => {
   const storage = memoryStorage();
   hideTodoTask('clan-weekly', storage);
@@ -102,4 +113,48 @@ test('restoring all modules releases mapped hidden todo tasks', () => {
   hideWorldstateModule('sortie', storage);
   unhideTodoTasksForModules(['clanWeekly', 'sortie'], storage);
   assert.deepEqual([...readHiddenTodoTasks(storage)], []);
+});
+
+test('hide and unhide return the resulting hidden sets', () => {
+  const storage = memoryStorage();
+  const hidden = hideTodoTask('clan-weekly', storage);
+  assert.deepEqual([...hidden.tasks], ['clan-weekly']);
+  assert.deepEqual([...hidden.modules], ['clanWeekly']);
+
+  const partiallyHidden = hideTodoTask('nightwave:daily', storage);
+  assert.deepEqual([...partiallyHidden.tasks], ['clan-weekly', 'nightwave:daily']);
+  assert.deepEqual([...partiallyHidden.modules], ['clanWeekly']);
+
+  const restored = unhideTodoTask('clan-weekly', storage);
+  assert.deepEqual([...restored.tasks], ['nightwave:daily']);
+  assert.deepEqual([...restored.modules], []);
+});
+
+test('hiding still returns the task when storage is unavailable', () => {
+  const storage = unavailableStorage();
+  const hidden = hideTodoTask('standing:ostron', storage);
+  assert.deepEqual([...hidden.tasks], ['standing:ostron']);
+
+  const unhidden = unhideTodoTask('standing:ostron', storage);
+  assert.deepEqual([...unhidden.tasks], []);
+});
+
+test('a blocked localStorage getter still allows hiding and restoring in memory', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    get: () => {
+      throw new Error('storage blocked');
+    },
+  });
+  try {
+    const hidden = hideTodoTask('standing:ostron');
+    assert.deepEqual([...hidden.tasks], ['standing:ostron']);
+
+    const unhidden = unhideTodoTask('standing:ostron');
+    assert.deepEqual([...unhidden.tasks], []);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+  }
 });

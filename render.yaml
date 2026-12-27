@@ -15,3 +15,5 @@ services:
         value: '22'
       - key: WF_NEXUS_STATS_TOKEN
         sync: false
+      - key: WF_TRUST_CLOUDFLARE
+        value: '1'

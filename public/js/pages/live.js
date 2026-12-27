@@ -7,6 +7,7 @@ import {
   sectionHeader,
   timeElement,
 } from '../dom.js';
+import { mergeCalendarBirthdays } from '../calendar-birthdays.js';
 import { factionMark } from '../factions.js';
 import { icon } from '../icons.js';
 import { hasCjk } from '../localize.js';
@@ -21,7 +22,7 @@ import {
   formatWeaponStoreBonus,
   getCachedRemoteWeaponStores,
   needsWeaponStoreRefresh,
-  nextWeaponStoreReset,
+  resolveWeaponStoreReset,
 } from '../weapon-stores.js';
 import { computeBountyJobs, HEX_ALLY_AGENTS } from '../bounty-seed.js';
 import {
@@ -65,12 +66,13 @@ const ADAPTIVE_KEY = 'wf-nexus-worldstate-adaptive';
 const HIDDEN_KEY = 'wf-nexus-worldstate-hidden';
 const COMPLETED_KEY = WORLDSTATE_COMPLETED_KEY;
 const LAYOUT_VERSION_KEY = 'wf-nexus-worldstate-layout-version';
-const LAYOUT_VERSION = '15';
+const LAYOUT_VERSION = '17';
 const WEAPON_STORES_MIN_REFRESH_MS = 30_000;
 
 const COMPLETABLE_MODULES = new Set([
   'arbitration', 'sortie', 'archon', 'nightwave', 'circuit',
   'archimedeaDeep', 'archimedeaTemporal', 'steelPathShop', 'steelPathIncursions', 'darvo', 'clanWeekly',
+  'tenetWeapons', 'codaWeapons', 'calendar',
 ]);
 
 const MODULE_DEFS = [
@@ -103,6 +105,7 @@ const MODULE_DEFS = [
   { key: 'fissuresSteel', labelKey: 'section.fissuresSteel', span: 'flex', preferred: 4, min: 4, max: 8 },
   { key: 'fissuresStorm', labelKey: 'section.fissuresStorm', span: 'flex', preferred: 4, min: 4, max: 8 },
   { key: 'sentientAnomaly', labelKey: 'section.sentientAnomaly', span: 'flex', preferred: 4, min: 4, max: 8 },
+  { key: 'calendar', labelKey: 'section.calendar', span: 'flex', preferred: 8, min: 4, max: 12 },
 ];
 
 const PREVIOUS_DEFAULT_LAYOUT_V8 = [
@@ -167,6 +170,31 @@ const PREVIOUS_DEFAULT_LAYOUT_V14 = [
   'sortie', 'archon', 'clanWeekly', 'nightwave', 'circuit',
   'steelPathIncursions', 'archimedeaDeep', 'archimedeaTemporal',
   'steelPathShop', 'tenetWeapons', 'codaWeapons', 'darvo', 'sentientAnomaly',
+];
+
+const PREVIOUS_DEFAULT_LAYOUT_V15 = [
+  'cycles', 'events',
+  'alerts', 'invasions', 'voidTrader', 'arbitration',
+  'bountyCetus', 'bountySolaris', 'bountyEntrati',
+  'bountyZariman', 'bountyCavia', 'bountyHex',
+  'bountyFornax',
+  'fissuresNormal', 'fissuresSteel', 'fissuresStorm',
+  'sortie', 'archon', 'nightwave', 'circuit',
+  'steelPathIncursions', 'archimedeaDeep', 'archimedeaTemporal', 'clanWeekly',
+  'steelPathShop', 'tenetWeapons', 'codaWeapons', 'darvo', 'sentientAnomaly',
+];
+
+const PREVIOUS_DEFAULT_LAYOUT_V16 = [
+  'cycles', 'events',
+  'alerts', 'invasions', 'voidTrader', 'arbitration',
+  'bountyCetus', 'bountySolaris', 'bountyEntrati',
+  'bountyZariman', 'bountyCavia', 'bountyHex',
+  'bountyFornax',
+  'fissuresNormal', 'fissuresSteel', 'fissuresStorm',
+  'sortie', 'archon', 'nightwave', 'circuit',
+  'steelPathIncursions', 'archimedeaDeep', 'archimedeaTemporal', 'clanWeekly',
+  'steelPathShop', 'tenetWeapons', 'codaWeapons', 'darvo', 'sentientAnomaly',
+  'calendar',
 ];
 
 const PREVIOUS_DEFAULT_LAYOUT_V13 = [
@@ -254,7 +282,7 @@ const DEFAULT_LAYOUT = [
   'bountyFornax',
   'fissuresNormal', 'fissuresSteel', 'fissuresStorm',
   'sortie', 'archon', 'nightwave', 'circuit',
-  'steelPathIncursions', 'archimedeaDeep', 'archimedeaTemporal', 'clanWeekly',
+  'steelPathIncursions', 'calendar', 'archimedeaDeep', 'archimedeaTemporal', 'clanWeekly',
   'steelPathShop', 'tenetWeapons', 'codaWeapons', 'darvo', 'sentientAnomaly',
 ];
 const MODULE_BY_KEY = new Map(MODULE_DEFS.map((module) => [module.key, module]));
@@ -290,6 +318,8 @@ function loadLayoutOrder() {
     });
     const version = localStorage.getItem(LAYOUT_VERSION_KEY);
     const knownDefaults = [
+      PREVIOUS_DEFAULT_LAYOUT_V16,
+      PREVIOUS_DEFAULT_LAYOUT_V15,
       PREVIOUS_DEFAULT_LAYOUT_V14,
       PREVIOUS_DEFAULT_LAYOUT_V13,
       PREVIOUS_DEFAULT_LAYOUT_V12,
@@ -832,8 +862,7 @@ function renderWeaponStore(storeKey, i18n, loc, remoteStores = null) {
     || './assets/icons/elements/';
   const remoteOffers = remoteStores?.[storeKey]?.offers;
   const offers = Array.isArray(remoteOffers) && remoteOffers.length ? remoteOffers : store.offers;
-  const resetsAt = remoteStores?.[storeKey]?.resetsAt
-    || nextWeaponStoreReset(storeKey).toISOString();
+  const resetsAt = resolveWeaponStoreReset(storeKey, remoteStores);
   const expired = Boolean(remoteStores?.[storeKey]?.expired);
   const rows = offers.map((offer) => {
     const element = loc.element(offer.element);
@@ -1553,6 +1582,142 @@ function renderClanWeekly(model, i18n, loc) {
   );
 }
 
+const CALENDAR_TYPE_BADGES = {
+  challenge: 'blue',
+  reward: 'gold',
+  upgrade: 'gold',
+  birthday: 'gold',
+  other: 'muted',
+};
+
+function calendarEventTypeLabel(i18n, event) {
+  const key = `calendar.type.${event.type}`;
+  if (i18n.messages[key]) return i18n.t(key);
+  return event.rawType || i18n.t('calendar.type.other');
+}
+
+function calendarDetailText(loc, value) {
+  if (!value) return '';
+  return loc.sentence(value).replace(/([.!?。！？])\1+$/u, '$1');
+}
+
+function calendarRewardLabel(event, i18n, loc) {
+  if (event.title === 'Riven') return i18n.t('calendar.rivenMod');
+  return loc.item(event.title, event.uniqueName) || loc.text(event.title);
+}
+
+function calendarEventTypeNode(i18n, event) {
+  return badge(calendarEventTypeLabel(i18n, event), CALENDAR_TYPE_BADGES[event.type] || 'muted');
+}
+
+function calendarChoiceLabel(i18n, type, count) {
+  const category = type === 'upgrade' ? 'Upgrade' : 'Reward';
+  const size = count === 2 ? 'Two' : count === 3 ? 'Three' : 'Many';
+  return i18n.t(`calendar.choose${category}${size}`, { count: i18n.formatNumber(count) });
+}
+
+function calendarChoiceDetail(i18n, loc, type, items) {
+  const values = items.filter(Boolean);
+  if (values.length <= 1) return values[0] || '';
+  const bullets = values.map((value) => `• ${value}`).join('\n');
+  return `${calendarChoiceLabel(i18n, type, values.length)}${loc.isZh ? '：' : ': '}\n${bullets}`;
+}
+
+function calendarEventDetail(event, i18n, loc) {
+  if (event.birthdayName) {
+    return loc.isZh ? event.birthdayName.zh : event.birthdayName.en;
+  }
+  if (event.type === 'challenge' || event.type === 'upgrade') {
+    return calendarDetailText(loc, event.description) || loc.text(event.title);
+  }
+  if (event.type === 'reward') return calendarRewardLabel(event, i18n, loc);
+  const title = loc.text(event.title);
+  const description = calendarDetailText(loc, event.description);
+  if (title && description) return `${title}${loc.isZh ? '：' : ': '}${description}`;
+  return title || description || calendarEventTypeLabel(i18n, event);
+}
+
+function renderCalendar(model, i18n, loc) {
+  const calendar = model.calendar;
+  if (!calendar) {
+    return section('calendar', i18n, 'section.calendar', emptyState(i18n.t('calendar.empty')));
+  }
+  const seasonKey = `cycle.state.${calendar.season}`;
+  const seasonLabel = calendar.season
+    ? (i18n.messages[seasonKey] ? i18n.t(seasonKey) : calendar.season)
+    : '—';
+  const seasonBadge = calendar.season ? badge(seasonLabel, 'gold') : null;
+  const rows = [];
+  for (const day of mergeCalendarBirthdays(calendar.days, calendar.season)) {
+    if (!day.events?.length) continue;
+    const dateLabel = i18n.formatDateTime(day.date, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: undefined,
+      minute: undefined,
+      timeZone: 'UTC',
+    });
+    const rewardEvents = day.events.filter((event) => event.type === 'reward');
+    const rewardDetail = rewardEvents
+      .map((event) => calendarRewardLabel(event, i18n, loc))
+      .filter(Boolean);
+    const rewardChoice = calendarChoiceDetail(i18n, loc, 'reward', rewardDetail);
+    const upgradeEvents = day.events.filter((event) => event.type === 'upgrade');
+    const upgradeChoice = calendarChoiceDetail(
+      i18n,
+      loc,
+      'upgrade',
+      upgradeEvents.map((event) => calendarEventDetail(event, i18n, loc)).filter(Boolean),
+    );
+    let rewardRendered = false;
+    let upgradeRendered = false;
+    for (const event of day.events) {
+      if (event.type === 'reward') {
+        if (rewardRendered) continue;
+        rewardRendered = true;
+      }
+      if (event.type === 'upgrade') {
+        if (upgradeRendered) continue;
+        upgradeRendered = true;
+      }
+      const detail = event.type === 'reward'
+        ? (rewardChoice || calendarEventTypeLabel(i18n, event))
+        : event.type === 'upgrade'
+          ? (upgradeChoice || calendarEventTypeLabel(i18n, event))
+          : calendarEventDetail(event, i18n, loc);
+      rows.push(el('li', { class: 'calendar-event' },
+        el('div', { class: 'calendar-event__meta' },
+          el('span', { class: 'calendar-event__date', text: dateLabel }),
+          calendarEventTypeNode(i18n, event),
+        ),
+        el('p', {
+          class: `calendar-event__detail${event.birthdayName ? ' calendar-event__detail--name' : ''}`,
+          text: detail || '—',
+        }),
+      ));
+    }
+  }
+  const content = el('div', { class: 'calendar-module' },
+    rows.length
+      ? el('div', { class: 'calendar-list-wrap' },
+        el('ul', { class: 'calendar-events' }, rows),
+      )
+      : emptyState(i18n.t('calendar.empty')),
+  );
+  const sectionNode = section('calendar', i18n, 'section.calendar', content, {
+    titleBadge: seasonBadge,
+  });
+  if (Number.isFinite(Date.parse(calendar.end))) {
+    sectionNode.querySelector('.section-heading')?.append(
+      el('span', { class: 'module-countdown' },
+        timeElement(i18n, calendar.end, 'countdown'),
+      ),
+    );
+  }
+  return sectionNode;
+}
+
 const FISSURE_FILTER_STATE = new Map();
 const FISSURE_TIER_ORDER = ['Lith', 'Meso', 'Neo', 'Axi', 'Requiem', 'Omnia'];
 
@@ -2109,7 +2274,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
     let changed = false;
     const expiredModules = [];
     for (const key of Object.keys(completedModules)) {
-      const token = completionToken(key, currentModel);
+      const token = completionToken(key, currentModel, Date.now(), remoteWeaponStores);
       if (!token || completedModules[key] !== token) {
         delete completedModules[key];
         expiredModules.push(key);
@@ -2136,10 +2301,10 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
   }
 
   function markModuleCompleted(key) {
-    const token = completionToken(key, currentModel) || 'pending';
+    const token = completionToken(key, currentModel, Date.now(), remoteWeaponStores) || 'pending';
     completedModules[key] = token;
     saveCompletedModules(completedModules);
-    markTodoTasksForModule(key, currentModel);
+    markTodoTasksForModule(key, currentModel, Date.now(), undefined, remoteWeaponStores);
     transitionLayout(() => applyLayout(), key);
     renderLayoutEditor();
     layoutButton.focus({ preventScroll: true });
@@ -2945,6 +3110,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
       bountyFornax: renderFornaxBountyModule(currentModel, i18n, loc),
       voidTrader: renderVoidTrader(currentModel, i18n, loc),
       sentientAnomaly: renderSentientAnomaly(currentModel, i18n, loc),
+      calendar: renderCalendar(currentModel, i18n, loc),
       sortie: renderSortieLike({
         model: currentModel,
         i18n,

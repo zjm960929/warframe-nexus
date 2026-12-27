@@ -1,8 +1,17 @@
 import { darvoFallbackToken, sortieFallbackToken } from './time.js';
 import { resolveSteelPathIncursions } from './steel-path-incursions.js';
+import { resolveWeaponStoreReset } from './weapon-stores.js';
 
 export const TODO_COMPLETED_TASKS_KEY = 'wf-nexus-todo-completed';
 export const WORLDSTATE_COMPLETED_KEY = 'wf-nexus-worldstate-completed';
+
+function defaultStorage() {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 /** Todo task IDs that have a corresponding completable worldstate module. */
 export const TODO_TASK_MODULES = Object.freeze({
@@ -18,6 +27,9 @@ export const TODO_TASK_MODULES = Object.freeze({
   'nightwave:daily': 'nightwave',
   'nightwave:weekly': 'nightwave',
   'clan-weekly': 'clanWeekly',
+  calendar: 'calendar',
+  'tenet-weapons': 'tenetWeapons',
+  'coda-weapons': 'codaWeapons',
 });
 
 export const MODULE_TODO_TASKS = Object.freeze(
@@ -41,11 +53,17 @@ export function weeklyCompletionToken(date = new Date()) {
   return start.toISOString().slice(0, 10);
 }
 
-export function worldstateCompletionToken(key, model, now = Date.now()) {
+export function worldstateCompletionToken(key, model, now = Date.now(), remoteWeaponStores = null) {
   if (!model) return null;
   const date = new Date(now);
   if (key === 'arbitration') {
     return `arbitration:${Math.floor(now / 3_600_000)}`;
+  }
+  if (key === 'tenetWeapons') {
+    return `tenetWeapons:${resolveWeaponStoreReset('tenet', remoteWeaponStores, now)}`;
+  }
+  if (key === 'codaWeapons') {
+    return `codaWeapons:${resolveWeaponStoreReset('coda', remoteWeaponStores, now)}`;
   }
   if (key === 'sortie') {
     return `sortie:${model.sortie?.end || sortieFallbackToken(date)}`;
@@ -58,6 +76,9 @@ export function worldstateCompletionToken(key, model, now = Date.now()) {
   }
   if (key === 'darvo') {
     return `darvo:${model.darvo?.activation || model.darvo?.end || darvoFallbackToken(date)}`;
+  }
+  if (key === 'calendar') {
+    return `calendar:${model.calendar?.end || model.weeklyReset || weeklyCompletionToken(date)}`;
   }
   if (key === 'nightwave') {
     return `nightwave:${model.nightwave?.season || ''}:${weeklyCompletionToken(date)}`;
@@ -75,7 +96,7 @@ export function worldstateCompletionToken(key, model, now = Date.now()) {
   return null;
 }
 
-export function readTodoCompletedTasks(storage = globalThis.localStorage) {
+export function readTodoCompletedTasks(storage = defaultStorage()) {
   const completed = new Map();
   try {
     const value = JSON.parse(storage.getItem(TODO_COMPLETED_TASKS_KEY) || '[]');
@@ -91,7 +112,7 @@ export function readTodoCompletedTasks(storage = globalThis.localStorage) {
   return completed;
 }
 
-export function saveTodoCompletedTasks(completed, storage = globalThis.localStorage) {
+export function saveTodoCompletedTasks(completed, storage = defaultStorage()) {
   try {
     storage.setItem(TODO_COMPLETED_TASKS_KEY, JSON.stringify([...completed]));
   } catch {
@@ -99,7 +120,7 @@ export function saveTodoCompletedTasks(completed, storage = globalThis.localStor
   }
 }
 
-export function readCompletedModules(storage = globalThis.localStorage) {
+export function readCompletedModules(storage = defaultStorage()) {
   try {
     const value = JSON.parse(storage.getItem(WORLDSTATE_COMPLETED_KEY) || '{}');
     return value && typeof value === 'object' && !Array.isArray(value) ? { ...value } : {};
@@ -108,7 +129,7 @@ export function readCompletedModules(storage = globalThis.localStorage) {
   }
 }
 
-export function saveCompletedModules(completed, storage = globalThis.localStorage) {
+export function saveCompletedModules(completed, storage = defaultStorage()) {
   try {
     storage.setItem(WORLDSTATE_COMPLETED_KEY, JSON.stringify(completed));
   } catch {
@@ -116,7 +137,7 @@ export function saveCompletedModules(completed, storage = globalThis.localStorag
   }
 }
 
-function todoTaskForModule(moduleKey, model, now) {
+function todoTaskForModule(moduleKey, model, now, remoteWeaponStores = null) {
   const dailyReset = model?.dailyReset;
   const weeklyReset = model?.weeklyReset;
   switch (moduleKey) {
@@ -153,14 +174,25 @@ function todoTaskForModule(moduleKey, model, now) {
       return { taskId: moduleKey, end: weeklyReset || null };
     case 'clan-weekly':
       return { taskId: moduleKey, end: weeklyReset || null };
+    case 'calendar':
+      return { taskId: moduleKey, end: model?.calendar?.end || weeklyReset || null };
+    case 'tenet-weapons':
+      return { taskId: moduleKey, end: resolveWeaponStoreReset('tenet', remoteWeaponStores, now) };
+    case 'coda-weapons':
+      return { taskId: moduleKey, end: resolveWeaponStoreReset('coda', remoteWeaponStores, now) };
     default:
       return null;
   }
 }
 
-export function todoTaskOccurrencesForModule(moduleKey, model, now = Date.now()) {
+export function todoTaskOccurrencesForModule(
+  moduleKey,
+  model,
+  now = Date.now(),
+  remoteWeaponStores = null,
+) {
   return (MODULE_TODO_TASKS[moduleKey] || [])
-    .map((taskId) => todoTaskForModule(taskId, model, now))
+    .map((taskId) => todoTaskForModule(taskId, model, now, remoteWeaponStores))
     .filter(Boolean)
     .map((task) => ({
       ...task,
@@ -169,13 +201,19 @@ export function todoTaskOccurrencesForModule(moduleKey, model, now = Date.now())
 }
 
 /** Hide a many-to-one module only once every matching todo is completed. */
-export function markWorldstateForTodoTask(taskId, model, now = Date.now(), storage = globalThis.localStorage) {
+export function markWorldstateForTodoTask(
+  taskId,
+  model,
+  now = Date.now(),
+  storage = defaultStorage(),
+  remoteWeaponStores = null,
+) {
   const moduleKey = TODO_TASK_MODULES[taskId];
   if (!moduleKey || !model) return null;
   const completed = readTodoCompletedTasks(storage);
-  const tasks = todoTaskOccurrencesForModule(moduleKey, model, now);
+  const tasks = todoTaskOccurrencesForModule(moduleKey, model, now, remoteWeaponStores);
   if (!tasks.length || !tasks.every((occurrence) => completed.has(occurrence.key))) return null;
-  const token = worldstateCompletionToken(moduleKey, model, now);
+  const token = worldstateCompletionToken(moduleKey, model, now, remoteWeaponStores);
   if (!token) return null;
   const modules = readCompletedModules(storage);
   if (modules[moduleKey] === token) return null;
@@ -185,11 +223,17 @@ export function markWorldstateForTodoTask(taskId, model, now = Date.now(), stora
 }
 
 /** When a worldstate module is completed, mark all matching current todo tasks done. */
-export function markTodoTasksForModule(moduleKey, model, now = Date.now(), storage = globalThis.localStorage) {
+export function markTodoTasksForModule(
+  moduleKey,
+  model,
+  now = Date.now(),
+  storage = defaultStorage(),
+  remoteWeaponStores = null,
+) {
   if (!model || !readCompletedModules(storage)[moduleKey]) return false;
   const completed = readTodoCompletedTasks(storage);
   let changed = false;
-  for (const occurrence of todoTaskOccurrencesForModule(moduleKey, model, now)) {
+  for (const occurrence of todoTaskOccurrencesForModule(moduleKey, model, now, remoteWeaponStores)) {
     if (!completed.has(occurrence.key) || completed.get(occurrence.key) !== occurrence.end) {
       completed.set(occurrence.key, occurrence.end);
       changed = true;
@@ -200,10 +244,17 @@ export function markTodoTasksForModule(moduleKey, model, now = Date.now(), stora
 }
 
 /** Undo a todo: a multi-task module is no longer complete once any task is undone. */
-export function unmarkWorldstateForTodoUndo(taskId, model, remainingCompleted, now = Date.now(), storage = globalThis.localStorage) {
+export function unmarkWorldstateForTodoUndo(
+  taskId,
+  model,
+  remainingCompleted,
+  now = Date.now(),
+  storage = defaultStorage(),
+  remoteWeaponStores = null,
+) {
   const moduleKey = TODO_TASK_MODULES[taskId];
   if (!moduleKey || !model) return null;
-  const tasks = todoTaskOccurrencesForModule(moduleKey, model, now);
+  const tasks = todoTaskOccurrencesForModule(moduleKey, model, now, remoteWeaponStores);
   const allDone = tasks.length > 0
     && tasks.every((occurrence) => remainingCompleted.has(occurrence.key));
   if (allDone) return null;
@@ -215,7 +266,7 @@ export function unmarkWorldstateForTodoUndo(taskId, model, remainingCompleted, n
 }
 
 /** Restore/undo worldstate modules: drop the associated todo completions too. */
-export function clearTodoTasksForModules(moduleKeys, storage = globalThis.localStorage) {
+export function clearTodoTasksForModules(moduleKeys, storage = defaultStorage()) {
   const taskIds = new Set(moduleKeys.flatMap((moduleKey) => MODULE_TODO_TASKS[moduleKey] || []));
   if (!taskIds.size) return false;
   const completed = readTodoCompletedTasks(storage);

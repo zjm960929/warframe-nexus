@@ -12,10 +12,14 @@ import {
 import { loadOfficialWorldstate } from './src/official.mjs';
 import {
   RequestStatsStore,
-  normalizeStatsIp,
   normalizeStatsResource,
   statsAuthorized,
 } from './src/request-stats.mjs';
+import {
+  configuredCloudflareTrust,
+  configuredTrustProxyHops,
+  resolveClientIp,
+} from './src/client-ip.mjs';
 import { WeaponStoreService } from './src/weapon-store-service.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -26,16 +30,16 @@ const PORT = Number.parseInt(process.env.PORT || '4173', 10);
 const HOST = process.env.HOST || '127.0.0.1';
 const API_TTL_MS = 30_000;
 const FRESH_MIN_INTERVAL_MS = readIntEnv('WF_FRESH_MIN_INTERVAL_MS', 5_000);
-const TRUST_PROXY_HOPS = Math.min(
-  8,
-  Number.parseInt(process.env.WF_TRUST_PROXY_HOPS, 10)
-    || (process.env.RENDER ? 1 : 0),
-);
-const TRUST_CLOUDFLARE = process.env.WF_TRUST_CLOUDFLARE === '1';
+const TRUST_PROXY_HOPS = configuredTrustProxyHops(process.env);
+const TRUST_CLOUDFLARE = configuredCloudflareTrust(process.env);
 const WEAPON_STORES_FRESH_INTERVAL_MS = readIntEnv('WF_WEAPON_STORES_FRESH_INTERVAL_MS', 30_000);
 const FAILURE_BASE_MS = 15_000;
 const FAILURE_MAX_MS = 300_000;
 const STATIC_CACHE_LIMIT = 128;
+// The unbundled app graph can request more than 60 files during first load,
+// while the service worker installs and precaches the same shell in parallel.
+const STATIC_RATE_LIMIT_CAPACITY = 300;
+const STATIC_RATE_LIMIT_REFILL_MS = 250;
 const allowedOrigins = new Set(
   (process.env.WF_ALLOWED_ORIGINS || [
     'https://zjm960929.github.io',
@@ -111,24 +115,6 @@ function parseRetryAfter(value) {
   if (Number.isFinite(seconds) && seconds > 0) return seconds * 1000;
   const date = Date.parse(value);
   return Number.isFinite(date) ? Math.max(0, date - Date.now()) : 0;
-}
-
-function clientIp(request, {
-  trustProxyHops = TRUST_PROXY_HOPS,
-  trustCloudflare = TRUST_CLOUDFLARE,
-} = {}) {
-  const remote = normalizeStatsIp(request.socket?.remoteAddress);
-  if (!(trustProxyHops > 0)) return remote;
-  if (trustCloudflare) {
-    const connecting = normalizeStatsIp(request.headers['cf-connecting-ip']);
-    if (connecting !== 'unknown') return connecting;
-  }
-  const forwarded = request.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string') {
-    const hops = forwarded.split(',').map((hop) => normalizeStatsIp(hop)).filter((hop) => hop !== 'unknown');
-    if (hops.length) return hops[Math.max(0, hops.length - trustProxyHops)];
-  }
-  return remote;
 }
 
 function takeToken(key, capacity, refillMs) {
@@ -509,7 +495,10 @@ async function handleRequest(request, response) {
     sendText(response, 403, 'Origin not allowed');
     return;
   }
-  const ip = clientIp(request);
+  const ip = resolveClientIp(request, {
+    trustProxyHops: TRUST_PROXY_HOPS,
+    trustCloudflare: TRUST_CLOUDFLARE,
+  });
 
   if (request.method === 'OPTIONS') {
     response.writeHead(204);
@@ -633,7 +622,11 @@ async function handleRequest(request, response) {
   }
 
   const glyphAsset = url.pathname.startsWith('/assets/glyphs/');
-  if (!takeToken(glyphAsset ? `glyphs:${ip}` : `static:${ip}`, glyphAsset ? 600 : 60, glyphAsset ? 1_000 : 250)) {
+  if (!takeToken(
+    glyphAsset ? `glyphs:${ip}` : `static:${ip}`,
+    glyphAsset ? 600 : STATIC_RATE_LIMIT_CAPACITY,
+    glyphAsset ? 1_000 : STATIC_RATE_LIMIT_REFILL_MS,
+  )) {
     sendText(response, 429, 'Too many requests', { 'Retry-After': '1' });
     return;
   }

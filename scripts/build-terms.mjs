@@ -43,6 +43,23 @@ function normalize(value) {
     .trim();
 }
 
+const GAME_MARKUP = /<[^<>]+>/g;
+const OFFICIAL_1999_KEY = /\/Language\/1999(?:Challenges)?\//;
+
+function stripGameMarkup(value) {
+  return String(value ?? '').replace(GAME_MARKUP, '');
+}
+
+function stripGameMarkupSpacing(value) {
+  return String(value ?? '')
+    .replace(/([\u3400-\u9fff，。、；：！？])\s*<[^<>]+>\s*/g, '$1')
+    .replace(/<[^<>]+>/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+([，。！？；：、）】」』])/g, '$1')
+    .replace(/([，。！？；：、）】」』])\s+/g, '$1')
+    .trim();
+}
+
 function isUsable(en, zh) {
   if (!en || !zh) return false;
   if (en.length > 140) return false;
@@ -54,8 +71,9 @@ function isUsable(en, zh) {
 const TEMPLATE_PLACEHOLDER = /\|(?:COUNT|NUM|VAL|VALUE|PERCENT|TIME|AMOUNT)\||\{[^}]+\}/i;
 
 function templatePlaceholderSignature(value) {
-  return [...String(value).matchAll(/\|(?:COUNT|NUM|VAL|VALUE|PERCENT|TIME|AMOUNT)\||\{[^}]+\}/gi)]
+  return [...String(value).matchAll(/\|[A-Za-z0-9_]+\||\{[^}]+\}/gi)]
     .map((match) => match[0].toUpperCase().replace(/\s+/g, ''))
+    .sort()
     .join('|');
 }
 
@@ -74,7 +92,7 @@ function addTemplate(map, key, en, zh) {
   const score = scoreRow(key, en, zh);
   const previous = map.get(normalized);
   if (!previous || score > previous.score) {
-    map.set(normalized, { key, en, zh, score });
+    map.set(normalized, { key, en, zh: stripGameMarkupSpacing(zh), score });
   }
 }
 
@@ -101,6 +119,7 @@ const NAMESPACE_SCORES = [
   [/\/Consumables\//, 95],
   [/\/CircleOfHell\//, 100],
   [/\/EntratiLab\//, 100],
+  [/\/1999Challenges\//, 105],
   [/\/1999\//, 95],
   [/\/TauMafia\/[^/]*Name$/, 100],
   [/\/TauHighMoon\/[^/]*Name$/, 100],
@@ -167,13 +186,15 @@ function scoreRow(key, en, zh, fallbackName = false) {
   return score;
 }
 
-function addCandidate(map, key, en, zh, fallbackName = false) {
-  if (!isUsable(en, zh)) return;
-  const normalized = normalize(en);
-  const score = scoreRow(key, en, zh, fallbackName);
+function addCandidate(map, key, en, zh, fallbackName = false, allowGameMarkup = false) {
+  const candidateEn = allowGameMarkup ? stripGameMarkup(en) : en;
+  const candidateZh = allowGameMarkup ? stripGameMarkupSpacing(zh) : zh;
+  if (!isUsable(candidateEn, candidateZh)) return;
+  const normalized = normalize(candidateEn);
+  const score = scoreRow(key, candidateEn, candidateZh, fallbackName);
   const previous = map.get(normalized);
   if (!previous || score > previous.score) {
-    map.set(normalized, { key, en, zh, score });
+    map.set(normalized, { key, en: candidateEn, zh: candidateZh, score });
   }
 }
 
@@ -372,6 +393,19 @@ const MANUAL_TERMS = {
   'basilisk fighter decoration': '蛇妖战机装饰',
   'cutter fighter decoration': '切割战机装饰',
   'flak fighter decoration': '高炮战机装饰',
+  // 1999 calendar overrides whose English parser text differs from the
+  // official /Lotus/Language/1999/..._Desc lines by condition wording,
+  // capitalization, or an appended stat line. Values are copied verbatim
+  // from the official localization TSV after its condition substitution.
+  'on energy pickup increase ability range by 10% for 10s.': '拾起能量时技能范围增加 10%，持续 10 秒。',
+  'combo multiplier increases the chance of enemies being susceptible to finishers after a melee hit. 5% per multiplier max 65% with venka prime.': '连击倍率将增加敌人在受到近战攻击后进入可处决状态的几率。每层倍率提高 5% 几率，使用凯旋之爪 Prime 时最大可达 65%。',
+  'weakpoint kills have a 25% chance to generate an universal orb.': '弱点击杀有 25% 的几率生成通用补给球。',
+  'triggering a status proc has a 10% chance to reload the triggering bullet into the clip.': '造成异常状态有 10% 的几率将该发子弹重新装入弹匣中。',
+  'increase ability strength +25%. +25% ability strength': '增加 25% 技能强度。',
+  'on damaged 10% chance to set off a 250 damage, 5m radius blast of radiation on taking damage.': '受到伤害时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。',
+  '[ph] electric damage per distance desc': '每移动 1 米可获得 1 电击伤害。攻击会消耗 10% 的累积伤害。',
+  'tickshots': '射击戏法',
+  'electric damage per distance': '电势积累',
 };
 
 const TIER_OVERRIDES = {
@@ -416,6 +450,10 @@ function main() {
   const allowed = new Map();
   const templates = new Map();
   const internalNameCandidates = new Map();
+  const conditions = rows
+    .filter((row) => /\/Language\/Upgrades\/.*Condition_Description$/.test(row.key))
+    .map((row) => ({ en: stripGameMarkup(row.en), zh: stripGameMarkupSpacing(row.zh) }))
+    .filter((row) => isUsable(row.en, row.zh));
 
   // Reward items expose an internal uniqueName such as
   // /Lotus/Types/Items/MiscItems/WeaponPrimaryArcaneUnlocker. The
@@ -423,14 +461,14 @@ function main() {
   // component is usually <leaf>Name (or the bare leaf). Build an automatic
   // index from those official keys so new reward names do not need hand-written
   // aliases when the API's display label differs from the localized text.
-  const addInternalName = (row) => {
+  const addInternalName = (row, zh = row.zh) => {
     const leaf = row.key.split('/').pop() || '';
     const isNameKey = leaf.endsWith('Name');
     const stem = isNameKey ? leaf.slice(0, -4) : leaf;
     if (!/^[A-Za-z0-9_']+$/.test(stem)) return;
     const id = stem.toLowerCase();
     const candidates = internalNameCandidates.get(id) || [];
-    candidates.push({ zh: row.zh, priority: isNameKey ? 2 : 1 });
+    candidates.push({ zh, priority: isNameKey ? 2 : 1 });
     internalNameCandidates.set(id, candidates);
   };
 
@@ -439,11 +477,21 @@ function main() {
     const primary = NAMESPACE_SCORES.some(([re]) => re.test(row.key));
     const fallbackName = !primary && NAME_FALLBACK_SCORES.some(([re]) => re.test(row.key));
     if (!primary && !fallbackName) continue;
+    const allowGameMarkup = OFFICIAL_1999_KEY.test(row.key);
     if (primary) addTemplate(templates, row.key, row.en, row.zh);
-    if (!isUsable(row.en, row.zh)) continue;
-    if (primary) addInternalName(row);
-    addCandidate(all, row.key, row.en, row.zh, fallbackName);
-    addCandidate(allowed, row.key, row.en, row.zh, fallbackName);
+    if (allowGameMarkup && row.en.includes('|CONDITION|') && row.zh.includes('|CONDITION|')) {
+      for (const condition of conditions) {
+        const en = row.en.replace(/\|CONDITION\|/g, condition.en);
+        const zh = row.zh.replace(/\|CONDITION\|/g, condition.zh);
+        addCandidate(all, row.key, en, zh, false, true);
+        addCandidate(allowed, row.key, en, zh, false, true);
+      }
+    }
+    if (!isUsable(row.en, row.zh)
+      && !(allowGameMarkup && isUsable(stripGameMarkup(row.en), stripGameMarkupSpacing(row.zh)))) continue;
+    if (primary) addInternalName(row, stripGameMarkupSpacing(row.zh));
+    addCandidate(all, row.key, row.en, row.zh, fallbackName, allowGameMarkup);
+    addCandidate(allowed, row.key, row.en, row.zh, fallbackName, allowGameMarkup);
   }
 
   // Event names are rendered verbatim by the worldstate 活动 module, but DE
@@ -530,7 +578,9 @@ function main() {
     for (const map of [publicExportNames.names, publicExportNames.recipeBlueprints]) {
       for (const [id, zh] of Object.entries(map || {})) {
         if (internalNames[id] || typeof zh !== 'string' || !zh) continue;
-        internalNames[id] = zh;
+        const cleaned = stripGameMarkupSpacing(zh);
+        if (!cleaned) continue;
+        internalNames[id] = cleaned;
         publicExportAdded += 1;
       }
     }

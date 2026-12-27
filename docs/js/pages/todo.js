@@ -1,5 +1,6 @@
 import { badge, el, sectionHeader, timeElement } from '../dom.js';
 import { resolveSteelPathIncursions } from '../steel-path-incursions.js';
+import { getCachedRemoteWeaponStores, resolveWeaponStoreReset } from '../weapon-stores.js';
 import {
   TODO_COMPLETED_TASKS_KEY as COMPLETED_TASKS_KEY,
   markWorldstateForTodoTask,
@@ -25,7 +26,7 @@ function taskOccurrenceKey(task) {
   return `${task.id}@${task.end || 'none'}`;
 }
 
-function buildTasks(model, i18n, loc) {
+function buildTasks(model, i18n, loc, remoteWeaponStores = null) {
   const tasks = [];
   const add = (task) => {
     if (task) tasks.push(task);
@@ -212,7 +213,7 @@ function buildTasks(model, i18n, loc) {
     id: 'calendar',
     type: 'weekly',
     title: i18n.t('todo.calendar'),
-    end: model.calendar?.expiry || weeklyReset,
+    end: model.calendar?.end || weeklyReset,
     order: 90,
   });
 
@@ -260,6 +261,23 @@ function buildTasks(model, i18n, loc) {
       order: 10,
     });
   }
+
+  // These two weapon shops each have their own independent four-day reset.
+  add({
+    id: 'tenet-weapons',
+    type: 'limited',
+    title: i18n.t('todo.tenetWeaponsShop'),
+    end: resolveWeaponStoreReset('tenet', remoteWeaponStores),
+    order: 12,
+  });
+
+  add({
+    id: 'coda-weapons',
+    type: 'limited',
+    title: i18n.t('todo.codaWeaponsShop'),
+    end: resolveWeaponStoreReset('coda', remoteWeaponStores),
+    order: 14,
+  });
 
   add({
     id: 'yonta:store',
@@ -502,6 +520,7 @@ export function createTodoPage({
   let currentMeta = meta;
   let currentError = error;
   let hiddenExpanded = false;
+  let remoteWeaponStores = getCachedRemoteWeaponStores();
   let disposed = false;
   let refreshBusy = false;
   let refreshRetryAt = 0;
@@ -528,7 +547,16 @@ export function createTodoPage({
         completedTasks.delete(key);
         if (currentModel) {
           const separator = key.indexOf('@');
-          if (separator > 0) unmarkWorldstateForTodoUndo(key.slice(0, separator), currentModel, completedTasks, now);
+          if (separator > 0) {
+            unmarkWorldstateForTodoUndo(
+              key.slice(0, separator),
+              currentModel,
+              completedTasks,
+              now,
+              undefined,
+              remoteWeaponStores,
+            );
+          }
         }
         changed = true;
       }
@@ -553,7 +581,7 @@ export function createTodoPage({
     window.clearTimeout(autoRefreshTimer);
     if (disposed || !currentModel) return;
     const now = Date.now();
-    const visibleTasks = buildTasks(currentModel, i18n, loc)
+    const visibleTasks = buildTasks(currentModel, i18n, loc, remoteWeaponStores)
       .filter((task) => !hiddenIds.has(task.id));
     if (!visibleTasks.length) return;
     const nextEnd = visibleTasks
@@ -647,11 +675,14 @@ export function createTodoPage({
   document.addEventListener('visibilitychange', onVisibilityChange);
   window.addEventListener('storage', onStorageChange);
 
-  function focusTodoAction(action, taskId = null) {
+  function focusTodoAction(action, taskId = null, scroll = false) {
     const target = [...contentHost.querySelectorAll('[data-todo-action]')].find((node) => (
       node.dataset.todoAction === action && (taskId == null || node.dataset.taskId === taskId)
     ));
-    target?.focus({ preventScroll: true });
+    if (!target) return false;
+    target.focus({ preventScroll: !scroll });
+    if (scroll) target.scrollIntoView({ block: 'nearest' });
+    return true;
   }
 
   function render(afterRender = null) {
@@ -680,7 +711,8 @@ export function createTodoPage({
       return;
     }
 
-    const tasks = buildTasks(currentModel, i18n, loc);
+    remoteWeaponStores = getCachedRemoteWeaponStores();
+    const tasks = buildTasks(currentModel, i18n, loc, remoteWeaponStores);
     const pending = tasks.filter((task) => (
       !completedTasks.has(taskOccurrenceKey(task)) && !hiddenIds.has(task.id)
     ));
@@ -700,14 +732,21 @@ export function createTodoPage({
         onDone: (task) => {
           completedTasks.set(taskOccurrenceKey(task), task.end);
           saveCompletedTasks(completedTasks);
-          markWorldstateForTodoTask(task.id, currentModel);
+          markWorldstateForTodoTask(
+            task.id,
+            currentModel,
+            Date.now(),
+            undefined,
+            remoteWeaponStores,
+          );
           render(() => focusTodoAction('undo', task.id));
         },
         onHide: (id) => {
-          hideTodoTask(id);
-          hiddenIds.clear();
-          for (const hiddenId of readHiddenTodoTasks()) hiddenIds.add(hiddenId);
-          render(() => focusTodoAction('toggle-hidden'));
+          const result = hideTodoTask(id);
+          hiddenIds.add(id);
+          for (const hiddenId of result?.tasks || []) hiddenIds.add(hiddenId);
+          hiddenExpanded = true;
+          render(() => focusTodoAction('unhide', id, true));
         },
         onUndo: () => {},
       }),
@@ -725,7 +764,14 @@ export function createTodoPage({
         onUndo: (task) => {
           completedTasks.delete(taskOccurrenceKey(task));
           saveCompletedTasks(completedTasks);
-          unmarkWorldstateForTodoUndo(task.id, currentModel, completedTasks);
+          unmarkWorldstateForTodoUndo(
+            task.id,
+            currentModel,
+            completedTasks,
+            Date.now(),
+            undefined,
+            remoteWeaponStores,
+          );
           render(() => focusTodoAction('done', task.id));
         },
       }),
@@ -751,16 +797,19 @@ export function createTodoPage({
           },
         }),
         hiddenExpanded
-          ? el('div', { id: 'todo-hidden-list' }, taskTable({
+          ? el('div', { id: 'todo-hidden-list', class: 'todo-hidden__list' }, taskTable({
             tasks: hidden,
             completed: false,
             hidden: true,
             i18n,
             onUnhide: (id) => {
               unhideTodoTask(id);
-              hiddenIds.clear();
-              for (const hiddenId of readHiddenTodoTasks()) hiddenIds.add(hiddenId);
-              render(() => focusTodoAction('done', id));
+              hiddenIds.delete(id);
+              const restored = tasks.find((task) => task.id === id);
+              const action = restored && completedTasks.has(taskOccurrenceKey(restored)) ? 'undo' : 'done';
+              render(() => {
+                if (!focusTodoAction(action, id, true)) focusTodoAction('toggle-hidden');
+              });
             },
           }))
           : null,

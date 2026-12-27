@@ -1,6 +1,6 @@
 # Warframe Nexus
 
-A bilingual Warframe utility hub for daily and weekly to-do tracking, live worldstate and bounty boards, arbitration schedules, glyph acquisition lookup, KIM dialogue search and simulation, color palette matching, drop tables, local Riven screenshot analysis, and global Riven trade data.
+A bilingual Warframe utility hub for daily and weekly to-do tracking, live worldstate (including the 1999 Calendar) and bounty boards, arbitration schedules, glyph acquisition lookup, KIM dialogue search and simulation, color palette matching, drop tables, local Riven screenshot analysis, and global Riven trade data.
 
 [![Deploy Pages](https://github.com/zjm960929/warframe-nexus/actions/workflows/pages.yml/badge.svg)](https://github.com/zjm960929/warframe-nexus/actions/workflows/pages.yml)
 [![Build Windows desktop](https://github.com/zjm960929/warframe-nexus/actions/workflows/windows-desktop.yml/badge.svg)](https://github.com/zjm960929/warframe-nexus/actions/workflows/windows-desktop.yml)
@@ -27,8 +27,9 @@ English | [中文](README.zh.md)
 ## Features
 
 - **Minimal home page**: centered title, social links, and square tool cards linking to every available page.
-- **To-do list**: daily, weekly, and limited tasks with reset countdowns, including Catulast's weekly shop and other limited vendors; completed and hidden items persist locally, new task cycles restore automatically, and hidden items can be reviewed and restored. Completing a task also temporarily completes its matching Worldstate module, and completing a module marks its matching tasks done; modules mapped to multiple tasks are hidden only once all of them are complete. Hiding every task mapped to a Worldstate module also permanently hides the module, while hiding a module hides all of its mapped tasks; partial task hides stay todo-only, and restoring a task reveals the module without clearing other individually hidden tasks. Weekly resets do not clear hidden state.
+- **To-do list**: daily, weekly, and limited tasks with reset countdowns, including Catulast's weekly shop, the Tenet and Coda weapon shops, and other limited vendors; completed and hidden items persist locally, new task cycles restore automatically, and hidden items can be reviewed and restored. Completing a task also temporarily completes its matching Worldstate module, and completing a module marks its matching tasks done; modules mapped to multiple tasks are hidden only once all of them are complete. Hiding every task mapped to a Worldstate module also permanently hides the module, while hiding a module hides all of its mapped tasks; partial task hides stay todo-only, and restoring a task reveals the module without clearing other individually hidden tasks. Weekly resets do not clear hidden state.
 - **Worldstate**: world cycle timers, daily and weekly reset countdowns, Darvo's Deal, Void Trader, Nightwave, arbitration, alerts, invasions, current events, Sortie, Archon Hunt, Clan Weekly Initiative (this and next week's bonus region and reward tiers, cached until the next weekly reset with an update time), The Circuit (normal Warframes and Steel Path Incarnon weapons), the Steel Path weekly shop and daily incursions, Deep and Temporal Archimedea, Sentient Anomalies, and three fissure modules. Seven bounty modules cover Cetus, Fortuna, the Necralisk, Zariman, Sanctum Anatomica, Höllvania, and Fornax with localized objectives, enemy factions, mission types, allies, and refresh countdowns. Event cards show the event name, remaining time, and progress bar. Tenet Weapons and Coda Weapons modules show the current Ergo Glast and Eleanor offers with colored element icons, localized weapon and element names, valence percentages, and locally calculated four-day refresh countdowns. When the API is reachable, `/api/weapon-stores` prefers the project's public vendor-rotation dataset. If a rotation expiry has passed, the server tries again after one minute, then every 90 seconds up to three more times, before falling back to the Warframe Wiki source (a failed preferred-source request falls back immediately). The module is explicitly labeled as expired while its rotation data is expired and refresh attempts are still running, and remains labeled if the fallback cannot confirm newer data; the label clears once a valid refreshed rotation is received. A valid response is cached in the browser until the earliest advertised rotation reset, so reloads, route changes, and worldstate polling reuse unchanged store data instead of requesting it again; expired or invalid responses are not cached. The bundled snapshot is the final fallback.
+- **1999 Calendar**: shows the current 1999 season, localized tasks, rewards, and overrides, plus that season's character birthdays. Same-day rewards and overrides are grouped as bulleted choices, and every entry expands with the page instead of using an inner scrollbar. Completion syncs with its to-do task and follows the calendar countdown.
 - **Global and China servers**: a capsule switch beside the Worldstate title loads the international feed or the China Tencent feed; the choice is saved locally.
 - **Arbitration schedule**: current and next arbitration, a local-time grouped schedule, 1/3/7/30/90-day views, mission-type and enemy-faction filters, and inline type/faction badges.
 - **Riven calculator**: normal and spliced stat ranges by weapon type, Riven Mod rank, and stat count, with the fixed 1.20x disposition; the analysis follows the actual selected positive and negative stats. Upload or paste a Riven screenshot for local Tesseract OCR, then edit the detected weapon, attributes, and values before analysis. OCR needs an HTTP-served page because Tesseract uses Worker/WASM assets; use `npm start` or the deployed site. The analysis mode also shows the matching stat tables below, while the separate **Query attribute values** view can inspect any rank and attribute setup without changing the analysis. The **Riven trade data** view reads DE's weekly Riven market dataset and provides search, weapon-type, companion-weapon grouping, reroll-state, sorting, sample heat, and average/median/min/max platinum prices.
@@ -79,12 +80,14 @@ Useful environment variables:
 | `NODE_USE_ENV_PROXY` | empty | Set to `1` to let Node use the proxy variables |
 | `WF_FRESH_MIN_INTERVAL_MS` | `5000` | Minimum interval for manual `fresh=1` refreshes |
 | `WF_ALLOWED_ORIGINS` | Pages, Render, and local origin | Comma-separated CORS allowlist |
+| `WF_TRUST_PROXY_HOPS` | `0` (`1` on Render) | Number of reverse-proxy hops to trust from `X-Forwarded-For`; an explicit `0` disables that fallback |
+| `WF_TRUST_CLOUDFLARE` | `0` (`1` on Render) | Trust Cloudflare's `CF-Connecting-IP` as the visitor address; set to `0` to ignore it |
 | `WF_NEXUS_STATS_TOKEN` | empty | Bearer token for `/api/stats`; the statistics endpoint is disabled when empty |
 | `WF_NEXUS_STATS_FILE` | `.data/request-stats.json` | Request-statistics snapshot path; set to `off` to disable persistence |
 | `WF_NEXUS_STATS_RETENTION_DAYS` | `30` | Number of UTC days of aggregated request statistics to retain |
 | `WF_NEXUS_STATS_FLUSH_MS` | `5000` | Debounce interval before writing the statistics snapshot |
 
-The server aggregates requests by source IP address, request target, and page/app version per UTC day. For API requests, the version comes from the `v` query parameter; static data-file `v` values are content hashes and are not treated as app versions. Query `GET /api/stats` with `Authorization: Bearer <WF_NEXUS_STATS_TOKEN>` to receive JSON summaries (`byDate`, `byApi`, `byVersion`, `byIp`) and per-combination `count`/`lastSeenAt` values. `apiRequests` and `byApi` cover only `/api/*`; `byResource` also buckets static app traffic (`web:*`) and Render internal health checks (`system:health`) so the total can be compared with Render's request graph. Optional query filters are `date=YYYY-MM-DD`, `api=/api/worldstate` (also accepts a resource bucket such as `api=web:js`), `version=1.3.6`, `ip=...`, and `limit=1..5000`. Statistics requests themselves are not counted. Clients that do not send a version are recorded as `unknown`. The snapshot lives on the server filesystem and Render's default filesystem is temporary, so redeploys can reset it.
+The server aggregates requests by source IP address, request target, and page/app version per UTC day. For API requests, the version comes from the `v` query parameter; static data-file `v` values are content hashes and are not treated as app versions. Query `GET /api/stats` with `Authorization: Bearer <WF_NEXUS_STATS_TOKEN>` to receive JSON summaries (`byDate`, `byApi`, `byVersion`, `byIp`) and per-combination `count`/`lastSeenAt` values. `apiRequests` and `byApi` cover only `/api/*`; `byResource` also buckets static app traffic (`web:*`) and Render internal health checks (`system:health`) so the total can be compared with Render's request graph. Optional query filters are `date=YYYY-MM-DD`, `api=/api/worldstate` (also accepts a resource bucket such as `api=web:js`), `version=1.3.7`, `ip=...`, and `limit=1..5000`. Statistics requests themselves are not counted. Clients that do not send a version are recorded as `unknown`. The snapshot lives on the server filesystem and Render's default filesystem is temporary, so redeploys can reset it.
 
 Example:
 
@@ -149,6 +152,7 @@ The optional repository variable `WF_NEXUS_API_BASE` configures the external API
 ```bash
 npm ci
 npm run build:pages
+npm run desktop:install # fetch the local Electron runtime for desktop:start and local packaging
 npm run desktop:start   # optional local desktop launch for debugging
 npm run desktop:pack    # release preparation only: unpacked build in dist-electron
 npm run desktop:build   # release preparation only: Windows x64 NSIS installer
@@ -217,7 +221,7 @@ api.warframe.com/cdn/worldState.php
 
 ## Code signing policy
 
-Free code signing provided by SignPath.io, certificate by SignPath Foundation.
+Warframe Nexus is applying for free code signing provided by SignPath.io, with a certificate from the SignPath Foundation.
 
 - Committers and reviewers: [@zjm960929](https://github.com/zjm960929)
 - Approvers: [@zjm960929](https://github.com/zjm960929)
@@ -233,6 +237,8 @@ Depending on the version used, the application contacts these public services to
 
 - Render API for worldstate data, with direct fallback to the official Digital Extremes or Tencent worldstate feeds
 - The official weekly Warframe Riven trade dataset
+- The project-maintained public vendor-rotation dataset for Tenet and Coda weapon stores
+- Warframe Wiki pages as a fallback for weapon-store rotations
 - GitHub Releases for automatic update checks
 
 The local OCR implementation runs on the user's computer and does not upload screenshots. External links are opened in the system browser or mail client only after the user clicks them. No Warframe account information or screenshots are intentionally collected. As with any internet request, third-party service providers may receive standard request metadata such as IP addresses.
@@ -248,6 +254,8 @@ warframe-nexus/
   server.mjs                 Static server + worldstate/weapon-store proxy
   render.yaml                Render Web Service blueprint
   src/official.mjs           Official fetch, parse, and request guard
+  src/official-parse-worker.mjs  Isolated worldstate parser worker
+  src/client-ip.mjs          Trusted proxy and Cloudflare visitor IP resolution
   src/weekly-vault.mjs       Public WeeklyVaultBonusRewards parser
   src/vendor-rotation.mjs    Preferred vendor-rotation dataset fetch and validation
   src/wiki-weapon-stores.mjs Fallback Warframe Wiki weapon-store source
@@ -261,7 +269,8 @@ warframe-nexus/
     js/
       app.js                 Startup, routing, theme, language, refresh
       normalize.js           Pure worldstate normalization
-clan-weekly-cache.js   Clan Weekly Initiative cache and update metadata
+      calendar-birthdays.js  Static 1999 calendar birthdays and season filtering
+      clan-weekly-cache.js   Clan Weekly Initiative cache and update metadata
       localize.js            Official term localization
       i18n.js                UI copy and date/countdown formatting
       riven-weapons.js       Official Riven weapon index
@@ -290,7 +299,7 @@ npm ci
 npm test
 ```
 
-The Node test suite covers normalization, deterministic bounty generation, arbitration selection, localization, bilingual copy consistency, term mappings, fissure ordering, Riven scanning, Riven calculations, Riven trade parsing, glyph data integrity, KIM search/simulation across every bundled conversation, palette similarity/data coverage, and drop-table data integrity/localization.
+The Node test suite covers normalization, deterministic bounty generation, arbitration selection, localization and template placeholder mapping, bilingual copy consistency, term mappings, 1999 Calendar and birthday season behavior, weapon-shop task synchronization, hide/completion sync, Render and Cloudflare client IP resolution, parser worker timeouts, fissure ordering, Riven scanning/calculations/trade parsing, glyph data integrity, KIM search/simulation across every bundled conversation, palette similarity/data coverage, and drop-table data integrity/localization.
 
 ### Local build smoke test
 
@@ -302,15 +311,15 @@ Then serve `docs/` through a static server and verify the main routes.
 
 ## Release
 
-The current release is **v1.3.6**.
+The current release is **v1.3.7**.
 
-1. Run `npm test`.
-2. Run `npm run build:pages` (refresh static data with `npm run build:data` or the relevant build script when data changed).
-3. Commit the source and generated artifacts.
-4. Create an annotated tag matching `package.json`.
-5. Push `main` and the tag.
-6. Confirm the GitHub Pages workflow completed successfully.
-7. Confirm the Windows desktop workflow produced the installer artifact. Attach the installer, `.blockmap`, and `latest.yml` to the published GitHub Release when shipping an Electron update.
+1. Run `npm test`, `npm run build:pages`, and `npm run build:standalone`; validate the main routes with `test.html` or the generated site.
+2. Synchronize the version in `package.json`, `package-lock.json`, both README files, `public/index.html`, and the generated `docs/index.html` (rebuilt by `build:pages`). Update the privacy, code-signing policy, and third-party notices when behavior or dependencies change.
+3. Draft the bilingual Release Note and obtain approval before any public action. Keep the draft out of the repository.
+4. Remove local temporary files such as `test.html`, `artifacts/`, and `.cache/`.
+5. Commit with an English Conventional Commit, then create the annotated tag `vX.Y.Z`.
+6. Push `main` with tags and wait for both the Pages and Windows desktop workflows to succeed.
+7. Verify the installer, `.blockmap`, and `latest.yml` agree on version, size, and SHA-512, publish the GitHub Release, and confirm the live site and downloadable assets.
 
 ## Contributing
 

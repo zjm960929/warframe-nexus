@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'wf-nexus-shell-v21';
-const DATA_CACHE = 'wf-nexus-data-v21';
+const SHELL_CACHE = 'wf-nexus-shell-v22';
+const DATA_CACHE = 'wf-nexus-data-v22';
 const SCOPE = self.registration.scope;
 
 function scoped(path) {
@@ -11,16 +11,67 @@ const SHELL = [
   'index.html',
   'assets/css/styles.css',
   'js/app.js',
+  'js/arbitration.js',
+  'js/bounty-data.js',
+  'js/bounty-seed.js',
+  'js/calendar-birthdays.js',
+  'js/clan-weekly.js',
+  'js/clan-weekly-cache.js',
+  'js/completion-sync.js',
+  'js/custom-colors.js',
+  'js/dom.js',
+  'js/drops-search.js',
+  'js/factions.js',
+  'js/features.js',
+  'js/fornax-bounty-data.js',
+  'js/green-screen.js',
+  'js/hide-sync.js',
+  'js/i18n.js',
+  'js/icons.js',
+  'js/kim.js',
+  'js/localize.js',
+  'js/normalize.js',
+  'js/pages/arbitration.js',
+  'js/pages/drops.js',
+  'js/pages/glyphs.js',
+  'js/pages/home.js',
+  'js/pages/kim.js',
+  'js/pages/live.js',
+  'js/pages/palette.js',
+  'js/pages/placeholder.js',
+  'js/pages/riven.js',
+  'js/pages/todo.js',
   'js/page-version.js',
+  'js/palette.js',
+  'js/riven.js',
+  'js/riven-data.js',
+  'js/riven-scan.js',
+  'js/riven-splice-data.js',
+  'js/riven-trade.js',
+  'js/riven-weapons.js',
+  'js/steel-path-incursions.js',
+  'js/tau-nodes.js',
+  'js/time.js',
+  'js/versioned-data.js',
+  'js/weapon-stores.js',
+  'js/worldstate-freshness.js',
   'locales/zh-CN.json',
   'locales/en.json',
   'data/versions.json',
   'manifest.json',
 ].map(scoped);
+// Available in the bundled Pages output, but not in the unbundled server tree.
+const OPTIONAL_SHELL = [
+  'data/worldstate.json',
+  'data/worldstate-cn.json',
+].map(scoped);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL)),
+    caches.open(SHELL_CACHE).then(async (cache) => {
+      await cache.addAll(SHELL);
+      await Promise.allSettled(OPTIONAL_SHELL.map((url) => cache.add(url)));
+    }),
   );
 });
 

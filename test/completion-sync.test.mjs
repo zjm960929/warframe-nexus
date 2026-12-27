@@ -180,3 +180,165 @@ test('Clan Weekly Initiative completion expires at the next weekly reset', () =>
   ]);
   assert.equal(readTodoCompletedTasks(storage).has(`clan-weekly@${nextModel.weeklyReset}`), false);
 });
+
+test('Tenet and Coda weapon-shop tasks use their own independent four-day resets', () => {
+  const tenetEnd = '2026-12-29T00:00:00.000Z';
+  const codaEnd = '2026-12-26T00:00:00.000Z';
+  assert.deepEqual(todoTaskOccurrencesForModule('tenetWeapons', model, now), [
+    { taskId: 'tenet-weapons', end: tenetEnd, key: `tenet-weapons@${tenetEnd}` },
+  ]);
+  assert.deepEqual(todoTaskOccurrencesForModule('codaWeapons', model, now), [
+    { taskId: 'coda-weapons', end: codaEnd, key: `coda-weapons@${codaEnd}` },
+  ]);
+
+  const nextNow = Date.UTC(2026, 11, 26, 0, 5, 0);
+  assert.equal(
+    worldstateCompletionToken('tenetWeapons', model, nextNow),
+    worldstateCompletionToken('tenetWeapons', model, now),
+  );
+  assert.notEqual(
+    worldstateCompletionToken('codaWeapons', model, nextNow),
+    worldstateCompletionToken('codaWeapons', model, now),
+  );
+  assert.equal(
+    worldstateCompletionToken('codaWeapons', model, nextNow),
+    `codaWeapons:${todoTaskOccurrencesForModule('codaWeapons', model, nextNow)[0].end}`,
+  );
+  assert.notEqual(
+    worldstateCompletionToken('tenetWeapons', model, now),
+    worldstateCompletionToken('codaWeapons', model, now),
+  );
+});
+
+test('weapon-shop tokens and todo occurrences keep the modules’ advertised resets', () => {
+  const remoteWeaponStores = {
+    tenet: { resetsAt: '2026-12-30T12:00:00.000Z' },
+    coda: { resetsAt: '2026-12-31T00:00:00.000Z' },
+  };
+  assert.equal(
+    worldstateCompletionToken('tenetWeapons', model, now, remoteWeaponStores),
+    'tenetWeapons:2026-12-30T12:00:00.000Z',
+  );
+  assert.equal(
+    worldstateCompletionToken('codaWeapons', model, now, remoteWeaponStores),
+    'codaWeapons:2026-12-31T00:00:00.000Z',
+  );
+  assert.deepEqual(todoTaskOccurrencesForModule('tenetWeapons', model, now, remoteWeaponStores), [
+    {
+      taskId: 'tenet-weapons',
+      end: '2026-12-30T12:00:00.000Z',
+      key: 'tenet-weapons@2026-12-30T12:00:00.000Z',
+    },
+  ]);
+  assert.deepEqual(todoTaskOccurrencesForModule('codaWeapons', model, now, remoteWeaponStores), [
+    {
+      taskId: 'coda-weapons',
+      end: '2026-12-31T00:00:00.000Z',
+      key: 'coda-weapons@2026-12-31T00:00:00.000Z',
+    },
+  ]);
+});
+
+test('weapon-shop completion syncs only with its own todo and rotation', () => {
+  const tenetEnd = '2026-12-29T00:00:00.000Z';
+  const codaEnd = '2026-12-26T00:00:00.000Z';
+  const storage = memoryStorage();
+  saveTodoCompletedTasks(new Map([[`tenet-weapons@${tenetEnd}`, tenetEnd]]), storage);
+  assert.equal(markWorldstateForTodoTask('tenet-weapons', model, now, storage), 'tenetWeapons');
+  assert.equal(
+    readCompletedModules(storage).tenetWeapons,
+    worldstateCompletionToken('tenetWeapons', model, now),
+  );
+  assert.equal(readCompletedModules(storage).codaWeapons, undefined);
+
+  const reverseStorage = memoryStorage();
+  saveCompletedModules({ codaWeapons: 'token' }, reverseStorage);
+  assert.equal(markTodoTasksForModule('codaWeapons', model, now, reverseStorage), true);
+  const completed = readTodoCompletedTasks(reverseStorage);
+  assert.equal(completed.get(`coda-weapons@${codaEnd}`), codaEnd);
+  assert.equal(completed.has(`tenet-weapons@${tenetEnd}`), false);
+
+  const nextTenetEnd = '2027-01-02T00:00:00.000Z';
+  const nextCycle = memoryStorage();
+  saveTodoCompletedTasks(
+    new Map([[`tenet-weapons@${nextTenetEnd}`, nextTenetEnd]]),
+    nextCycle,
+  );
+  assert.equal(markWorldstateForTodoTask('tenet-weapons', model, now, nextCycle), null);
+});
+
+test('1999 Calendar completion follows its own calendar countdown', () => {
+  const withCalendar = {
+    ...model,
+    calendar: { end: '2026-12-31T00:00:00.000Z' },
+  };
+  const calendarEnd = withCalendar.calendar.end;
+  assert.equal(
+    worldstateCompletionToken('calendar', withCalendar, now),
+    `calendar:${calendarEnd}`,
+  );
+  assert.deepEqual(todoTaskOccurrencesForModule('calendar', withCalendar, now), [
+    { taskId: 'calendar', end: calendarEnd, key: `calendar@${calendarEnd}` },
+  ]);
+
+  const storage = memoryStorage();
+  saveTodoCompletedTasks(new Map([[`calendar@${calendarEnd}`, calendarEnd]]), storage);
+  assert.equal(markWorldstateForTodoTask('calendar', withCalendar, now, storage), 'calendar');
+  assert.equal(readCompletedModules(storage).calendar, `calendar:${calendarEnd}`);
+
+  const reverseStorage = memoryStorage();
+  saveCompletedModules({ calendar: 'token' }, reverseStorage);
+  assert.equal(markTodoTasksForModule('calendar', withCalendar, now, reverseStorage), true);
+  assert.equal(readTodoCompletedTasks(reverseStorage).get(`calendar@${calendarEnd}`), calendarEnd);
+
+  const nextCalendar = {
+    ...model,
+    calendar: { end: '2027-01-07T00:00:00.000Z' },
+  };
+  assert.notEqual(
+    worldstateCompletionToken('calendar', nextCalendar, now),
+    readCompletedModules(storage).calendar,
+  );
+  assert.deepEqual(todoTaskOccurrencesForModule('calendar', nextCalendar, now), [
+    {
+      taskId: 'calendar',
+      end: '2027-01-07T00:00:00.000Z',
+      key: 'calendar@2027-01-07T00:00:00.000Z',
+    },
+  ]);
+});
+
+test('completion sync tolerates a blocked localStorage getter', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    get: () => {
+      throw new Error('storage blocked');
+    },
+  });
+  try {
+    assert.deepEqual([...readTodoCompletedTasks()], []);
+    assert.deepEqual(readCompletedModules(), {});
+    assert.equal(markTodoTasksForModule('sortie', model, now), false);
+    assert.equal(markWorldstateForTodoTask('sortie', model, now), null);
+    assert.equal(clearTodoTasksForModules(['sortie']), false);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+  }
+});
+
+test('calendar completion falls back to the weekly reset when calendar data is absent', () => {
+  const withoutCalendar = { ...model, calendar: undefined };
+  assert.equal(
+    worldstateCompletionToken('calendar', withoutCalendar, now),
+    `calendar:${model.weeklyReset}`,
+  );
+  assert.deepEqual(todoTaskOccurrencesForModule('calendar', withoutCalendar, now), [
+    {
+      taskId: 'calendar',
+      end: model.weeklyReset,
+      key: `calendar@${model.weeklyReset}`,
+    },
+  ]);
+});

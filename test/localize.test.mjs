@@ -49,6 +49,17 @@ test('official templates receive values from the raw description', () => {
   assert.equal(punctuation, '战甲和友军超宏防护获取量减少 75%。');
 });
 
+test('templates map placeholders by name and occurrence instead of English order', () => {
+  assert.equal(
+    loc.sentence('Drop a mine that tethers up to 4 enemies in 10m for 8s.'),
+    '扔下一枚地雷，能在 10 米范围内最多束缚 4 个敌人，持续 8 秒。',
+  );
+  assert.equal(
+    loc.sentence('Health Pickups give 25% Energy. Energy Pickups give 50% Health.'),
+    '拾取生命球额外获得 25% 能量。拾取能量球额外获得 50% 生命。',
+  );
+});
+
 test('Nightwave titles and challenge templates match official punctuation', () => {
   assert.equal(loc.text("Builder's Touch"), '制造者之触');
   assert.equal(

@@ -16,6 +16,7 @@ import {
   getCachedRemoteWeaponStores,
   needsWeaponStoreRefresh,
   nextWeaponStoreReset,
+  resolveWeaponStoreReset,
 } from '../public/js/weapon-stores.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -108,6 +109,26 @@ test('weapon store resets are derived locally from the four-day UTC epochs', () 
   assert.equal(nextWeaponStoreReset('coda', now).toISOString(), '2026-12-26T00:00:00.000Z');
   assert.equal(nextWeaponStoreReset('coda', Date.UTC(2026, 11, 26)).toISOString(), '2026-12-30T00:00:00.000Z');
   assert.equal(nextWeaponStoreReset('tenet', Date.UTC(2015, 11, 3)).toISOString(), '2015-12-07T00:00:00.000Z');
+});
+
+test('shared countdown resolution keeps the Tenet and Coda rotations independent', () => {
+  const now = Date.UTC(2026, 11, 25, 10, 0, 0);
+  const afterCodaReset = Date.UTC(2026, 11, 26, 0, 5, 0);
+  assert.equal(resolveWeaponStoreReset('tenet', {}, now), '2026-12-29T00:00:00.000Z');
+  assert.equal(resolveWeaponStoreReset('coda', {}, now), '2026-12-26T00:00:00.000Z');
+  assert.equal(resolveWeaponStoreReset('tenet', {}, afterCodaReset), '2026-12-29T00:00:00.000Z');
+  assert.equal(resolveWeaponStoreReset('coda', {}, afterCodaReset), '2026-12-30T00:00:00.000Z');
+
+  const remoteStores = {
+    tenet: { resetsAt: '2026-12-29T00:00:00.000Z' },
+    coda: { resetsAt: '2026-12-30T00:00:00.000Z' },
+  };
+  assert.equal(resolveWeaponStoreReset('tenet', remoteStores, now), remoteStores.tenet.resetsAt);
+  assert.equal(resolveWeaponStoreReset('coda', remoteStores, now), remoteStores.coda.resetsAt);
+  assert.equal(
+    resolveWeaponStoreReset('coda', { coda: { resetsAt: '2026-12-26T00:00:00.000Z' } }, afterCodaReset),
+    '2026-12-30T00:00:00.000Z',
+  );
 });
 
 test('weapon stores are only re-requested when missing, expired, or at a rotation boundary', () => {

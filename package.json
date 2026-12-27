@@ -1,11 +1,11 @@
 {
     "name": "warframe-nexus",
-  "version": "1.3.6",
+  "version": "1.3.7",
     "private": true,
     "license": "MIT",
     "type": "module",
     "main": "electron/main.mjs",
-    "description": "A bilingual Warframe utility hub for to-do tracking, live worldstate and bounty boards, arbitration, Riven analysis and trade data, glyphs, drop tables, palette color matching, and KIM messenger.",
+    "description": "A bilingual Warframe utility hub for to-do tracking, live worldstate including the 1999 Calendar, bounty boards, arbitration, Riven analysis and trade data, glyphs, drop tables, palette color matching, and KIM messenger.",
     "scripts": {
         "start": "node server.mjs",
         "dev": "node --watch server.mjs",
@@ -20,6 +20,7 @@
         "build:palette": "node scripts/build-palette.mjs",
         "build:drops": "node scripts/build-drops.mjs",
         "desktop:start": "electron .",
+        "desktop:install": "node node_modules/electron/install.js",
         "desktop:prepare": "node scripts/build-electron-renderer.mjs && node scripts/build-electron-worldstate-data.mjs",
         "desktop:verify": "node scripts/verify-electron-package.mjs",
         "desktop:pack": "npm run desktop:prepare && electron-builder --win dir --x64 --publish never && npm run desktop:verify",
@@ -43,5 +44,10 @@
         "sharp": "^0.35.6",
         "tesseract.js": "^7.0.0",
         "terser": "^5.51.4"
+    },
+    "overrides": {
+        "electron-updater": {
+            "semver": "7.8.6"
+        }
     }
 }

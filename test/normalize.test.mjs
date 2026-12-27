@@ -306,6 +306,104 @@ test('cycles and Darvo deal are normalised', () => {
   assert.equal(normalizeWorldstate(fall, NOW).cycles[6].state, 'fall');
 });
 
+test('1999 calendar normalizes season, countdown and all four event types', () => {
+  const raw = fixture();
+  raw.calendar = {
+    activation: '2026-11-23T00:00:00.000Z',
+    expiry: '2026-11-30T00:00:00.000Z',
+    season: 'Fall',
+    yearIteration: 26,
+    version: 19,
+    requirements: [],
+    days: [
+      {
+        date: '1999-05-11T00:00:00.000Z',
+        events: [
+          {
+            type: 'Override',
+            upgrade: {
+              title: 'Toxic Shot',
+              description: 'Add 25% Gas Status Chance to Primary and Secondary weapons.',
+            },
+          },
+          {
+            type: 'To Do',
+            challenge: {
+              title: 'Make it personal',
+              description: 'Kill 75 Scaldra Troops with Melee Weapons',
+            },
+          },
+        ],
+      },
+      {
+        date: '1999-04-04T00:00:00.000Z',
+        events: [
+          {
+            type: 'Birthday',
+            dialogueName: 'Arthur',
+            dialogueConvo: 'Happy Birthday',
+          },
+        ],
+      },
+      {
+        date: '1999-04-07T00:00:00.000Z',
+        events: [
+          {
+            type: 'Big Prize!',
+            reward: 'Forma Blueprint',
+            uniqueName: '/Lotus/StoreItems/Types/Recipes/Components/FormaBlueprint',
+          },
+        ],
+      },
+      { date: '1999-04-08T00:00:00.000Z', events: [] },
+    ],
+  };
+
+  const calendar = normalizeWorldstate(raw, NOW).calendar;
+  assert.equal(calendar.season, 'fall');
+  assert.equal(calendar.end, '2026-11-30T00:00:00.000Z');
+  assert.equal(calendar.yearIteration, 26);
+  assert.equal(calendar.version, 19);
+  assert.deepEqual(calendar.days.map((day) => day.date), [
+    '1999-04-04T00:00:00.000Z',
+    '1999-04-07T00:00:00.000Z',
+    '1999-04-08T00:00:00.000Z',
+    '1999-05-11T00:00:00.000Z',
+  ]);
+
+  const events = Object.fromEntries(
+    calendar.days.flatMap((day) => day.events).map((event) => [event.type, event]),
+  );
+  assert.deepEqual(events.challenge, {
+    type: 'challenge',
+    rawType: 'To Do',
+    title: 'Make it personal',
+    description: 'Kill 75 Scaldra Troops with Melee Weapons',
+    uniqueName: '',
+  });
+  assert.deepEqual(events.reward, {
+    type: 'reward',
+    rawType: 'Big Prize!',
+    title: 'Forma Blueprint',
+    description: '',
+    uniqueName: '/Lotus/StoreItems/Types/Recipes/Components/FormaBlueprint',
+  });
+  assert.deepEqual(events.upgrade, {
+    type: 'upgrade',
+    rawType: 'Override',
+    title: 'Toxic Shot',
+    description: 'Add 25% Gas Status Chance to Primary and Secondary weapons.',
+    uniqueName: '',
+  });
+  assert.deepEqual(events.birthday, {
+    type: 'birthday',
+    rawType: 'Birthday',
+    title: 'Arthur',
+    description: 'Happy Birthday',
+    uniqueName: '',
+  });
+});
+
 test('Tau fissure nodes use official display names and drop placeholder factions', () => {
   const raw = fixture();
   raw.fissures = [

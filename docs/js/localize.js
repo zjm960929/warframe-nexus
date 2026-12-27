@@ -134,9 +134,37 @@ export function createLocalizer(lang, terms) {
       )).join('')}$`;
       const match = new RegExp(pattern, 'i').exec(input);
       if (!match) continue;
+      const values = new Map();
+      const occurrences = new Map();
       let index = 1;
-      const translated = entry.zh.replace(/(\|[A-Za-z0-9_]+\||\{[^}]+\})/g, () => match[index++] || '');
-      if (hasCjk(translated)) return normalizeChineseCopy(fallbackText(translated));
+      for (const part of parts) {
+        const token = /^\|([A-Za-z0-9_]+)\|$/.exec(part) || /^\{([^}]+)\}$/.exec(part);
+        if (!token) continue;
+        const name = token[1].toUpperCase();
+        const occurrence = occurrences.get(name) || 0;
+        occurrences.set(name, occurrence + 1);
+        values.set(`${name}#${occurrence}`, match[index] ?? '');
+        index += 1;
+      }
+      const used = new Map();
+      let missing = false;
+      const translated = entry.zh.replace(/(\|([A-Za-z0-9_]+)\||\{([^}]+)\})/g, (
+        full,
+        _token,
+        pipeName,
+        braceName,
+      ) => {
+        const name = String(pipeName || braceName).toUpperCase();
+        const occurrence = used.get(name) || 0;
+        used.set(name, occurrence + 1);
+        const value = values.get(`${name}#${occurrence}`);
+        if (value === undefined) {
+          missing = true;
+          return full;
+        }
+        return value;
+      });
+      if (!missing && hasCjk(translated)) return normalizeChineseCopy(fallbackText(translated));
     }
     return null;
   }

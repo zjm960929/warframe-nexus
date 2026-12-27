@@ -66,4 +66,8 @@ test('term dictionary contains no unresolved placeholder values', () => {
     assert.ok(!value.includes('[PH]'), `${key} has a PH placeholder`);
     assert.ok(!/[|<>]/.test(value), `${key} has a placeholder token`);
   }
+  for (const [key, value] of Object.entries(terms.internalNames)) {
+    assert.equal(typeof value, 'string', key);
+    assert.ok(!/[<>]/.test(value), `${key} has unresolved markup`);
+  }
 });

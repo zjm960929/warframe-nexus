@@ -30,7 +30,7 @@ test('native dialogs use a level-one heading for their primary title', () => {
   assert.match(app, /renderColorGroup\(group, 'h3'\)/);
 });
 
-test('custom theme colors remain hidden for the 1.3.6 release', () => {
+test('custom theme colors remain hidden behind the release flag', () => {
   assert.match(index, /window\.__WF_NEXUS_CUSTOM_THEME_COLORS_ENABLED__ = false;/);
   assert.match(index, /<div class="header-switch" hidden>\s*<button[^>]*id="color-customize"[^>]*hidden/);
   assert.match(app, /const CUSTOM_THEME_COLORS_ENABLED = globalThis\.__WF_NEXUS_CUSTOM_THEME_COLORS_ENABLED__ === true;/);

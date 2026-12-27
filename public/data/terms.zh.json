@@ -1,14 +1,15 @@
 {
   "meta": {
-    "generatedAt": "2026-12-27T07:46:56.014Z",
+    "generatedAt": "2026-12-27T17:29:26.742Z",
     "source": "Warframe_zh_en.tsv",
     "note": "Official Simplified Chinese strings extracted with ee-localization. English fallback is retained when no direct entry exists.",
-    "version": "aa065807c9ff517d"
+    "version": "766c042fef20eb31"
   },
   "strings": {
     "1999": "1999",
     "player": "Player",
     "10,000 höllars cache": "10,000 霍币储藏箱",
+    "breach techrot": "破解科腐者",
     "breach failed!": "破解失败！",
     "coda worm injected": "终幕者蠕虫已注入",
     "höllvania central mall": "霍瓦尼亚中央商场",
@@ -97,7 +98,9 @@
     "+5% attack and movement speed. increases with critical melee hits.": "增加 5% 攻击和移动速度。近战攻击造成暴击时效果增强。",
     "hitnsplit": "快刀斩乱麻",
     "upcoming birthday": "即将到来的生日",
+    "every 10th shot adds 10 blast stacks on hit.": "每第 10 次射击命中时造成 10 层爆炸异常状态。",
     "have a blast": "爆炸派对",
+    "chemistry available": "可提升好感度",
     "hacked emails": "被盗的电子邮件",
     "we should break up...": "我们应该分手……",
     "receive an arcane to install on your gear.": "获得一个赋能来安装在你的装备上。",
@@ -123,6 +126,7 @@
     "kim messenger is only available in base of operations.": "即时通只能在行动基地使用。",
     "whoops! drippy couldnt find that for you. try again later!": "哎呀！滴答没能找到你要的资料。请稍后再试！",
     "birthday": "生日",
+    "send a message!\\n+ chemistry": "发送消息！\\n+ 好感度",
     "skip their birthday!": "跳过他们的生日！",
     "special event!": "特殊事件！",
     "to do": "待办事项",
@@ -149,8 +153,13 @@
     "sun": "星期日",
     "thu": "星期四",
     "tue": "星期二",
+    "upgrades": "升级",
     "hover over a hex to view details": "将鼠标悬停在六人组上以查看详细信息",
+    "hex factor": "六人组触发增益",
     "maxed!": "已达到最大！",
+    "hex boost": "六人组被动增益",
+    "hex factor override": "六人组触发增益覆写",
+    "hex boost override": "六人组被动增益覆写",
     "contains 200 vosfor, which may be traded with loid in the sanctum anatomica for arcanes.": "内含 200 个荧尘，可以用于在解剖圣所与洛德交换赋能。",
     "vosfor cache": "荧尘储藏箱",
     "wed": "星期三",
@@ -164,6 +173,7 @@
     "got your back": "好兄弟",
     "non-tenno allies within 20m all gain +5% melee attack speed and +20% fire rate for each one in range.": "20 米范围内每名非 Tenno 友军增加 5% 近战攻击速度和 20% 射速。",
     "more the merrier": "人多势众",
+    "attacks from specters or companions have a 25% chance to cause radiation status.": "魅影或同伴的攻击有 25% 的几率触发辐射异常状态。",
     "friendly fallout": "辐射支援",
     "complete the bounty to proceed.": "完成赏金任务以继续。",
     "do you really want to forget your relationships when the calendar year resets?": "当日历年重置时，你确定要忘记所有的关系吗？",
@@ -183,26 +193,93 @@
     "a new years invitation": "新年邀约",
     "a small wobbly statue of the protoframe eleanor.": "一小座原型战甲埃莉诺摇头娃娃。",
     "noggle statue - eleanor nightingale": "埃莉诺·南丁格尔摇头娃娃",
+    "each meter traveled grants 1 electricity damage. attacking consumes 10% of the accumulated charge.": "每移动 1 米可获得 1 电击伤害。攻击会消耗 10% 的累积伤害。",
     "static buildup": "电势积累",
+    "add 25% status damage and electricity status chance to all weapons.": "为所有武器增加 25% 的异常状态伤害和电击异常状态触发几率。",
     "bottled lightning": "瓶装闪电",
+    "on landing from a bullet jump gain +50% electricity damage for 3s.": "旋身飞跃落地时增加 50% 电击伤害，持续 3 秒。",
     "dynamo jump": "电能飞跃",
     "find kalymos or extract": "找到卡利莫斯或撤离",
     "track legacyte": "追踪传承种",
-    "legacytes defeated:": "已击败的传承种： ",
+    "legacytes defeated:": "已击败的传承种：",
     "the techrot umbilix is allowing the legacyte to escape. destroy it!": "科腐者脐带让传承种得以逃脱。摧毁它！",
     "pulls a fleeing legacyte into the techrot below where it can no longer be hunted.": "将逃跑的传承种拉入下方的科腐者体内，在那里它无法再被狩猎。",
     "techrot umbilix": "科腐者脐带",
     "the legacyte is escaping!": "传承种正在逃跑！",
-    "extract": "撤离 ",
+    "extract": "撤离",
     "tracking legacyte": "追踪传承种",
     "find kalymos": "找到卡利莫斯",
     "follow kalymos": "跟着卡利莫斯",
+    "harvest legacyte": "收割传承种",
     "harvest the legacyte": "收割传承种",
     "pherogland": "费洛蒙腺体",
     "defeat legacyte": "击败传承种",
     "protect kalymos": "保护卡利莫斯",
     "legacyte escaped": "传承种已逃脱",
-    "energy orbs increase ability range by 10% for 10s.": "能量球增加技能范围 10% ，持续 10 秒。",
+    "on ability cast increase ability range by 10% for 10s.": "使用技能后技能范围增加 10%，持续 10 秒。",
+    "on aim increase ability range by 10% for 10s.": "瞄准时技能范围增加 10%，持续 10 秒。",
+    "on airborne melee kill increase ability range by 10% for 10s.": "空中近战击杀时技能范围增加 10%，持续 10 秒。",
+    "on assault rifle headshot increase ability range by 10% for 10s.": "突击步枪爆头时技能范围增加 10%，持续 10 秒。",
+    "on cold status effect increase ability range by 10% for 10s.": "触发冰冻异常状态时技能范围增加 10%，持续 10 秒。",
+    "on consecutive weak point hits increase ability range by 10% for 10s.": "连续击中弱点时技能范围增加 10%，持续 10 秒。",
+    "on critical hit increase ability range by 10% for 10s.": "造成暴击后技能范围增加 10%，持续 10 秒。",
+    "on damaged increase ability range by 10% for 10s.": "受到伤害时技能范围增加 10%，持续 10 秒。",
+    "on electricity status effect increase ability range by 10% for 10s.": "触发电击异常状态时技能范围增加 10%，持续 10 秒。",
+    "on energy depleted increase ability range by 10% for 10s.": "能量耗尽时技能范围增加 10%，持续 10 秒。",
+    "on energy pickup increase ability range by 10% for 10s.": "拾起能量时技能范围增加 10%，持续 10 秒。",
+    "on finisher increase ability range by 10% for 10s.": "处决攻击时技能范围增加 10%，持续 10 秒。",
+    "on finisher kill increase ability range by 10% for 10s.": "处决击杀时技能范围增加 10%，持续 10 秒。",
+    "on firing increase ability range by 10% for 10s.": "开火时技能范围增加 10%，持续 10 秒。",
+    "on enemy frozen increase ability range by 10% for 10s.": "敌人被冻结时技能范围增加 10%，持续 10 秒。",
+    "on ground slam increase ability range by 10% for 10s.": "震地攻击时技能范围增加 10%，持续 10 秒。",
+    "on headshot increase ability range by 10% for 10s.": "造成爆头后技能范围增加 10%，持续 10 秒。",
+    "on headshot kill increase ability range by 10% for 10s.": "爆头击杀时技能范围增加 10%，持续 10 秒。",
+    "on health damaged increase ability range by 10% for 10s.": "当生命值受到伤害时技能范围增加 10%，持续 10 秒。",
+    "on health pickup increase ability range by 10% for 10s.": "拾起生命时技能范围增加 10%，持续 10 秒。",
+    "on heat status effect increase ability range by 10% for 10s.": "触发火焰异常状态时技能范围增加 10%，持续 10 秒。",
+    "on archgun equipped increase ability range by 10% for 10s.": "装备曲翼枪械时技能范围增加 10%，持续 10 秒。",
+    "on hit increase ability range by 10% for 10s.": "击中后技能范围增加 10%，持续 10 秒。",
+    "on kill increase ability range by 10% for 10s.": "击杀时技能范围增加 10%，持续 10 秒。",
+    "on shotgun kill within 5m of target increase ability range by 10% for 10s.": "在目标 5 米以内使用霰弹枪击杀时技能范围增加 10%，持续 10 秒。",
+    "on kitgun kill increase ability range by 10% for 10s.": "用组合枪击杀时技能范围增加 10%，持续 10 秒。",
+    "on low health increase ability range by 10% for 10s.": "在低血量时技能范围增加 10%，持续 10 秒。",
+    "on melee kill increase ability range by 10% for 10s.": "近战击杀时技能范围增加 10%，持续 10 秒。",
+    "on operator ability increase ability range by 10% for 10s.": "使用指挥官技能时技能范围增加 10%，持续 10 秒。",
+    "on block increase ability range by 10% for 10s.": "格挡时技能范围增加 10%，持续 10 秒。",
+    "on puncture status effect increase ability range by 10% for 10s.": "触发穿刺异常状态时技能范围增加 10%，持续 10 秒。",
+    "on pistol headshot increase ability range by 10% for 10s.": "手枪爆头时技能范围增加 10%，持续 10 秒。",
+    "on pistol weak point kill increase ability range by 10% for 10s.": "手枪弱点击杀时技能范围增加 10%，持续 10 秒。",
+    "on precision headshot kill increase ability range by 10% for 10s.": "精准爆头击杀时技能范围增加 10%，持续 10 秒。",
+    "on status effect increase ability range by 10% for 10s.": "触发异常状态时技能范围增加 10%，持续 10 秒。",
+    "on reload increase ability range by 10% for 10s.": "装弹时技能范围增加 10%，持续 10 秒。",
+    "on reload from empty increase ability range by 10% for 10s.": "空弹匣装填时技能范围增加 10%，持续 10 秒。",
+    "on rifle headshot increase ability range by 10% for 10s.": "步枪爆头时技能范围增加 10%，持续 10 秒。",
+    "on roll increase ability range by 10% for 10s.": "翻滚时技能范围增加 10%，持续 10 秒。",
+    "on headshot kill with secondary weapon increase ability range by 10% for 10s.": "用次要武器爆头击杀时技能范围增加 10%，持续 10 秒。",
+    "on kill with secondary weapon increase ability range by 10% for 10s.": "用次要武器击杀时技能范围增加 10%，持续 10 秒。",
+    "while shields active increase ability range by 10% for 10s.": "护盾激活时技能范围增加 10%，持续 10 秒。",
+    "on shield damaged increase ability range by 10% for 10s.": "当护盾受到伤害时技能范围增加 10%，持续 10 秒。",
+    "on 6 melee kills within 6s increase ability range by 10% for 10s.": "6 秒内用近战武器击杀 6 次技能范围增加 10%，持续 10 秒。",
+    "on 6 melee kills within 30s increase ability range by 10% for 10s.": "30 秒内使用近战武器击杀 6 次技能范围增加 10%，持续 10 秒。",
+    "on slide kill increase ability range by 10% for 10s.": "滑行击杀时技能范围增加 10%，持续 10 秒。",
+    "aim gliding after a bullet jump or double jump increase ability range by 10% for 10s.": "旋身飞跃或二段跳后进行飞身瞄准技能范围增加 10%，持续 10 秒。",
+    "after a bullet jump or double jump increase ability range by 10% for 10s.": "旋身飞跃或二段跳后技能范围增加 10%，持续 10 秒。",
+    "on toxin status effect increase ability range by 10% for 10s.": "触发毒素异常状态时技能范围增加 10%，持续 10 秒。",
+    "on transference in increase ability range by 10% for 10s.": "向内传识时技能范围增加 10%，持续 10 秒。",
+    "on transference out increase ability range by 10% for 10s.": "在传识出战甲后技能范围增加 10%，持续 10 秒。",
+    "on 2 hits within 0.2s increase ability range by 10% for 10s.": "在0.2秒内击中2次技能范围增加 10%，持续 10 秒。",
+    "on void blast increase ability range by 10% for 10s.": "虚空爆破技能范围增加 10%，持续 10 秒。",
+    "on void sling increase ability range by 10% for 10s.": "虚空弹射时技能范围增加 10%，持续 10 秒。",
+    "on void mode increase ability range by 10% for 10s.": "在虚空模式时技能范围增加 10%，持续 10 秒。",
+    "on void projection increase ability range by 10% for 10s.": "虚空投影时技能范围增加 10%，持续 10 秒。",
+    "on weak point hit increase ability range by 10% for 10s.": "命中弱点时技能范围增加 10%，持续 10 秒。",
+    "on weak point kill increase ability range by 10% for 10s.": "弱点击杀时技能范围增加 10%，持续 10 秒。",
+    "on weapon gas status effect increase ability range by 10% for 10s.": "武器触发毒气异常状态时技能范围增加 10%，持续 10 秒。",
+    "on weapon impact status effect increase ability range by 10% for 10s.": "武器触发冲击异常状态技能范围增加 10%，持续 10 秒。",
+    "on weapon magnetic status effect increase ability range by 10% for 10s.": "武器触发磁力异常状态时技能范围增加 10%，持续 10 秒。",
+    "on weapon status effect increase ability range by 10% for 10s.": "武器触发异常状态时技能范围增加 10%，持续 10 秒。",
+    "while an operator increase ability range by 10% for 10s.": "作为指挥官时技能范围增加 10%，持续 10 秒。",
+    "energy orbs increase ability range by 10% for 10s.": "能量球增加技能范围 10%，持续 10 秒。",
     "broadened horizons": "极限拓展",
     "energy orbs also grant +100 shields, and overshield.": "拾取能量球时增加 100 护盾，可产生过载护盾。",
     "powered shields": "充能护盾",
@@ -236,6 +313,7 @@
     "follow the strand to aoi": "沿着光线去找碧",
     "follow the strand to eleanor and lettie": "沿着光线去找埃莉诺和莱蒂",
     "follow the strand to quincy": "沿着光线去找昆西",
+    "add 25% gas status chance to primary and secondary weapons.": "主要武器和次要武器增加 25% 毒气触发几率。",
     "toxic shot": "毒气弹头",
     "weak point kills have a 25% chance to generate an universal orb.": "弱点击杀有 25% 的几率生成通用补给球。",
     "involuntary transfusion": "强制输血",
@@ -280,6 +358,7 @@
     "increased inventory slots": "增加仓库槽位",
     "accept bounties": "接受赏金",
     "rejoin eleanor": "重新加入埃莉诺",
+    "anathema": "厌恶",
     "view quest": "查看系列任务",
     "happy new year from us all": "我们祝大家新年快乐",
     "kalymos": "卡利莫斯",
@@ -315,7 +394,7 @@
     "a metal locker with two compartments.": "有两个隔间的金属储物柜。",
     "folding chair": "折叠椅",
     "a metal folding chair.": "一把金属折叠椅。",
-    "microphone": "麦克风 ",
+    "microphone": "麦克风",
     "a microphone with stand.": "支架上的麦克风。",
     "a higher calibre of supplies, reserved for the officer class.": "更高级别的补给，仅供军官级别使用。",
     "scaldra officer supplies": "炽蛇军军官补给",
@@ -381,7 +460,9 @@
     "browse aois collection": "浏览碧的收藏",
     "increase magazine capacity by 25%.": "增加 25 % 的弹匣容量。",
     "heavy mags": "重型弹匣",
+    "magnetic status effects also pull in enemies within 1m per stack.": "磁力异常状态会将 1 米范围内的敌人拉近，每层磁力异常状态将增加 1 米范围。",
     "force of attraction": "吸引力",
+    "every 5th ability cast applies a magnetic status effect to an enemy in front of you within 50m.": "每施放第 5 次技能都会对前方 50 米内的敌人造成磁力异常状态。",
     "magnetic menace": "磁场威胁",
     "only full-screen cinematic messages are available, confirm delete all full-screen cinematic messages?": "只有全屏动画消息可以删除，确认要删除所有全屏动画消息吗？",
     "some messages include full-screen cinematic videos, delete these as well?": "部分消息包含全屏动画视频，是否也要删除这些消息？",
@@ -446,12 +527,13 @@
     "höllvanias #1 online gift delivering service!": "霍瓦尼亚排名第一的在线礼品递送服务！",
     "thank you for choosing directgiftz!": "感谢您选择了直礼网！",
     "free* shipping!": "免运费*！",
-    "http://www.directgiftz.net/en/sale.htm": " http://www.directgiftz.net/en/sale.htm",
+    "http://www.directgiftz.net/en/sale.htm": "http://www.directgiftz.net/en/sale.htm",
     "velimir ii": "维利米尔二世",
     "papapolar": "PapaPolar",
     "theres more than one band out there! relive the events of 1999 with these tracks from the mean streets of höllvania.": "这里不止一支乐队！通过这些来自霍瓦尼亚贫民窟的歌曲，重温 1999 年的精彩时光。",
     "+chemistry": "+ 好感度",
     "höllars reward": "霍币奖励",
+    "requires more chemistry": "需要更多好感度",
     "customize atomicycle": "自定义原子摩托车",
     "shoot health orbs to pick them up. health orbs now have 25% chance to duplicate when picked up.": "可通过射击生命球来拾取它们。生命球拾取后有 25% 的几率复制。",
     "targeted medicine": "靶向治疗",
@@ -479,9 +561,12 @@
     "add +1.5m punch through to primary weapons.": "主要武器穿透增加 1.5 米。",
     "punchcard": "打孔纸带",
     "mobile voice pirate radio": "移动语音地下电台",
+    "conclave standing": "武形秘仪声望",
     "xtra cheese": "超多芝士",
+    "vosfor": "荧尘",
     "mission locked: abandonment penalty": "任务锁定：放弃任务惩罚",
     "suspended": "暂停",
+    "complete lower vehrvod to unlock faceoff again": "完成韦尔沃德下城区任务以再次解锁对战",
     "view weapon skin and fashionable items": "查看武器外观和时尚单品",
     "hey babes\\n\\nnew year is comin, u want 2 celebrate?\\n\\njust u and me, private, no stress\\n\\nlmk": "嘿宝贝\\n\\n新年就要到了，你想庆祝一下吗？\\n\\n就我们俩，私下庆祝，没有压力\\n\\n随时告诉我",
     "hey": "嘿",
@@ -491,6 +576,69 @@
     "heavy javelin": "重型标枪",
     "gaining sufficient overguard releases a radial attack. losing all overguard resets the counter.": "获得足够的超宏防护会释放一次范围攻击。失去所有超宏防护会重置触发条件。",
     "arcane truculence": "赋能·暴虐",
+    "on ability cast 10% chance to set off a 250 damage, 5m radius blast of radiation.": "使用技能后有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on aim 10% chance to set off a 250 damage, 5m radius blast of radiation.": "瞄准时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on airborne melee kill 10% chance to set off a 250 damage, 5m radius blast of radiation.": "空中近战击杀时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on assault rifle headshot 10% chance to set off a 250 damage, 5m radius blast of radiation.": "突击步枪爆头时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on cold status effect 10% chance to set off a 250 damage, 5m radius blast of radiation.": "触发冰冻异常状态时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on consecutive weak point hits 10% chance to set off a 250 damage, 5m radius blast of radiation.": "连续击中弱点时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on critical hit 10% chance to set off a 250 damage, 5m radius blast of radiation.": "造成暴击后有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on damaged 10% chance to set off a 250 damage, 5m radius blast of radiation.": "受到伤害时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on electricity status effect 10% chance to set off a 250 damage, 5m radius blast of radiation.": "触发电击异常状态时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on energy depleted 10% chance to set off a 250 damage, 5m radius blast of radiation.": "能量耗尽时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on energy pickup 10% chance to set off a 250 damage, 5m radius blast of radiation.": "拾起能量时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on finisher 10% chance to set off a 250 damage, 5m radius blast of radiation.": "处决攻击时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on finisher kill 10% chance to set off a 250 damage, 5m radius blast of radiation.": "处决击杀时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on firing 10% chance to set off a 250 damage, 5m radius blast of radiation.": "开火时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on enemy frozen 10% chance to set off a 250 damage, 5m radius blast of radiation.": "敌人被冻结时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on ground slam 10% chance to set off a 250 damage, 5m radius blast of radiation.": "震地攻击时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on headshot 10% chance to set off a 250 damage, 5m radius blast of radiation.": "造成爆头后有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on headshot kill 10% chance to set off a 250 damage, 5m radius blast of radiation.": "爆头击杀时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on health damaged 10% chance to set off a 250 damage, 5m radius blast of radiation.": "当生命值受到伤害时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on health pickup 10% chance to set off a 250 damage, 5m radius blast of radiation.": "拾起生命时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on heat status effect 10% chance to set off a 250 damage, 5m radius blast of radiation.": "触发火焰异常状态时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on archgun equipped 10% chance to set off a 250 damage, 5m radius blast of radiation.": "装备曲翼枪械时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on hit 10% chance to set off a 250 damage, 5m radius blast of radiation.": "击中后有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on kill 10% chance to set off a 250 damage, 5m radius blast of radiation.": "击杀时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on shotgun kill within 5m of target 10% chance to set off a 250 damage, 5m radius blast of radiation.": "在目标 5 米以内使用霰弹枪击杀时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on kitgun kill 10% chance to set off a 250 damage, 5m radius blast of radiation.": "用组合枪击杀时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on low health 10% chance to set off a 250 damage, 5m radius blast of radiation.": "在低血量时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on melee kill 10% chance to set off a 250 damage, 5m radius blast of radiation.": "近战击杀时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on operator ability 10% chance to set off a 250 damage, 5m radius blast of radiation.": "使用指挥官技能时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on block 10% chance to set off a 250 damage, 5m radius blast of radiation.": "格挡时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on puncture status effect 10% chance to set off a 250 damage, 5m radius blast of radiation.": "触发穿刺异常状态时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on pistol headshot 10% chance to set off a 250 damage, 5m radius blast of radiation.": "手枪爆头时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on pistol weak point kill 10% chance to set off a 250 damage, 5m radius blast of radiation.": "手枪弱点击杀时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on precision headshot kill 10% chance to set off a 250 damage, 5m radius blast of radiation.": "精准爆头击杀时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on status effect 10% chance to set off a 250 damage, 5m radius blast of radiation.": "触发异常状态时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on reload 10% chance to set off a 250 damage, 5m radius blast of radiation.": "装弹时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on reload from empty 10% chance to set off a 250 damage, 5m radius blast of radiation.": "空弹匣装填时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on rifle headshot 10% chance to set off a 250 damage, 5m radius blast of radiation.": "步枪爆头时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on roll 10% chance to set off a 250 damage, 5m radius blast of radiation.": "翻滚时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on headshot kill with secondary weapon 10% chance to set off a 250 damage, 5m radius blast of radiation.": "用次要武器爆头击杀时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on kill with secondary weapon 10% chance to set off a 250 damage, 5m radius blast of radiation.": "用次要武器击杀时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "while shields active 10% chance to set off a 250 damage, 5m radius blast of radiation.": "护盾激活时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on shield damaged 10% chance to set off a 250 damage, 5m radius blast of radiation.": "当护盾受到伤害时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on 6 melee kills within 6s 10% chance to set off a 250 damage, 5m radius blast of radiation.": "6 秒内用近战武器击杀 6 次有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on 6 melee kills within 30s 10% chance to set off a 250 damage, 5m radius blast of radiation.": "30 秒内使用近战武器击杀 6 次有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on slide kill 10% chance to set off a 250 damage, 5m radius blast of radiation.": "滑行击杀时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "aim gliding after a bullet jump or double jump 10% chance to set off a 250 damage, 5m radius blast of radiation.": "旋身飞跃或二段跳后进行飞身瞄准有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "after a bullet jump or double jump 10% chance to set off a 250 damage, 5m radius blast of radiation.": "旋身飞跃或二段跳后有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on toxin status effect 10% chance to set off a 250 damage, 5m radius blast of radiation.": "触发毒素异常状态时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on transference in 10% chance to set off a 250 damage, 5m radius blast of radiation.": "向内传识时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on transference out 10% chance to set off a 250 damage, 5m radius blast of radiation.": "在传识出战甲后有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on 2 hits within 0.2s 10% chance to set off a 250 damage, 5m radius blast of radiation.": "在0.2秒内击中2次有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on void blast 10% chance to set off a 250 damage, 5m radius blast of radiation.": "虚空爆破有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on void sling 10% chance to set off a 250 damage, 5m radius blast of radiation.": "虚空弹射时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on void mode 10% chance to set off a 250 damage, 5m radius blast of radiation.": "在虚空模式时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on void projection 10% chance to set off a 250 damage, 5m radius blast of radiation.": "虚空投影时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on weak point hit 10% chance to set off a 250 damage, 5m radius blast of radiation.": "命中弱点时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on weak point kill 10% chance to set off a 250 damage, 5m radius blast of radiation.": "弱点击杀时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on weapon gas status effect 10% chance to set off a 250 damage, 5m radius blast of radiation.": "武器触发毒气异常状态时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on weapon impact status effect 10% chance to set off a 250 damage, 5m radius blast of radiation.": "武器触发冲击异常状态有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on weapon magnetic status effect 10% chance to set off a 250 damage, 5m radius blast of radiation.": "武器触发磁力异常状态时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "on weapon status effect 10% chance to set off a 250 damage, 5m radius blast of radiation.": "武器触发异常状态时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "while an operator 10% chance to set off a 250 damage, 5m radius blast of radiation.": "作为指挥官时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
     "psionic feedback": "精神反击",
     "triggering a status effect has a 10% chance to reload the triggering bullet into the clip.": "造成异常状态有 10% 的几率将该发子弹重新装入弹匣中。",
     "free shot": "随意开火",
@@ -500,6 +648,7 @@
     "select a batch to reset your conversations with its respective protoframes.": "选择一个分组，以重置你与对应原型战甲的对话记录。",
     "digital grimoire": "数字魔典",
     "forget": "忘却",
+    "select a batch to view details.": "选择分组以查看详情。",
     "cannot create session at the moment, try again later.": "目前无法创建会话，请稍后再试。",
     "no mission selected. try again.": "未选择任务。请重试。",
     "can only play faceoff on public matchmake mode. try faceoff vs ai.": "只能在完全公开模式下游玩对战模式。请尝试与 AI 对战。",
@@ -512,6 +661,7 @@
     "trickshots": "射击戏法",
     "techrot encore": "科腐者安可",
     "open techrot safe": "打开科腐者补给箱",
+    "pick up safe biocode": "拾取保险箱生物密码",
     "safe biocode": "保险箱生物密码",
     "remember": "铭记",
     "successive hits grant bonus critical chance. super critical hits reset the bonus.": "连续命中可获得额外暴击几率。超级暴击会重置该加成。",
@@ -573,9 +723,11 @@
     "????": "？？？？",
     "strengthen your connection to the hex members before revisiting the new years eve disaster.": "在重新回顾跨年夜的灾难之前，先与六人组成员培养好关系。",
     "speak to kaya in the höllvania central mall to open peely paks": "与霍瓦尼亚中央商场里的卡娅交谈以打开易撕贴纸包",
+    "overrides": "覆写",
     "view blueprints and items": "查看蓝图和物品",
     "survivability": "生存能力",
     "hell-scrub": "地狱净化",
+    "activate hell-scrubber": "启动地狱净化器",
     "energy overload": "能量超载",
     "bountiful harvest": "满载而归",
     "back breaker": "背包破坏者",
@@ -5014,7 +5166,6 @@
     "venom": "毒液",
     "surge": "电涌者",
     "crucible overflow": "坩埚溢流",
-    "vosfor": "荧尘",
     "ekhein": "映声战锤",
     "heavy insight": "深邃洞见",
     "shrill voca": "尖锐音魂",
@@ -23163,10 +23314,19 @@
     "mummy quest key chain": "Inaros 之沙",
     "glyph faction entrati": "英择谛之眼浮印",
     "prisma veritux": "棱晶·真理巨剑",
-    "customize a piece of equipments colours": "自定义一件装备的颜色。"
+    "customize a piece of equipments colours": "自定义一件装备的颜色。",
+    "combo multiplier increases the chance of enemies being susceptible to finishers after a melee hit. 5% per multiplier max 65% with venka prime.": "连击倍率将增加敌人在受到近战攻击后进入可处决状态的几率。每层倍率提高 5% 几率，使用凯旋之爪 Prime 时最大可达 65%。",
+    "weakpoint kills have a 25% chance to generate an universal orb.": "弱点击杀有 25% 的几率生成通用补给球。",
+    "triggering a status proc has a 10% chance to reload the triggering bullet into the clip.": "造成异常状态有 10% 的几率将该发子弹重新装入弹匣中。",
+    "increase ability strength +25%. +25% ability strength": "增加 25% 技能强度。",
+    "on damaged 10% chance to set off a 250 damage, 5m radius blast of radiation on taking damage.": "受到伤害时有 10% 的几率触发 250 伤害、5 米范围的辐射爆炸。",
+    "[ph] electric damage per distance desc": "每移动 1 米可获得 1 电击伤害。攻击会消耗 10% 的累积伤害。",
+    "tickshots": "射击戏法",
+    "electric damage per distance": "电势积累"
   },
   "internalNames": {
     "10000hollars": "10,000 霍币储藏箱",
+    "1999hackconsole": "破解科腐者",
     "1999hackconsoleinjectedfailtitle": "破解失败！",
     "1999hackconsoleinjectedtext": "终幕者蠕虫已注入",
     "1999hub": "霍瓦尼亚中央商场",
@@ -23255,7 +23415,9 @@
     "attackandmovementspeedoncritmeleehuddesc": "增加 5% 攻击和移动速度。近战攻击造成暴击时效果增强。",
     "attackandmovementspeedoncritmelee": "快刀斩乱麻",
     "birthdayupcomingtitle": "即将到来的生日",
+    "blasteveryxshotsdesc": "每第 10 次射击命中时造成 10 层爆炸异常状态。",
     "blasteveryxshots": "爆炸派对",
+    "bountychemavailable": "可提升好感度",
     "boybandemailscontextaction": "被盗的电子邮件",
     "breakup": "我们应该分手……",
     "calendarartifactpackdesc": "获得一个赋能来安装在你的装备上。",
@@ -23281,6 +23443,7 @@
     "calendarchatinhuberror": "即时通只能在行动基地使用。",
     "calendarclaimfailed": "哎呀！滴答没能找到你要的资料。请稍后再试！",
     "calendarevent_bday": "生日",
+    "calendarevent_birthdaysendmsg": "发送消息！\\n+ 好感度",
     "calendarevent_birthdayskip": "跳过他们的生日！",
     "calendarevent_birthdaytitle": "特殊事件！",
     "calendarevent_challenge": "待办事项",
@@ -23308,8 +23471,13 @@
     "calendarsundayshort": "星期日",
     "calendarthursdayshort": "星期四",
     "calendartuesdayshort": "星期二",
+    "calendarupgrades_btntitle": "升级",
     "calendarupgrades_hint": "将鼠标悬停在六人组上以查看详细信息",
+    "calendarupgrades_majortitle": "六人组触发增益",
     "calendarupgrades_maxed": "已达到最大！",
+    "calendarupgrades_minortitle": "六人组被动增益",
+    "calendarupgrades_popupmajorlabel": "六人组触发增益覆写",
+    "calendarupgrades_popupminorlabel": "六人组被动增益覆写",
     "calendarvosforpackdesc": "内含 200 个荧尘，可以用于在解剖圣所与洛德交换赋能。",
     "calendarvosforpack": "荧尘储藏箱",
     "calendarwednesdayshort": "星期三",
@@ -23323,6 +23491,7 @@
     "companiondamage": "好兄弟",
     "companionsbuffnearbyplayerdesc": "20 米范围内每名非 Tenno 友军增加 5% 近战攻击速度和 20% 射速。",
     "companionsbuffnearbyplayer": "人多势众",
+    "companionsradiationchancedesc": "魅影或同伴的攻击有 25% 的几率触发辐射异常状态。",
     "companionsradiationchance": "辐射支援",
     "completebountybeforeproceeding": "完成赏金任务以继续。",
     "confirmresetdialoguehistory": "当日历年重置时，你确定要忘记所有的关系吗？",
@@ -23342,26 +23511,30 @@
     "eleanorkisstitle": "新年邀约",
     "eleanornoggledesc": "一小座原型战甲埃莉诺摇头娃娃。",
     "eleanornoggle": "埃莉诺·南丁格尔摇头娃娃",
+    "electricdamageperdistancedesc": "每移动 1 米可获得 1 电击伤害。攻击会消耗 10% 的累积伤害。",
     "electricdamageperdistance": "电势积累",
+    "electricstatusdamageandchancedesc": "为所有武器增加 25% 的异常状态伤害和电击异常状态触发几率。",
     "electricstatusdamageandchance": "瓶装闪电",
+    "electricaldamageonbulletjumpdesc": "旋身飞跃落地时增加 50% 电击伤害，持续 3 秒。",
     "electricaldamageonbulletjump": "电能飞跃",
     "endlesscaptureactivatekalymos": "找到卡利莫斯或撤离",
     "endlesscaptureactivatekalymosaction": "追踪传承种",
-    "endlesscapturecount": "已击败的传承种： ",
+    "endlesscapturecount": "已击败的传承种：",
     "endlesscaptureescapespotactivated": "科腐者脐带让传承种得以逃脱。摧毁它！",
     "endlesscaptureescapespotdesc": "将逃跑的传承种拉入下方的科腐者体内，在那里它无法再被狩猎。",
     "endlesscaptureescapespot": "科腐者脐带",
     "endlesscaptureescapingimpact": "传承种正在逃跑！",
-    "endlesscaptureextract": "撤离 ",
+    "endlesscaptureextract": "撤离",
     "endlesscapturefindtarget": "追踪传承种",
     "endlesscapturefirstactivatekalymos": "找到卡利莫斯",
     "endlesscapturefollowkalymos": "跟着卡利莫斯",
+    "endlesscaptureharvestcontextaction": "收割传承种",
     "endlesscaptureharvesttarget": "收割传承种",
     "endlesscaptureinfectedmassaction": "费洛蒙腺体",
     "endlesscapturekilltarget": "击败传承种",
     "endlesscaptureprotectkalymos": "保护卡利莫斯",
     "endlesscapturetargetescaped": "传承种已逃脱",
-    "energyorbtoabilityrangehuddesc": "能量球增加技能范围 10% ，持续 10 秒。",
+    "energyorbtoabilityrangehuddesc": "能量球增加技能范围 10%，持续 10 秒。",
     "energyorbtoabilityrange": "极限拓展",
     "energyorbsgrantshielddesc": "拾取能量球时增加 100 护盾，可产生过载护盾。",
     "energyorbsgrantshield": "充能护盾",
@@ -23397,6 +23570,7 @@
     "followlineaoiobj": "沿着光线去找碧",
     "followlineeleanorobj": "沿着光线去找埃莉诺和莱蒂",
     "followlinequincyobj": "沿着光线去找昆西",
+    "gaschancetoprimaryandsecondarydesc": "主要武器和次要武器增加 25% 毒气触发几率。",
     "gaschancetoprimaryandsecondary": "毒气弹头",
     "generateomniorbsonweakkilldesc": "弱点击杀有 25% 的几率生成通用补给球。",
     "generateomniorbsonweakkill": "强制输血",
@@ -23444,6 +23618,7 @@
     "inventoryslotexpansiontitle": "增加仓库槽位",
     "jobboard_desc": "接受赏金",
     "joineleanorobj": "重新加入埃莉诺",
+    "kimignored": "厌恶",
     "kalymoscheckquest": "查看系列任务",
     "kalymosinboxtitle": "我们祝大家新年快乐",
     "kalymosmessage": "卡利莫斯",
@@ -23479,7 +23654,7 @@
     "lasxlockersingleadesc": "有两个隔间的金属储物柜。",
     "lasxmetalfoldingchaira": "折叠椅",
     "lasxmetalfoldingchairadesc": "一把金属折叠椅。",
-    "lasxmicrophonestandinga": "麦克风 ",
+    "lasxmicrophonestandinga": "麦克风",
     "lasxmicrophonestandingadesc": "支架上的麦克风。",
     "lasxmilitarylootbackpackcommondesc": "更高级别的补给，仅供军官级别使用。",
     "lasxmilitarylootbackpackcommon": "炽蛇军军官补给",
@@ -23546,7 +23721,9 @@
     "mag1999viewgadgets": "浏览碧的收藏",
     "magazinecapacitydesc": "增加 25 % 的弹匣容量。",
     "magazinecapacity": "重型弹匣",
+    "magnetstatuspulldesc": "磁力异常状态会将 1 米范围内的敌人拉近，每层磁力异常状态将增加 1 米范围。",
     "magnetstatuspull": "吸引力",
+    "magnitizewithinrangeeveryxcastsdesc": "每施放第 5 次技能都会对前方 50 米内的敌人造成磁力异常状态。",
     "magnitizewithinrangeeveryxcasts": "磁场威胁",
     "mailbox_deleteallreadcinsonlyconfirmation": "只有全屏动画消息可以删除，确认要删除所有全屏动画消息吗？",
     "mailbox_deleteallreadwithcinsconfirmation": "部分消息包含全屏动画视频，是否也要删除这些消息？",
@@ -23602,6 +23779,7 @@
     "messengerminervauser": "MomToxicated",
     "messengermsgsaudiolabel": "有新语音留言！",
     "messengerprofileheader": "即时通个人档案",
+    "messengerprofilenotes": "备注",
     "messengerprofilenotes_noicon": "备注",
     "messengerquincy": "昆西",
     "messengerquincyuser": "Soldja1Shot1kil",
@@ -23615,12 +23793,13 @@
     "messengerstorepurchasedsubtitle": "霍瓦尼亚排名第一的在线礼品递送服务！",
     "messengerstorepurchasedtitle": "感谢您选择了直礼网！",
     "messengerstoreshipping": "免运费*！",
-    "messengerstoreurl": " http://www.directgiftz.net/en/sale.htm",
+    "messengerstoreurl": "http://www.directgiftz.net/en/sale.htm",
     "messengervelimir": "维利米尔二世",
     "messengervelimiruser": "PapaPolar",
     "miscsongdescription": "这里不止一支乐队！通过这些来自霍瓦尼亚贫民窟的歌曲，重温 1999 年的精彩时光。",
     "missionstats_chemistryincrease": "+ 好感度",
     "missionstats_hollarsbonus": "霍币奖励",
+    "morechemistryrequired": "需要更多好感度",
     "motorcyclecustomization": "自定义原子摩托车",
     "nyx1999viewweapons": "终幕武器",
     "olliescrashcourseaction": "开始游戏",
@@ -23650,9 +23829,12 @@
     "punchtoprimarydesc": "主要武器穿透增加 1.5 米。",
     "punchtoprimary": "打孔纸带",
     "pvpveescorttarget": "移动语音地下电台",
+    "pvpveboost_reputation": "武形秘仪声望",
     "pvpveboost_title": "超多芝士",
+    "pvpveboost_vosphor": "荧尘",
     "pvpvepenalty_destination": "任务锁定：放弃任务惩罚",
     "pvpvepenalty_destinationtitle": "暂停",
+    "pvpvepenalty_howtounlock": "完成韦尔沃德下城区任务以再次解锁对战",
     "pvpvepenalty_pvpve": "韦尔沃德区",
     "quincy1999viewcosmetics": "查看武器外观和时尚单品",
     "quincykissmessage": "嘿宝贝\\n\\n新年就要到了，你想庆祝一下吗？\\n\\n就我们俩，私下庆祝，没有压力\\n\\n随时告诉我",
@@ -23672,6 +23854,7 @@
     "resetdesc": "选择一个分组，以重置你与对应原型战甲的对话记录。",
     "resetheader": "数字魔典",
     "resetmemoriesbutton": "忘却",
+    "resetselecthint": "选择分组以查看详情。",
     "retromaperror_createsessionfailed": "目前无法创建会话，请稍后再试。",
     "retromaperror_nomissionselected": "未选择任务。请重试。",
     "retromaperror_pvpvepublicfailed": "只能在完全公开模式下游玩对战模式。请尝试与 AI 对战。",
@@ -23684,6 +23867,7 @@
     "ricochetchance": "射击戏法",
     "roundsyndicatecategory": "科腐者安可",
     "safetydepositaction": "打开科腐者补给箱",
+    "safetydepositkeydesc": "拾取保险箱生物密码",
     "safetydepositkey": "保险箱生物密码",
     "savememoriesbutton": "铭记",
     "secondarycritonhitbuffdesc": "连续命中可获得额外暴击几率。超级暴击会重置该加成。",
@@ -23739,9 +23923,23 @@
     "unknownentity": "？？？？",
     "unlockgoodendinghint": "在重新回顾跨年夜的灾难之前，先与六人组成员培养好关系。",
     "unopenedstickerpackdesc": "与霍瓦尼亚中央商场里的卡娅交谈以打开易撕贴纸包",
+    "upgradesheader": "覆写",
     "volt1999viewresources": "查看蓝图和物品",
     "wf99survivalobjective": "生存能力",
     "wf99survivaltitle": "地狱净化",
+    "wf99survivaltoweractiontext": "启动地狱净化器",
+    "challenge_calendardestroyprops_": "饿死野兽",
+    "challenge_calendarkillenemiesscaldra_": "惩罚炽蛇军",
+    "challenge_calendarkillenemiestechrot_": "净化感染",
+    "challenge_calendarkillenemieswithabilitiesscaldra_": "敲山震虎",
+    "challenge_calendarkillenemieswithabilitiestechrot_": "化为乌有",
+    "challenge_calendarkillenemieswithabilities_": "力量展现",
+    "challenge_calendarkillenemieswithmeleescaldra_": "私人恩怨",
+    "challenge_calendarkillenemieswithmeleetechrot_": "电子垃圾处理",
+    "challenge_calendarkillenemieswithmelee_": "游刃有余",
+    "challenge_calendarkillenemies_": "平分秋色",
+    "challenge_calendarkilleximus_": "逝去卓越者",
+    "challenge_calendarkilltank_": "坦克清除行动",
     "alassassinationdesc1": "敌方 VIP 所在位置",
     "alassassinationdesc10": "敌方情报官所在位置",
     "alassassinationdesc11": "精英部队所在位置",
@@ -23983,7 +24181,7 @@
     "tacalertwaterfightweapon": "湿创",
     "tennounitedalert": "Tenno 联合警报",
     "waterfightalertmissiondesc": "三伏天：愤怒的浮具",
-    "waterfightgetballoontip": "部分补给站会提供高射水弹！ ",
+    "waterfightgetballoontip": "部分补给站会提供高射水弹！",
     "wolfalert": "恶狼狩猎",
     "wolfalertb": "恶狼狩猎 - 逐步升级",
     "abilitycastspeedcostonelementalammokillbuffdesc": "使用元素弹药击杀敌人有几率提高下次施放速度，并且下次施放无需消耗能量。",
@@ -24865,7 +25063,7 @@
     "browseexchange": "浏览商品",
     "browsetitles": "浏览荣誉称号",
     "capturadatecategorytitle": "原型战甲约会",
-    "cohbikeracesoon": "原子摩托车比赛开始倒计时： ",
+    "cohbikeracesoon": "原子摩托车比赛开始倒计时：",
     "cohchallenge99tank": "艾弗旺坦克",
     "cohchallengealadv": "阿拉德 V",
     "cohchallengearbitation": "仲裁无人机",
@@ -24994,7 +25192,7 @@
     "cohharrowstoptoshoot_title": "克制狂怒",
     "cohharrowwalllatchdrboost_title": "坚定不移",
     "cohharrowweakdamageboost_title": "神枪手的祝福",
-    "cohhorseracesoon": "绝灵骥比赛开始倒计时： ",
+    "cohhorseracesoon": "绝灵骥比赛开始倒计时：",
     "cohimpactmsgcaptureanddefend": "捕获和防御",
     "cohimpactmsgcollect": "搜集",
     "cohimpactmsgcollectanddefend": "收集和防御",
@@ -25005,7 +25203,7 @@
     "cohimpactmsgrest": "寻求庇护",
     "cohimpactmsgseekanddestroy": "搜寻并摧毁",
     "cohimpactmsgsurvive": "生存",
-    "cohinterceptbeaconprogress": "剩余星盘数量： ",
+    "cohinterceptbeaconprogress": "剩余星盘数量：",
     "cohinterceptbeacontime": "星盘解码进展",
     "cohinterceptionnextbeacon": "紧靠星盘",
     "cohkeytargetobjtitle": "消灭标记的敌人",
@@ -25023,7 +25221,7 @@
     "cohprotoframedevil": "罗瑟的遗忘",
     "cohprotoframeharrow": "里昂的圣所",
     "cohprotoframewisp": "玛丽的圣所",
-    "cohracestartsoon": "比赛开始于： ",
+    "cohracestartsoon": "比赛开始于：",
     "cohracetimerdesc": "冲向控制台",
     "cohsecurityspindesc": "激光炼狱",
     "cohselectupgrade": "祝福",
@@ -25043,7 +25241,7 @@
     "cohwispallmotes_title": "祈祷之尘",
     "cohwispammopickups_title": "狂热枪手",
     "cohwisparmorbuff_title": "太阳神之盾",
-    "cohwispbreachsurge_desc": "击中弱点使敌人释放电涌火花。 ",
+    "cohwispbreachsurge_desc": "击中弱点使敌人释放电涌火花。",
     "cohwispbreachsurge_title": "弱点电涌",
     "cohwispcompanionkillsinv_title": "会众庇护",
     "cohwispenergyhealthregen_title": "圣洁香膏",
@@ -25055,10 +25253,10 @@
     "cohwisptriplejump_title": "优雅羽翼",
     "cohbuffselecttitle": "点亮祝福",
     "cohchallenge01description": "基本歼灭",
-    "cohcountdowntimer": "炼狱开始倒计时： ",
+    "cohcountdowntimer": "炼狱开始倒计时：",
     "cohdescentcontinuesshortly": "继续沉降",
     "cohextractiondesc": "前往撤离点",
-    "cohfloorpopuptitle": "炼狱 ",
+    "cohfloorpopuptitle": "炼狱",
     "cohintroobjectivedesc": "沉降",
     "cohprotoextactive": "可退出",
     "cohprotoframedevildesc": "罗瑟",
@@ -25070,7 +25268,7 @@
     "exiletitlecard_desc": "XX99\\n大教堂",
     "exiletitlecard_title": "阿尔布雷希特的流放",
     "fasttravelmenucathedrale": "大教堂快速移动",
-    "lacathedralefasttraveldesc": "大教堂入口 ",
+    "lacathedralefasttraveldesc": "大教堂入口",
     "lacathedralefasttraveltitle": "大教堂",
     "lyonfasttraveldesc": "浏览家具",
     "lyon": "里昂",
@@ -25088,11 +25286,11 @@
     "shrinedefensefirstoffering": "收集第一份供品",
     "shrinedefenseofferingdeliver": "向祈运坛献上供品",
     "tauarcanepackdescendia": "沉沦之地赋能组合包",
-    "tauarcanepackdescendiadesc": "从下列物品中随机获取三个赋能： ",
+    "tauarcanepackdescendiadesc": "从下列物品中随机获取三个赋能：",
     "topfloor": "悬崖",
     "traveltoxx99contextaction": "前往 XX99",
     "vendorantiqueshop": "工匠使文物",
-    "vendorcosmeticshop": "战争自定义装饰商店 ",
+    "vendorcosmeticshop": "战争自定义装饰商店",
     "vendordecorationshop": "装饰商店",
     "vendortitleshop": "荣誉称号商店",
     "acrid": "阿克里德",
@@ -25124,7 +25322,7 @@
     "torid": "托里德",
     "toriddesc": "（英文：TORID）托里德能抛射出剧毒榴弹。",
     "condition_acceleratedenemies": "激进冒险",
-    "condition_acceleratedenemies_desc": "敌人造成的伤害 -15%，受到的伤害 +15% ，但移动速度、攻击速度和射速 +15%。",
+    "condition_acceleratedenemies_desc": "敌人造成的伤害 -15%，受到的伤害 +15%，但移动速度、攻击速度和射速 +15%。",
     "condition_antimaterialweapons": "指挥型重型炮兵",
     "condition_antimaterialweapons_desc": "暴戾重型炮兵装备的武器对超宏防护和殁世机甲造成 5 倍的伤害。",
     "condition_arcadeautomata": "自动街机",
@@ -25172,7 +25370,7 @@
     "condition_pointblank": "短视弹药",
     "condition_pointblank_desc": "玩家距离敌人 15 米以内时，敌人才会受到伤害。",
     "condition_quicksand": "牵连",
-    "condition_quicksand_desc": "被击杀敌人 4 米范围内的友军， 移动速度和跑酷速度会降低。",
+    "condition_quicksand_desc": "被击杀敌人 4 米范围内的友军，移动速度和跑酷速度会降低。",
     "condition_rangedonlyenemies": "远程交战",
     "condition_rangedonlyenemies_desc": "只出现远程攻击的敌人。",
     "condition_regeneratingenemies": "敌军复生",
@@ -25283,7 +25481,7 @@
     "missionvariant_labconquest_stickyfingers": "暴食贪囤",
     "missionvariant_labconquest_stickyfingers_desc": "所有贪囤断肢都是卓越者。",
     "missionvariant_labconquest_unpoweredcapsules": "寄生装置塔",
-    "missionvariant_labconquest_unpoweredcapsules_desc": "维生装置塔只有在其 15 米范围内杀死 20 名敌人后才会激活。 ",
+    "missionvariant_labconquest_unpoweredcapsules_desc": "维生装置塔只有在其 15 米范围内杀死 20 名敌人后才会激活。",
     "missionvariant_labconquest_volatilegrenades": "高危物资",
     "missionvariant_labconquest_volatilegrenades_desc": "携带元素瓶时会受到与之对应的元素伤害。",
     "pedestalimpactmessage": "唤醒虚空天使\\n击败虚空天使可复活被标记的队友",
@@ -25359,7 +25557,7 @@
     "weaponbuff_warframeduration_desc": "+200% 持续时间",
     "weaponbuff_warframehealth_desc": "+1000 生命值",
     "weaponbuff_warframerange_desc": "+100% 范围",
-    "weaponbuff_warframesprintspeedandparkourvelocity_desc": "+50% 冲刺速度， +50% 跑酷速度",
+    "weaponbuff_warframesprintspeedandparkourvelocity_desc": "+50% 冲刺速度，+50% 跑酷速度",
     "weaponbuff_warframestrength_desc": "+200% 强度",
     "weaponbuff_weaponcriticalchanceandmultiplier_desc": "+150% 暴击几率加成，+150% 暴击倍率",
     "weaponbuff_weapondamage_desc": "+300% 伤害",
@@ -25695,7 +25893,7 @@
     "fortunavalentinestopic": "星日爱意",
     "fragmentwavedowntime": "未侦测到骨螺战舰波次",
     "galleonrobberycapturetarget": "煽动者尸鬼",
-    "galleonrobberyeventlongdesc": "韦·海克需要在尸鬼叛乱的煽动者酿成大祸之前将其抓获。 \\n\\n配置覆写：易爆食人女魔",
+    "galleonrobberyeventlongdesc": "韦·海克需要在尸鬼叛乱的煽动者酿成大祸之前将其抓获。\\n\\n配置覆写：易爆食人女魔",
     "galleonrobberyeventmissiontitle": "尸鬼的帆船战舰",
     "galleonrobberyintromsgtitle": "同仇敌忾",
     "galleonrobberyobjcapture": "捕获煽动者尸鬼",
@@ -25914,7 +26112,7 @@
     "ahboltace": "终极·螺钉拐刃",
     "ahboltordesc": "（英文：TELOS BOLTOR）用这把均衡仲裁者锻造的螺钉步枪降下审判。",
     "ahboltor": "终极·螺钉步枪",
-    "ahscarfdesc": "随着每击倒一位敌人 ，终极披饰的光芒将愈加闪耀。",
+    "ahscarfdesc": "随着每击倒一位敌人，终极披饰的光芒将愈加闪耀。",
     "ahscarf": "终极披饰",
     "abilityrangeoncast": "赋能·浮现",
     "acolytenogglebundledesc": "一个包含追猎者的追随者的摇头娃娃包。",
@@ -25945,7 +26143,7 @@
     "akimbohandcannons": "野马双枪",
     "akimbopistoldesc": "（英文：AKLATO）每只手持一把拉托，双倍弹匣和射速，但双倍装填时间，且精度更差。",
     "akimbopistol": "拉托双枪",
-    "akimbosomapistolsdesc": "（英文：AKSOMATI ）月神步枪的强大威力被凝聚在这对优雅的手枪当中。",
+    "akimbosomapistolsdesc": "（英文：AKSOMATI）月神步枪的强大威力被凝聚在这对优雅的手枪当中。",
     "akimbosomapistols": "轻灵月神双枪",
     "akimboviperpistoldesc": "（英文：TWIN VIPERS）每只手持一把蝰蛇。",
     "akimboviperpistol": "双子蝰蛇",
@@ -26071,7 +26269,7 @@
     "archrocketcrossbowdesc": "（英文：FLUCTUS）一把能射出致命等离子波来击溃敌人的曲翼能量武器。",
     "archrocketcrossbow": "巨浪",
     "archscythedesc": "（英文：KASZAS）拿起这把曲翼镰刀，化身为死亡天使。",
-    "archsworddesc": " （英文：VERITUX）零重力的太空将这把大到难以想象的巨剑变成了敏捷的毁灭工具。",
+    "archsworddesc": "（英文：VERITUX）零重力的太空将这把大到难以想象的巨剑变成了敏捷的毁灭工具。",
     "archswordshielddesc": "（英文：CENTAUR）部分为剑，部分为盾，半人马剑盾专擅于突进敌军炮火之中。",
     "archwingnavcode": "奥罗金文件",
     "archwingnavcodedesc": "详细记录曲翼科技隐藏地点的档案",
@@ -26910,7 +27108,7 @@
     "brassandgoldtipedo": "提佩多 镀金外观",
     "brassknucklesdesc": "（英文：KOGAKE）这些覆盖物装在使用者的手脚上，能让他们进行激烈又危险的肉搏战而不受到伤害。",
     "brassknuckles": "科加基",
-    "bratonprimedesc": "（英文：BRATON PRIME）一把经典的  奥罗金兵器，布莱顿 Prime 比起标准版，强化了伤害能力以及更大的弹匣。",
+    "bratonprimedesc": "（英文：BRATON PRIME）一把经典的 奥罗金兵器，布莱顿 Prime 比起标准版，强化了伤害能力以及更大的弹匣。",
     "bratonprime": "布莱顿 Prime",
     "brawleragileanims": "Atlas 迅捷站姿",
     "brawleragileanimsdesc": "Atlas 的迅捷站姿。",
@@ -27387,7 +27585,7 @@
     "crpairpistolarray": "超音波冲击枪",
     "crpaladscarfdesc": "一组特別赐给 Corpus 精英华贵展示品，如今成为与之对抗的 Tenno 的战利品。",
     "crpaladscarf": "奥普洛斯礼袍",
-    "crpbfgdesc": "（英文：OPTICOR ）一旦这挺 Corpus 激光炮充能完毕，便能释放出毁灭性的光能爆炸。",
+    "crpbfgdesc": "（英文：OPTICOR）一旦这挺 Corpus 激光炮充能完毕，便能释放出毁灭性的光能爆炸。",
     "crpbfg": "奥堤克光子枪",
     "crpcircarmarmourdesc": "装饰性肩甲。",
     "crpcircarmarmour": "传送门肩甲",
@@ -27548,7 +27746,7 @@
     "discordnitrocredit": "7 天现金加成 - Discord Nitro 用户免费获得！",
     "discordnitroresourcedesc": "DISCORD NITRO 用户每月可以免费获得一个 7 天加成器！",
     "discordnitroresource": "7 天资源数量加成 - Discord Nitro 用户免费获得！",
-    "discordreverencepack": "尊崇包 ",
+    "discordreverencepack": "尊崇包",
     "discordwarframestarterpack": "Warframe 入门组合包",
     "distillpoints": "荧尘",
     "djinndefaultskin": "引灵 外观",
@@ -27769,9 +27967,9 @@
     "fangprime": "狼牙 Prime",
     "females2helmetpackdesc": "Banshee，Ember，Nyx，Mag，Saryn，Trinity 和 Nova 的第二系列头盔！",
     "females2helmetpack": "女性头盔组合包",
-    "femalesuitpackbdesc": "解锁 Saryn、 Banshee 和 Nyx 三副战甲。",
+    "femalesuitpackbdesc": "解锁 Saryn、Banshee 和 Nyx 三副战甲。",
     "femalesuitpackb": "蛇蝎美人组合包",
-    "femalesuitpackdesc": "解锁 Mag、 Trinity 和 Ember 三副战甲。",
+    "femalesuitpackdesc": "解锁 Mag、Trinity 和 Ember 三副战甲。",
     "femalesuitpack": "女性战甲组合包",
     "ferrite": "铁氧体",
     "ferritedesc": "Grineer 在制造过程中使用的合金块。\\n\\n获取地点：水星，地球，月球，海王星和虚空",
@@ -28150,7 +28348,7 @@
     "grnsealabeventbadge": "雷工的克隆人徽章",
     "grnsealabeventweaponpackdesc": "奖励将由获胜的行动方来决定。",
     "grnsealabeventweaponpack": "德拉·破坏者 vs.卡拉克·亡魂",
-    "grnsparkrifledesc": "（英文：KOHM ）寇恩热能枪在每一次高速连续的射击时都会额外击发出一发能量弹，使其更具杀伤力。",
+    "grnsparkrifledesc": "（英文：KOHM）寇恩热能枪在每一次高速连续的射击时都会额外击发出一发能量弹，使其更具杀伤力。",
     "grnsparkrifle": "寇恩热能枪",
     "grntorpedopistoldesc": "（英文：KULSTAR）使用这把手持集束火箭发射器，对敌人投以地狱之火。",
     "grntorpedopistol": "杀星",
@@ -28422,7 +28620,7 @@
     "imperatorsyandana": "凯旋将军披饰",
     "imperatorvandaldesc": "（英文：IMPERATOR VANDAL）这款为 Tenno 量身打造的凯旋将军·破坏者带有蓝绿色的金属质感，枪管上还有 Lotus 的铭刻。",
     "imperatorvandal": "凯旋将军·破坏者",
-    "imprintedtrait": " ",
+    "imprintedtrait": "",
     "inarosscarabsglyph": "圣甲虫着色浮印",
     "incendiaryballisticenhancer": "燃烧射弹强化器",
     "incendiarybuilderdesc": "生成燃烧射弹增幅器。",
@@ -28961,7 +29159,7 @@
     "lotuscape": "莲花披饰",
     "lotusflowersdesc": "在你身后留下一道芬芳花瓣的足迹。",
     "lotusflowers": "Lotus 幻纹",
-    "lotusguidebadgedesc": "奖励给那些通过帮助其他 Tenno 来协助 Lotus 的 Tenno 。",
+    "lotusguidebadgedesc": "奖励给那些通过帮助其他 Tenno 来协助 Lotus 的 Tenno。",
     "lotusguidebadge": "Tenno 导师徽章",
     "lotuskawaiiglyph": "Lotus 娃娃浮印",
     "lotusmask": "Lotus 守护面具",
@@ -29151,7 +29349,7 @@
     "mutalistincursionsemblemdesc": "颁赠给参予了异融者入侵事件的 Tenno。",
     "mutalistincursionsemblem": "异融者入侵徽章",
     "mysticfusionpart": "神秘核心",
-    "nlcastanasdesc": "（英文：SANCTI CASTANAS ）这种能遥控引爆的电击陷阱是新世间的信徒用来保护他们的寺庙与圣殿的武器。",
+    "nlcastanasdesc": "（英文：SANCTI CASTANAS）这种能遥控引爆的电击陷阱是新世间的信徒用来保护他们的寺庙与圣殿的武器。",
     "nlcastanas": "圣洁·雷爆信镖",
     "nlmagistar": "圣洁·执法者",
     "nlscarfdesc": "圣洁披饰会在 Tenno 每次使用技能的时候发出脉冲，并在每次使用技能时继续加强效果。",
@@ -29424,7 +29622,7 @@
     "orokinchallengemodpower": "力量窜升",
     "orokinchallengemodspeed": "速度窜升",
     "orokinchallengemodstealth": "匿踪窜升",
-    "orokincipherdesc": "这一装置可用来破解奥罗金的加密。\\n\\n获取地点：通过龙钥开启过的奥罗金遗迹宝库（火卫二） ",
+    "orokincipherdesc": "这一装置可用来破解奥罗金的加密。\\n\\n获取地点：通过龙钥开启过的奥罗金遗迹宝库（火卫二）",
     "orokincipher": "奥罗金破解器",
     "orokindefenset4desc": "一个虚空中的防守任务",
     "orokindefenset4": "四号塔防御",
@@ -29700,7 +29898,7 @@
     "polearmfriendlymeleedangledesc": "遵循一个罕见的奥罗金设计来制作的达曼坠饰能展现出使用者的武术技巧与技术。",
     "polearmfriendlymeleedangle": "达曼坠饰",
     "polymerbundle": "聚合物束",
-    "polymerbundledesc": "一种坚硬、 热塑性的塑料套管。由 Corpus 制造。\\n\\n获取地点：水星，金星和天王星",
+    "polymerbundledesc": "一种坚硬、热塑性的塑料套管。由 Corpus 制造。\\n\\n获取地点：水星，金星和天王星",
     "polymerbundlestoreoverride": "一种坚硬，热塑性的塑料套管。由Corpus制造。\\n这个内含 300 个聚合物束的捆绑包可以用来在铸造厂中制造道具。",
     "possessionability": "支配",
     "powerbuff": "提升能量上限与能量恢复效果",
@@ -29826,9 +30024,9 @@
     "projectsinisterintrokeyc": "被污染的前哨站",
     "projectsinisterintrokeyd": "被辐射污染的实验室",
     "projectsinisterphaseonerewardsdesc": "完成「影子之债」第一阶段任务的奖励",
-    "projectsinisterphaseonerewards": "奥罗金催化剂  &  追随者纹章",
+    "projectsinisterphaseonerewards": "奥罗金催化剂 & 追随者纹章",
     "projectsinisterphasetworewardsdesc": "完成「影子之债」第二阶段任务的奖励",
-    "projectsinisterphasetworewards": "奥罗金反应堆  &  追随者徽章",
+    "projectsinisterphasetworewards": "奥罗金反应堆 & 追随者徽章",
     "projectiondescription": "一个包含着奥罗金秘密的神器。它只能通过虚空之力来打开。",
     "projectionrandomkey": "遗物组合包",
     "promoparisdesc": "有着不断变化的抛过光的陨石涂饰，帕里斯磨蚀外观一定会让人印象深刻。",
@@ -31486,7 +31684,7 @@
     "relaystationsaturn": "Kronia 中继站",
     "relaystationtennocon": "Baro 的 TennoCon 中继站",
     "relaystationtennoconb": "TennoLive 2026 中继站",
-    "relaystationtennocondescb": "时机终于到来！欢迎参加《TennoLive 2026》，揭秘《Warframe》的下一个重要篇章。面向所有 Tenno 开放。 ",
+    "relaystationtennocondescb": "时机终于到来！欢迎参加《TennoLive 2026》，揭秘《Warframe》的下一个重要篇章。面向所有 Tenno 开放。",
     "relaystationtrade": "Maroo 的市集",
     "relaystationtradeconcourse": "交易区域",
     "relaystationvenus": "Vesper 中继站",
@@ -33768,7 +33966,7 @@
     "challenge_seasonweeklyhardkuvasurvivalnocapsules_": "屏住你的呼吸",
     "challenge_seasonweeklyhardkuvasurvivalnocapsules_tip": "必须在赤毒要塞 Taveuni 节点的单场任务中完成这一挑战。",
     "challenge_seasonweeklyhardluapuzzles_": "上行",
-    "challenge_seasonweeklyhardluapuzzles_tip": "晋升大厅是月球任务专属的解谜房间。完成后可获得窜升系列 Mod。 ",
+    "challenge_seasonweeklyhardluapuzzles_tip": "晋升大厅是月球任务专属的解谜房间。完成后可获得窜升系列 Mod。",
     "challenge_seasonweeklyhardperplexed_description": "在双衍王境中完成 3 个谜题",
     "challenge_seasonweeklyhardperplexed_": "谜惑不解",
     "challenge_seasonweeklyhardperplexed_tip": "通过完成双衍历程中的谜题来收集奥理刻珠。寻找带有蓝色字母的柱子来找到每个谜题的代码。",
@@ -33776,7 +33974,7 @@
     "challenge_seasonweeklyhardriseofthemachine_": "机甲崛起",
     "challenge_seasonweeklyhardspiderhunt_description": "完成一场织屿人双衍王境任务。",
     "challenge_seasonweeklyhardspiderhunt_": "蜘蛛狩猎",
-    "challenge_seasonweeklyhardspiderhunt_tip": "完成《双衍悖论》和《六人组》系列任务后，即可在双衍王境导航菜单中找到《织屿人》任务。 ",
+    "challenge_seasonweeklyhardspiderhunt_tip": "完成《双衍悖论》和《六人组》系列任务后，即可在双衍王境导航菜单中找到《织屿人》任务。",
     "challenge_seasonweeklyhardspymanualnoalarms_description": "完成一个间谍任务，并在任务中手动入侵三个控制台且没有触发警报",
     "challenge_seasonweeklyhardspymanualnoalarms_": "机器干扰",
     "challenge_seasonweeklyhardterminated_": "终结者",
@@ -34274,7 +34472,7 @@
     "craftingcomponent_atlasprimesystems": "Atlas Prime 系统",
     "craftingcomponent_baruukprimechassisdesc": "Baruuk Prime 战甲的机体组件。",
     "craftingcomponent_baruukprimechassis": "Baruuk Prime 机体",
-    "craftingcomponent_baruukprimehelmetdesc": " Baruuk Prime 战甲的头部神经光元组件。",
+    "craftingcomponent_baruukprimehelmetdesc": "Baruuk Prime 战甲的头部神经光元组件。",
     "craftingcomponent_baruukprimehelmet": "Baruuk Prime 头部神经光元",
     "craftingcomponent_baruukprimesystemsdesc": "Baruuk Prime 战甲的系统组件。",
     "craftingcomponent_baruukprimesystems": "Baruuk Prime 系统",
@@ -34949,7 +35147,7 @@
     "culljobassassinatetitle": "网络崩溃",
     "culljobexterminatedesc": "Corpus 正在执行他们的部队演习训练。肆意破坏吧。",
     "culljobexterminatetitle": "猎人杀手",
-    "culljobresourcedesc": " 引开Corpus 的安保，然后掠夺他们储备的矿物堆。",
+    "culljobresourcedesc": "引开Corpus 的安保，然后掠夺他们储备的矿物堆。",
     "culljobresourcetitle": "分散与裂解",
     "defensedronebonus": "没有受到伤害",
     "dynamicambushactivatetrap": "启用陷阱",
@@ -36022,7 +36220,7 @@
     "eventsyndicatetitle3": "英雄",
     "eventsyndicatetitle3desc": "贡献远远超出本职，你是他人的榜样。",
     "favors_levellockedshort": "精通段位锁定",
-    "favors_mustredeembeforeexiting": "你确定要离开？ 系统将稍后提示你选择奖励",
+    "favors_mustredeembeforeexiting": "你确定要离开？系统将稍后提示你选择奖励",
     "favors_mustredeembeforerankup": "奖励尚未领取",
     "favors_redeemreward": "兑换",
     "favors_reputation": "声望值",
@@ -36557,7 +36755,7 @@
     "medic": "污沼派医疗兵",
     "mobdefdrone": "移动防御无人机",
     "mount": "污沼派战马",
-    "mountedbomber": "污沼派掷弹兵 ",
+    "mountedbomber": "污沼派掷弹兵",
     "mounteddax": "污沼派骑兵",
     "mountedknockback": "污沼派重骑兵",
     "ninja": "污沼派沙潜兵",
@@ -36598,7 +36796,7 @@
     "syndicatemedallionb": "食粪饕客",
     "syndicatemedallionc": "蜚蠊疾行者",
     "syndicatemedalliond": "螳螂女皇",
-    "syndicatemedallione": "顶级开膛手 ",
+    "syndicatemedallione": "顶级开膛手",
     "syndicatemedallionf": "拉沙利胡蜂",
     "syndicatemedallion": "珍稀标本",
     "syndicate": "裂刃部落",
@@ -36895,7 +37093,7 @@
     "incarnoncombotimeholsterpausedesc": "武器收起时暂停连击倒计时",
     "incarnondoubleforincarnon": "灵化形态下效果加倍",
     "incarnonevoarmorthersholdcondition": "当护甲高于 450 时",
-    "incarnonevoonholstercondition": "武器收纳时：  ",
+    "incarnonevoonholstercondition": "武器收纳时：",
     "incarnonevoonogshieldbreakcondition": "护盾/超宏防护破裂时",
     "incarnonformackbruntdesc": "\\n在空中和滑行攻击时发出一把光谱战斧",
     "incarnonformangstrumdesc": "\\n发射向敌人弹射的追踪火球",
@@ -36905,7 +37103,7 @@
     "incarnonformboardesc": "\\n发射三道短程光束链接敌人",
     "incarnonformbroncodesc": "\\n增加范围和跳弹能力",
     "incarnonformceramicdaggerdesc": "\\n重击发射光谱匕首",
-    "incarnonformdestrezadesc": "\\n重击发射幽影细剑  ",
+    "incarnonformdestrezadesc": "\\n重击发射幽影细剑",
     "incarnonformdualtoxocystdesc": "\\n获得自动射击模式和跳弹能力",
     "incarnonformhatedesc": "\\n向前和中立连击将内置爆炸刀片",
     "incarnonformkunaidesc": "\\n发射物具有追踪爆头和增加多重射击的能力",
@@ -37255,7 +37453,7 @@
     "daxsinglekatana": "业珀",
     "daxtwohandkatana": "溶灵尊",
     "daxwarframemaceshielddesc": "（英文：ARGO & VEL）星舟 & 帆为坚守阵地的战士提供支持。它的重击会射出一把会在敌人身上弹开的刀刃。",
-    "daxwarframespeardesc": "（英文：EDUN）雷石祭适合于机敏的战士。重击以投掷出雷石祭。 雷石祭在刺入敌人体内后便会爆炸。",
+    "daxwarframespeardesc": "（英文：EDUN）雷石祭适合于机敏的战士。重击以投掷出雷石祭。雷石祭在刺入敌人体内后便会爆炸。",
     "deraincarnonunlocker": "德拉灵化之源",
     "derelictcernos": "刺吸西诺斯",
     "despairincarnonunlocker": "绝望灵化之源",
@@ -37394,7 +37592,7 @@
     "infestedkogakebuff": "活跃",
     "infestedkogakedesc": "（英文：HIRUDO）以拳头上如同剃刀般的锋利软骨切入敌人，每次暴击时窃取生命。",
     "infestedkogake": "蚂蟥",
-    "kahlaagundesc": "安装在 Grineer 博寇空投艇上防空炮。 ",
+    "kahlaagundesc": "安装在 Grineer 博寇空投艇上防空炮。",
     "kahlaagun": "博寇葛拉特勒",
     "kahlheavygrenadelauncherdesc": "（英文：Salvaged Kuva Ayanga）从被击倒的重击者残骸中取出。",
     "kahlheavygrenadelauncher": "回收的赤毒·怒雷",
@@ -48435,54 +48633,54 @@
     "goldspectrearmy": "魅影原力军团",
     "platinumspectrearmy": "魅影无极军团",
     "silverspectrearmy": "魅影相位军团",
-    "avreceiver": "即时通<RETRO_TM>音视频接收器",
-    "airhockeytable": "即时通<RETRO_TM>曲棍球台",
-    "bicycle": "即时用<RETRO_TM>自行车",
-    "binder": "文房雅玩<RETRO_TM>活页夹",
-    "calculator": "文房雅玩<RETRO_TM>高级计算器",
-    "cardboardbox": "即时用<RETRO_TM>纸板箱",
-    "cellphone": "即时通<RETRO_TM>移动电话",
-    "coffeecup": "文房雅玩<RETRO_TM>咖啡杯",
-    "coffeemachine": "即时烹<RETRO_TM>咖啡机",
+    "avreceiver": "即时通音视频接收器",
+    "airhockeytable": "即时通曲棍球台",
+    "bicycle": "即时用自行车",
+    "binder": "文房雅玩活页夹",
+    "calculator": "文房雅玩高级计算器",
+    "cardboardbox": "即时用纸板箱",
+    "cellphone": "即时通移动电话",
+    "coffeecup": "文房雅玩咖啡杯",
+    "coffeemachine": "即时烹咖啡机",
     "compactdisc": "线上时代「男孩们归来」",
-    "digitalphone": "即时通<RETRO_TM>数字电话",
-    "entratiposter": "文房雅玩<RETRO_TM>即印海报",
-    "fireextinguisher": "即时用<RETRO_TM>灭火器",
-    "floodlight": "即时灵！<RETRO_TM>派对灯",
-    "hardwaregpu": "即时通<RETRO_TM> 256 图形处理器",
-    "headphones": "即时灵！<RETRO_TM>无线耳机",
-    "highlighters": "文房雅玩<RETRO_TM>荧光笔",
-    "jerrycanlarge": "即时用<RETRO_TM>汽油罐（大）",
-    "jerrycansmall": "即时用<RETRO_TM>汽油罐（小）",
-    "keychain": "即时用<RETRO_TM>金属钥匙扣系列",
-    "lunchbox": "即时用<RETRO_TM>金属饭盒",
-    "medkit": "即时用<RETRO_TM>医疗包",
-    "microphone": "即时通<RETRO_TM>广播系统",
-    "microwave": "即时烹<RETRO_TM>微波炉",
-    "mousepad": "文房雅玩<RETRO_TM>鼠标垫",
-    "mug": "即时用<RETRO_TM>咖啡杯",
-    "notepad": "文房雅玩<RETRO_TM>记事本",
-    "officephone": "文房雅玩<RETRO_TM>办公电话",
-    "packagedboombox": "即时灵！<RETRO_TM>手提音响",
-    "packagedgameconsole": "即时享<RETRO_TM>游戏系统",
-    "packagedmonitor": "即时享<RETRO_TM>游戏显示器",
-    "packagedportabletv": "即时灵！<RETRO_TM>便携式电视机",
-    "packagedspeaker": "即时通<RETRO_TM>扬声器",
-    "packagedstereoamp": "即时通<RETRO_TM>扬声器系统",
-    "packagedvideocamera": "即时通<RETRO_TM>数码摄像机",
-    "partyhat": "即时用<RETRO_TM>派对纸帽",
-    "pen": "文房雅玩<RETRO_TM>钢笔",
-    "pencil": "文房雅玩<RETRO_TM>铅笔",
-    "pillow": "即时用<RETRO_TM>枕头",
-    "pizzabox": "即时用<RETRO_TM>披萨盒",
-    "planter": "即时用<RETRO_TM>吊挂式花盆",
-    "propanegas": "绿色大猩猩<RETRO_TM>丙烷罐",
-    "scooter": "泽威拉电动车<RETRO_TM>",
-    "sign": "即时用<RETRO_TM>各种路标",
-    "stickynotes": "文房雅玩<RETRO_TM>便利贴",
-    "television": "即时通<RETRO_TM> 840 高清电视",
-    "toaster": "即时烹<RETRO_TM>烤面包机",
-    "toasteroven": "即时烹<RETRO_TM>小烤箱",
+    "digitalphone": "即时通数字电话",
+    "entratiposter": "文房雅玩即印海报",
+    "fireextinguisher": "即时用灭火器",
+    "floodlight": "即时灵！派对灯",
+    "hardwaregpu": "即时通256 图形处理器",
+    "headphones": "即时灵！无线耳机",
+    "highlighters": "文房雅玩荧光笔",
+    "jerrycanlarge": "即时用汽油罐（大）",
+    "jerrycansmall": "即时用汽油罐（小）",
+    "keychain": "即时用金属钥匙扣系列",
+    "lunchbox": "即时用金属饭盒",
+    "medkit": "即时用医疗包",
+    "microphone": "即时通广播系统",
+    "microwave": "即时烹微波炉",
+    "mousepad": "文房雅玩鼠标垫",
+    "mug": "即时用咖啡杯",
+    "notepad": "文房雅玩记事本",
+    "officephone": "文房雅玩办公电话",
+    "packagedboombox": "即时灵！手提音响",
+    "packagedgameconsole": "即时享游戏系统",
+    "packagedmonitor": "即时享游戏显示器",
+    "packagedportabletv": "即时灵！便携式电视机",
+    "packagedspeaker": "即时通扬声器",
+    "packagedstereoamp": "即时通扬声器系统",
+    "packagedvideocamera": "即时通数码摄像机",
+    "partyhat": "即时用派对纸帽",
+    "pen": "文房雅玩钢笔",
+    "pencil": "文房雅玩铅笔",
+    "pillow": "即时用枕头",
+    "pizzabox": "即时用披萨盒",
+    "planter": "即时用吊挂式花盆",
+    "propanegas": "绿色大猩猩丙烷罐",
+    "scooter": "泽威拉电动车",
+    "sign": "即时用各种路标",
+    "stickynotes": "文房雅玩便利贴",
+    "television": "即时通840 高清电视",
+    "toaster": "即时烹烤面包机",
+    "toasteroven": "即时烹小烤箱",
     "videocassette": "《战友结社》系列录像带",
     "loanerweaponsitem": "借来的武器",
     "duvirifishaitem": "载世龟",
@@ -48574,18 +48772,18 @@
     "ascensionresourceitem": "残存微粒",
     "bioplasmaitem": "生物原生质",
     "juggernautbehemothitem": "皮质色素",
-    "archoncrystalamar": "<SHARD_RED_SIMPLE>深红执刑官源力石",
-    "archoncrystalamarmythic": "<SHARD_RED_SIMPLE>深红执刑官 Tau 融造源力石",
-    "archoncrystalboreal": "<SHARD_BLUE_SIMPLE>蔚蓝执刑官源力石",
-    "archoncrystalborealmythic": "<SHARD_BLUE_SIMPLE>蔚蓝执刑官 Tau 融造源力石",
-    "archoncrystalgreen": "<SHARD_GREEN_SIMPLE>翡翠执刑官源力石",
-    "archoncrystalgreenmythic": "<SHARD_GREEN_SIMPLE>翡翠执刑官 Tau 融造源力石",
-    "archoncrystalnira": "<SHARD_YELLOW_SIMPLE>琥珀执刑官源力石",
-    "archoncrystalniramythic": "<SHARD_YELLOW_SIMPLE>琥珀执刑官 Tau 融造源力石",
-    "archoncrystalorange": "<SHARD_ORANGE_SIMPLE>黄玉执刑官源力石",
-    "archoncrystalorangemythic": "<SHARD_ORANGE_SIMPLE>黄玉执刑官 Tau 融造源力石",
-    "archoncrystalviolet": "<SHARD_VIOLET_SIMPLE>紫晶执刑官源力石",
-    "archoncrystalvioletmythic": "<SHARD_VIOLET_SIMPLE>紫晶执刑官 Tau 融造源力石",
+    "archoncrystalamar": "深红执刑官源力石",
+    "archoncrystalamarmythic": "深红执刑官 Tau 融造源力石",
+    "archoncrystalboreal": "蔚蓝执刑官源力石",
+    "archoncrystalborealmythic": "蔚蓝执刑官 Tau 融造源力石",
+    "archoncrystalgreen": "翡翠执刑官源力石",
+    "archoncrystalgreenmythic": "翡翠执刑官 Tau 融造源力石",
+    "archoncrystalnira": "琥珀执刑官源力石",
+    "archoncrystalniramythic": "琥珀执刑官 Tau 融造源力石",
+    "archoncrystalorange": "黄玉执刑官源力石",
+    "archoncrystalorangemythic": "黄玉执刑官 Tau 融造源力石",
+    "archoncrystalviolet": "紫晶执刑官源力石",
+    "archoncrystalvioletmythic": "紫晶执刑官 Tau 融造源力石",
     "shadowgraphereventresource": "噩梦残片",
     "shadowgrapherresource": "墨痕",
     "cohresourcecommonitem": "热火核",
@@ -48989,7 +49187,7 @@
     "noraintermissionfifteencreds": "诺拉的混选：时间风暴代币",
     "noraintermissionfivecreds": "诺拉的混选 Vol. 1 代币",
     "noraintermissionfourcreds": "诺拉的精选币",
-    "noraintermissionfourteencreds": "诺拉的混选：\r\n亡者之梦代币",
+    "noraintermissionfourteencreds": "诺拉的混选：亡者之梦代币",
     "noraintermissionninecreds": "诺拉的混选 Vol. 5 代币",
     "noraintermissionsevencreds": "诺拉的混选 Vol. 3 代币",
     "noraintermissionsixcreds": "诺拉的混选 Vol. 2 币",
@@ -50912,7 +51110,7 @@
     "empyreansongitem": "《九重天》 登录音乐",
     "fromthestarssongitem": "来自群星",
     "garaprimesongitem": "Gara Prime 主题曲",
-    "gaussprimesongitem": "Gauss Prime 主题曲\r\n《赤限》",
+    "gaussprimesongitem": "Gauss Prime 主题曲 《赤限》",
     "grendelprimesongitem": "Grendel Prime 主题曲",
     "hildrynprimesongitem": "Hildryn Prime 主题曲",
     "hydroidprimesongitem": "Hydroid Prime 主题曲",
@@ -50960,9 +51158,9 @@
     "yareliprimesongitem": "Yareli Prime 主题曲《驭浪者》",
     "zarimanloginsongitem": "《扎里曼的天使》登录音乐",
     "museumdogtag": "MuseumDogTag",
-    "noraglassmakerdogtag": "玻璃匠<REPUTATION_SMALL>声望",
-    "norainfesteddogtag": "使徒<REPUTATION_SMALL>声望",
-    "norawolfdogtag": "午夜电波 <REPUTATION_SMALL> 声望",
+    "noraglassmakerdogtag": "玻璃匠声望",
+    "norainfesteddogtag": "使徒声望",
+    "norawolfdogtag": "午夜电波声望",
     "steelmeridiandogtag": "佩章",
     "steelmeridianraredogtag": "大将佩章",
     "steelmeridianuncommondogtag": "防御者佩章",
@@ -53271,11 +53469,11 @@
     "wardultimateradiusupgrade": "Great Quake",
     "wardultimateslamupgrade": "Seismic Impact",
     "wardultimateupgrade": "Cogron Tauron Strike",
-    "supportjetpack": "<ARCHWING> 圣使",
-    "stealthjetpack": "<ARCHWING> 刺影",
-    "standardjetpack": "<ARCHWING> 陨蜓",
-    "primejetpack": "<ARCHWING> 陨蜓 Prime",
-    "demolitionjetpack": "<ARCHWING> 鞘翅",
+    "supportjetpack": "圣使",
+    "stealthjetpack": "刺影",
+    "standardjetpack": "陨蜓",
+    "primejetpack": "陨蜓 Prime",
+    "demolitionjetpack": "鞘翅",
     "yinyang": "Equinox",
     "equinoxprime": "Equinox Prime",
     "yareliprime": "Yareli Prime",
@@ -53566,16 +53764,16 @@
     "primelarkspurweapon": "翠雀 Prime",
     "primecorvasweapon": "黑鸦 Prime",
     "archmachinegunvandal": "凯旋将军·破坏者",
-    "vtarchswordweapon": "<ARCHWING> 棱晶·真理巨剑",
+    "vtarchswordweapon": "棱晶·真理巨剑",
     "primecorufellscytheweapon": "闪劫 Prime",
-    "grnarchhandweapon": "<ARCHWING> 克纳克斯",
+    "grnarchhandweapon": "克纳克斯",
     "exaltedawscytheweapon": "闪劫",
-    "archswordshield": "<ARCHWING> 半人马",
-    "archswordweapon": "<ARCHWING> 真理巨剑",
-    "archaxeweapon": "<ARCHWING> 奥努里克斯",
-    "archhookswordweapon": "<ARCHWING> 驯象钩刃",
-    "archscythe": "<ARCHWING> 死亡使徒",
-    "archhammer": "<ARCHWING> 拉斯波恩",
+    "archswordshield": "半人马",
+    "archswordweapon": "真理巨剑",
+    "archaxeweapon": "奥努里克斯",
+    "archhookswordweapon": "驯象钩刃",
+    "archscythe": "死亡使徒",
+    "archhammer": "拉斯波恩",
     "primeakimboshotgun": "野马双枪 Prime",
     "dualmagnusprime": "麦格努斯双枪 Prime",
     "dualmagnus": "麦格努斯双枪",
@@ -54124,23 +54322,23 @@
     "miragequestkeyblueprint": "被隐藏的信息 蓝图",
     "mummyquestkeyblueprint": "Inaros 之沙 蓝图",
     "patientzerokeyblueprint": "零号病患 蓝图",
-    "demolitionarchwingblueprint": "<ARCHWING> 鞘翅 蓝图",
+    "demolitionarchwingblueprint": "鞘翅 蓝图",
     "demolitionarchwingchassisblueprint": "鞘翅 外甲 蓝图",
     "demolitionarchwingsystemsblueprint": "鞘翅 系统 蓝图",
     "demolitionarchwingwingsblueprint": "鞘翅 机翼 蓝图",
-    "primearchwingblueprint": "<ARCHWING> 陨蜓 Prime 蓝图",
+    "primearchwingblueprint": "陨蜓 Prime 蓝图",
     "primearchwingchassisblueprint": "陨蜓 Prime 外甲 蓝图",
     "primearchwingsystemsblueprint": "陨蜓 Prime 系统 蓝图",
     "primearchwingwingsblueprint": "陨蜓 Prime 机翼 蓝图",
-    "standardarchwingblueprint": "<ARCHWING> 陨蜓 蓝图",
+    "standardarchwingblueprint": "陨蜓 蓝图",
     "standardarchwingchassisblueprint": "陨蜓 外甲 蓝图",
     "standardarchwingsystemsblueprint": "陨蜓 系统 蓝图",
     "standardarchwingwingsblueprint": "陨蜓 机翼 蓝图",
-    "stealtharchwingblueprint": "<ARCHWING> 刺影 蓝图",
+    "stealtharchwingblueprint": "刺影 蓝图",
     "stealtharchwingchassisblueprint": "刺影 外甲 蓝图",
     "stealtharchwingsystemsblueprint": "刺影 系统 蓝图",
     "stealtharchwingwingsblueprint": "刺影 机翼 蓝图",
-    "supportarchwingblueprint": "<ARCHWING> 圣使 蓝图",
+    "supportarchwingblueprint": "圣使 蓝图",
     "supportarchwingchassisblueprint": "圣使 外甲 蓝图",
     "supportarchwingsystemsblueprint": "圣使 系统 蓝图",
     "supportarchwingwingsblueprint": "圣使 机翼 蓝图",
@@ -55288,17 +55486,17 @@
     "alternoxprimeblueprint": "电幻步枪 Prime 蓝图",
     "ankyrosprimeblueprint": "甲龙双拳 Prime 蓝图",
     "antlerbowblueprint": "西诺斯 蓝图",
-    "archaxeblueprint": "<ARCHWING> 奥努里克斯 蓝图",
+    "archaxeblueprint": "奥努里克斯 蓝图",
     "archburstgunblueprint": "合成燃气炮 蓝图",
     "archcannonblueprint": "黑鸦 蓝图",
-    "archhammerblueprint": "<ARCHWING> 拉斯波恩 蓝图",
+    "archhammerblueprint": "拉斯波恩 蓝图",
     "archheavypistolsblueprint": "什长双枪 蓝图",
-    "archhookswordblueprint": "<ARCHWING> 驯象钩刃 蓝图",
+    "archhookswordblueprint": "驯象钩刃 蓝图",
     "archlongrifleblueprint": "菲德菈 蓝图",
     "archrailgunblueprint": "极速电磁步枪 蓝图",
     "archrocketcrossbowblueprint": "巨浪 蓝图",
-    "archscytheblueprint": "<ARCHWING> 死亡使徒 蓝图",
-    "archswordshieldblueprint": "<ARCHWING> 半人马 蓝图",
+    "archscytheblueprint": "死亡使徒 蓝图",
+    "archswordshieldblueprint": "半人马 蓝图",
     "astillaprimeblueprint": "碎裂者 Prime 蓝图",
     "asymetricalbowblueprint": "大久和弓 蓝图",
     "athodaipistolblueprint": "阿索代 蓝图",
@@ -55683,7 +55881,7 @@
     "vectisprimeblueprint": "守望者 Prime 蓝图",
     "veloxprimeblueprint": "逐电 Prime 蓝图",
     "ventoprimeblueprint": "脉纹 Prime 蓝图",
-    "verituxblueprint": "<ARCHWING> 真理巨剑 蓝图",
+    "verituxblueprint": "真理巨剑 蓝图",
     "vitricaprimeblueprint": "金璃剑 Prime 蓝图",
     "volnusprimeblueprint": "创伤 Prime 蓝图",
     "vorspistolblueprint": "预言者 蓝图",
@@ -55738,28 +55936,28 @@
     "damagedebuffkeyblueprint": "熄灭龙钥 蓝图",
     "fomoriannegatorblueprint": "巨人战舰干扰器 蓝图",
     "healthdebuffkeyblueprint": "残血龙钥 蓝图",
-    "hundredteamammototemblueprint": "团队弹药补给（小型） 蓝图",
-    "hundredteamenergytotemblueprint": "团队能量补给（小型） 蓝图",
-    "hundredteamhealtotemblueprint": "团队生命补给（小型） 蓝图",
-    "hundredteamshieldtotemblueprint": "团队护盾补给（小型） 蓝图",
+    "hundredteamammototemblueprint": "团队弹药补给（小型）蓝图",
+    "hundredteamenergytotemblueprint": "团队能量补给（小型）蓝图",
+    "hundredteamhealtotemblueprint": "团队生命补给（小型）蓝图",
+    "hundredteamshieldtotemblueprint": "团队护盾补给（小型）蓝图",
     "infestedsyringeblueprint": "抗血清注射器 蓝图",
     "mapmarkerblueprint": "位置－图针 蓝图",
     "razorbackcipherblueprint": "利刃豺狼密码 蓝图",
-    "selfhealblueprint": "生命补给（大型） 蓝图",
+    "selfhealblueprint": "生命补给（大型）蓝图",
     "shielddebuffkeyblueprint": "腐朽龙钥 蓝图",
     "speeddebuffkeyblueprint": "蹒跚龙钥 蓝图",
-    "syndicateteamammotenpackblueprint": "团队弹药补给（大型） 蓝图",
-    "syndicateteamenergytenpackblueprint": "团队能量补给（大型） 蓝图",
-    "syndicateteamhealtenpackblueprint": "团队生命补给（大型） 蓝图",
-    "syndicateteamshieldtenpackblueprint": "团队护盾补给（大型） 蓝图",
-    "teamammototemblueprint": "团队弹药补给（小型） 蓝图",
-    "teamenergytotemblueprint": "团队能量补给（小型） 蓝图",
-    "teamhealtotemblueprint": "团队生命补给（小型） 蓝图",
-    "teamshieldtotemblueprint": "团队护盾补给（小型） 蓝图",
-    "tenteamammototemblueprint": "团队弹药补给（小型） 蓝图",
-    "tenteamenergytotemblueprint": "团队能量补给（小型） 蓝图",
-    "tenteamhealtotemblueprint": "团队生命补给（小型） 蓝图",
-    "tenteamshieldtotemblueprint": "团队护盾补给（小型） 蓝图",
+    "syndicateteamammotenpackblueprint": "团队弹药补给（大型）蓝图",
+    "syndicateteamenergytenpackblueprint": "团队能量补给（大型）蓝图",
+    "syndicateteamhealtenpackblueprint": "团队生命补给（大型）蓝图",
+    "syndicateteamshieldtenpackblueprint": "团队护盾补给（大型）蓝图",
+    "teamammototemblueprint": "团队弹药补给（小型）蓝图",
+    "teamenergytotemblueprint": "团队能量补给（小型）蓝图",
+    "teamhealtotemblueprint": "团队生命补给（小型）蓝图",
+    "teamshieldtotemblueprint": "团队护盾补给（小型）蓝图",
+    "tenteamammototemblueprint": "团队弹药补给（小型）蓝图",
+    "tenteamenergytotemblueprint": "团队能量补给（小型）蓝图",
+    "tenteamhealtotemblueprint": "团队生命补给（小型）蓝图",
+    "tenteamshieldtotemblueprint": "团队护盾补给（小型）蓝图",
     "cipherblueprint": "破解器 蓝图",
     "hundredcipherblueprint": "破解器 蓝图",
     "lisetairsupportblueprint": "空中支援呼叫器 蓝图",
@@ -55786,8 +55984,8 @@
     "hoverboardsolarisajetblueprint": "双子库娃 蓝图",
     "aciddartpistolblueprint": "阿克里德 蓝图",
     "bioweaponblueprint": "托里德 蓝图",
-    "clanteamhealblueprint": "团队生命补给（中型） 蓝图",
-    "clantenteamhealblueprint": "团队生命补给（中型） 蓝图",
+    "clanteamhealblueprint": "团队生命补给（中型）蓝图",
+    "clantenteamhealblueprint": "团队生命补给（中型）蓝图",
     "embolistscytheblueprint": "灼蚀变体镰 蓝图",
     "infarmcannonblueprint": "横痃重炮 蓝图",
     "infcrpshockswarmrifleblueprint": "异融量子枪 蓝图",
@@ -55801,18 +55999,18 @@
     "infestedriflebioweaponblueprint": "突触生化枪 蓝图",
     "infestedsentinelweaponblueprint": "引灵 蓝图",
     "infestedwhipweaponblueprint": "脊椎节鞭 蓝图",
-    "largehundredteamhealblueprint": "团队生命补给（大型） 蓝图",
+    "largehundredteamhealblueprint": "团队生命补给（大型）蓝图",
     "miosblueprint": "牡狮神 蓝图",
     "punctureglaiveweaponblueprint": "裸鳃刃 蓝图",
     "archgrnaagunblueprint": "葛拉特勒 蓝图",
-    "clanteamammoblueprint": "团队弹药补给（中型） 蓝图",
-    "clantenteamammoblueprint": "团队弹药补给（中型） 蓝图",
+    "clanteamammoblueprint": "团队弹药补给（中型）蓝图",
+    "clantenteamammoblueprint": "团队弹药补给（中型）蓝图",
     "dualgrnegyptswdblueprint": "双子克鲁古尔 蓝图",
     "flamethrowerblueprint": "伊格尼斯 蓝图",
     "flamethrowerwraithblueprint": "伊格尼斯·亡魂 蓝图",
     "glapistolblueprint": "玛瑞火枪 蓝图",
     "glarifleblueprint": "葛恩火枪 蓝图",
-    "grnarchhandblueprint": "<ARCHWING> 克纳克斯 蓝图",
+    "grnarchhandblueprint": "克纳克斯 蓝图",
     "grnegyptswdblueprint": "克鲁古尔 蓝图",
     "grnflamespearblueprint": "燃焰标枪 蓝图",
     "grnfourbarrelrifleblueprint": "夸塔克 蓝图",
@@ -55824,14 +56022,14 @@
     "grnmicrowavepistolblueprint": "努寇微波枪 蓝图",
     "grntridentweaponblueprint": "恶龙 蓝图",
     "grnuziblueprint": "史度巴 蓝图",
-    "largehundredteamammoblueprint": "团队弹药补给（大型） 蓝图",
+    "largehundredteamammoblueprint": "团队弹药补给（大型）蓝图",
     "regoraxeshieldblueprint": "认知 & 冲击 蓝图",
     "rocketlauncherblueprint": "食人女魔 蓝图",
     "chainlightningrifleblueprint": "安培克斯 蓝图",
-    "clanteamenergyblueprint": "团队能量补给（中型） 蓝图",
-    "clanteamshieldblueprint": "团队护盾补给（中型） 蓝图",
-    "clantenteamenergyblueprint": "团队能量补给（中型） 蓝图",
-    "clantenteamshieldblueprint": "团队护盾补给（中型） 蓝图",
+    "clanteamenergyblueprint": "团队能量补给（中型）蓝图",
+    "clanteamshieldblueprint": "团队护盾补给（中型）蓝图",
+    "clantenteamenergyblueprint": "团队能量补给（中型）蓝图",
+    "clantenteamshieldblueprint": "团队护盾补给（中型）蓝图",
     "corpuspolearmweaponblueprint": "电能斩锯 蓝图",
     "crpbfgblueprint": "奥堤克光子枪 蓝图",
     "crpbowblueprint": "楞次弓 蓝图",
@@ -55846,8 +56044,8 @@
     "electroprodblueprint": "普罗沃 蓝图",
     "energyrifleblueprint": "德拉 蓝图",
     "heliossentinelblueprint": "赫利俄斯 蓝图",
-    "largehundredteamenergyblueprint": "团队能量补给（大型） 蓝图",
-    "largehundredteamshieldblueprint": "团队护盾补给（大型） 蓝图",
+    "largehundredteamenergyblueprint": "团队能量补给（大型）蓝图",
+    "largehundredteamshieldblueprint": "团队护盾补给（大型）蓝图",
     "laserpistolblueprint": "光谱切割器 蓝图",
     "laserrifleblueprint": "通量步枪 蓝图",
     "railgunblueprint": "兰卡 蓝图",
@@ -55951,7 +56149,7 @@
   "templates": {
     "<timer> chemistry resets in |time|": {
       "en": "<TIMER> Chemistry resets in |TIME|",
-      "zh": "<TIMER> 好感度重置倒计时：|TIME|"
+      "zh": "好感度重置倒计时：|TIME|"
     },
     "next season: |time|": {
       "en": "Next Season: |TIME|",
@@ -55993,13 +56191,61 @@
       "en": "|OPEN_BOLD|MEMORIES HAVE BEEN RESET|CLOSE_BOLD|\\n|OPEN_COLOR|Next Reset in: |CLOSE_COLOR||TIME|",
       "zh": "|OPEN_BOLD|记忆已重置|CLOSE_BOLD|\\n|OPEN_COLOR|下次重置时间：|CLOSE_COLOR||TIME|"
     },
+    "destroy |count| containers": {
+      "en": "Destroy |COUNT| Containers",
+      "zh": "摧毁 |COUNT| 个储存容器"
+    },
+    "kill |count| scaldra troops": {
+      "en": "Kill |COUNT| Scaldra Troops",
+      "zh": "击杀 |COUNT| 名炽蛇军敌人"
+    },
+    "kill |count| techrot": {
+      "en": "Kill |COUNT| Techrot",
+      "zh": "击杀 |COUNT| 名科腐者"
+    },
+    "kill |count| scaldra troops with abilities": {
+      "en": "Kill |COUNT| Scaldra Troops with Abilities",
+      "zh": "使用技能击杀 |COUNT| 名炽蛇军敌人"
+    },
+    "kill |count| techrot with abilities": {
+      "en": "Kill |COUNT| Techrot with Abilities",
+      "zh": "使用技能击杀 |COUNT| 名科腐者敌人"
+    },
+    "kill |count| enemies with abilities": {
+      "en": "Kill |COUNT| Enemies with Abilities",
+      "zh": "使用技能击杀 |COUNT| 名敌人"
+    },
+    "kill |count| scaldra troops with melee weapons": {
+      "en": "Kill |COUNT| Scaldra Troops with Melee Weapons",
+      "zh": "使用近战武器击杀 |COUNT| 名炽蛇军敌人"
+    },
+    "kill |count| techrot with melee weapons": {
+      "en": "Kill |COUNT| Techrot with Melee Weapons",
+      "zh": "使用近战武器击杀 |COUNT| 名科腐者敌人。"
+    },
+    "kill |count| enemies with melee weapons": {
+      "en": "Kill |COUNT| Enemies with Melee Weapons",
+      "zh": "使用近战武器击杀 |COUNT| 名敌人。"
+    },
+    "kill |count| enemies": {
+      "en": "Kill |COUNT| Enemies",
+      "zh": "击杀 |COUNT| 名敌人"
+    },
+    "kill |count| eximus": {
+      "en": "Kill |COUNT| Eximus",
+      "zh": "击杀 |COUNT| 名卓越者"
+    },
+    "destroy |count| tanks": {
+      "en": "Destroy |COUNT| Tanks",
+      "zh": "摧毁 |COUNT| 辆坦克"
+    },
     "battery recharge delay is reduced by |val|%": {
       "en": "Battery Recharge Delay is reduced by |val|%",
       "zh": "电池充电延迟减少 |val|%"
     },
     "|val|% <dt_freeze_color>weapon cold damage. stacks up to 10x.": {
       "en": "|val|% <DT_FREEZE_COLOR>Weapon Cold Damage. Stacks up to 10x.",
-      "zh": "|val|% <DT_FREEZE_COLOR>武器冰冻伤害。最多可叠加 10 层"
+      "zh": "|val|% 武器冰冻伤害。最多可叠加 10 层"
     },
     "standing in a zone created by a residual arcane increases damage of companions and summoned allies within |range|m by |damage|%/s stacking up to |amount|x. effect persists for |duration|s upon leaving the zone.": {
       "en": "Standing in a zone created by a Residual Arcane increases damage of companions and summoned allies within |RANGE|m by |DAMAGE|%/s stacking up to |AMOUNT|x. Effect persists for |DURATION|s upon leaving the zone.",
@@ -56023,19 +56269,19 @@
     },
     "heal warframes within |range|m by |amount|% health/s.": {
       "en": "Heal Warframes within |RANGE|m by |AMOUNT|% Health/s.",
-      "zh": "治疗 |RANGE| 米内的战甲生命值，每秒恢复 |AMOUNT|% 。"
+      "zh": "治疗 |RANGE| 米内的战甲生命值，每秒恢复 |AMOUNT|%。"
     },
     "increase <dt_fire_color>heat damage in operator mode by |amount|% for |duration|s, stacking up to |count|x.": {
       "en": "Increase <DT_FIRE_COLOR>Heat Damage in Operator Mode by |AMOUNT|% for |DURATION|s, stacking up to |COUNT|x.",
-      "zh": "指挥官模式时增加 |AMOUNT|% <DT_FIRE_COLOR>火焰伤害，持续 |DURATION| 秒，至多叠加至 |COUNT| 层。"
+      "zh": "指挥官模式时增加 |AMOUNT|% 火焰伤害，持续 |DURATION| 秒，至多叠加至 |COUNT| 层。"
     },
     "|val|% <dt_fire_color>weapon heat damage. stacks up to 10x.": {
       "en": "|val|% <DT_FIRE_COLOR>Weapon Heat Damage. Stacks up to 10x.",
-      "zh": "|val|% <DT_FIRE_COLOR>武器火焰伤害。最多可叠加 10 层。"
+      "zh": "|val|% 武器火焰伤害。最多可叠加 10 层。"
     },
     "reduce enemy resistance to <dt_fire_color>heat damage by |amount|%.": {
       "en": "Reduce Enemy Resistance to <DT_FIRE_COLOR>Heat Damage by |AMOUNT|%.",
-      "zh": "敌人的 <DT_FIRE_COLOR>火焰伤害抗性减少 |AMOUNT|%。"
+      "zh": "敌人的火焰伤害抗性减少 |AMOUNT|%。"
     },
     "increase k-drive speed by |amount|% for |duration|s.": {
       "en": "Increase K-Drive Speed by |AMOUNT|% for |DURATION|s.",
@@ -56051,7 +56297,7 @@
     },
     "reduce enemy resistance to <dt_puncture_color>puncture damage by |amount|%.": {
       "en": "Reduce Enemy Resistance to <DT_PUNCTURE_COLOR>Puncture Damage by |AMOUNT|%.",
-      "zh": "敌人的 <DT_PUNCTURE_COLOR>穿刺伤害抗性减少 |AMOUNT|%。"
+      "zh": "敌人的穿刺伤害抗性减少 |AMOUNT|%。"
     },
     "use again within |duration|s, to return the operator to their original position at no energy cost. restores |amount| health. |cooldown|s cooldown.": {
       "en": "Use again within |DURATION|s, to return the Operator to their original position at no energy cost. Restores |AMOUNT| Health. |COOLDOWN|s cooldown.",
@@ -56075,19 +56321,19 @@
     },
     "converts |num|% <dt_radiant_color>void damage to <dt_electricity_color>electricity damage.": {
       "en": "Converts |NUM|% <DT_RADIANT_COLOR>Void Damage to <DT_ELECTRICITY_COLOR>Electricity Damage.",
-      "zh": "将 |NUM|% <DT_RADIANT_COLOR>虚空伤害转换成 <DT_ELECTRICITY_COLOR>电击伤害。"
+      "zh": "将 |NUM|% 虚空伤害转换成电击伤害。"
     },
     "converts |num|% <dt_radiant_color>void damage to <dt_fire_color>heat damage.": {
       "en": "Converts |NUM|% <DT_RADIANT_COLOR>Void Damage to <DT_FIRE_COLOR>Heat Damage.",
-      "zh": "将 |NUM|% <DT_RADIANT_COLOR>虚空伤害转换成 <DT_FIRE_COLOR>火焰伤害。"
+      "zh": "将 |NUM|% 虚空伤害转换成火焰伤害。"
     },
     "converts |num|% <dt_radiant_color>void damage to <dt_puncture_color>puncture damage.": {
       "en": "Converts |NUM|% <DT_RADIANT_COLOR>Void Damage to <DT_PUNCTURE_COLOR>Puncture Damage.",
-      "zh": "将 |NUM|% <DT_RADIANT_COLOR>虚空伤害转换成 <DT_PUNCTURE_COLOR>穿刺伤害。"
+      "zh": "将 |NUM|% 虚空伤害转换成穿刺伤害。"
     },
     "converts |num|% <dt_radiant_color>void damage to <dt_viral_color>viral damage.": {
       "en": "Converts |NUM|% <DT_RADIANT_COLOR>Void Damage to <DT_VIRAL_COLOR>Viral Damage.",
-      "zh": "将 |NUM|% <DT_RADIANT_COLOR>虚空伤害转换成 <DT_VIRAL_COLOR>病毒伤害。"
+      "zh": "将 |NUM|% 虚空伤害转换成病毒伤害。"
     },
     "standing in a zone created by a residual arcane increases weapon damage by |damage|%/s stacking up to |amount|x. effect persists for |duration|s upon leaving the zone.": {
       "en": "Standing in a zone created by a Residual Arcane increases weapon damage by |DAMAGE|%/s stacking up to |AMOUNT|x. Effect persists for |DURATION|s upon leaving the zone.",
@@ -56103,11 +56349,11 @@
     },
     "conditions refresh in:\\n|open_color|<timer><b>|time|</b>|close_color|": {
       "en": "Conditions refresh in:\\n|OPEN_COLOR|<TIMER><b>|TIME|</b>|CLOSE_COLOR|",
-      "zh": "条件刷新倒计时：\\n|OPEN_COLOR|<TIMER><b>|TIME|</b>|CLOSE_COLOR|"
+      "zh": "条件刷新倒计时：\\n|OPEN_COLOR||TIME||CLOSE_COLOR|"
     },
     "complete |name| with at least |open_color||num||close_color| research points to receive one of the following:": {
       "en": "Complete |NAME| with at least |OPEN_COLOR||NUM||CLOSE_COLOR| Research Points to receive one of the following: ",
-      "zh": "完成|NAME|，研究点数至少为 |OPEN_COLOR||NUM||CLOSE_COLOR| 即可获得以下奖励之一： "
+      "zh": "完成|NAME|，研究点数至少为 |OPEN_COLOR||NUM||CLOSE_COLOR| 即可获得以下奖励之一："
     },
     "|num| stacks": {
       "en": "|NUM| Stacks",
@@ -56251,7 +56497,7 @@
     },
     "when its master is bleeding out, the vasca kavat sacrifices <lower_is_better>|val|% of its health to raise them.": {
       "en": "When its Master is bleeding out, the Vasca Kavat sacrifices <LOWER_IS_BETTER>|VAL|% of its Health to raise them.",
-      "zh": "当主人出血濒死时，噬血型库娃会牺牲它 <LOWER_IS_BETTER>|VAL|% 的生命值来救起他们。"
+      "zh": "当主人出血濒死时，噬血型库娃会牺牲它|VAL|% 的生命值来救起他们。"
     },
     "energy shell augment: energy shell applies to allies within |val|m.": {
       "en": "Energy Shell Augment: Energy Shell applies to allies within |val|m.",
@@ -56297,6 +56543,10 @@
       "en": "Energy Orbs reduce Sentinel Recovery timer by |TIME|s. Djinn recovers with |OVERSHIELDS| Overshields per Energy Orb collected. Djinn's max Overshields increase by |OVERSHIELDCAP|.",
       "zh": "能量球可减少 |TIME| 秒守护恢复倒计时。每收集一个能量球，引灵会恢复 |OVERSHIELDS| 过载护盾。引灵的最大过载护盾增加 |OVERSHIELDCAP|。"
     },
+    "sentinel incapacitates itself to revive its downed owner to |percent|% health and shields in <lower_is_better>|time|s. sentinel recovery timer increases by |penalty|s.": {
+      "en": "Sentinel incapacitates itself to revive its downed owner to |PERCENT|% health and shields in <LOWER_IS_BETTER>|TIME|s. Sentinel Recovery timer increases by |PENALTY|s.",
+      "zh": "守护使自己失去战斗能力，在|TIME| 秒内复活其倒地的主人，使其恢复 |PERCENT|% 的生命值和护盾。守护恢复倒计时增加 |PENALTY| 秒。"
+    },
     "cosmic crush augment: the black hole saps the area of heat, freezing enemies in range. enemies near the black hole are completely frozen for |val|s.": {
       "en": "Cosmic Crush Augment: The black hole saps the area of heat, freezing enemies in range. Enemies near the black hole are completely frozen for |val|s.",
       "zh": "星体震荡强化：黑洞可以削弱范围内的热能并完全冻结附近的敌人 |val| 秒。"
@@ -56311,11 +56561,11 @@
     },
     "best damage inflicted: |value|": {
       "en": "Best Damage Inflicted: |VALUE|",
-      "zh": "最佳伤害： |VALUE|"
+      "zh": "最佳伤害：|VALUE|"
     },
     "besieging |location| in: |time|": {
       "en": "Besieging |LOCATION| in: |TIME|",
-      "zh": "围攻 |LOCATION| 倒计时： |TIME|"
+      "zh": "围攻 |LOCATION| 倒计时：|TIME|"
     },
     "|val|% slide boost when airborne": {
       "en": "|val|% Slide Boost when Airborne",
@@ -56339,7 +56589,7 @@
     },
     "|val|% <dt_explosion_color>explosion resistence": {
       "en": "|val|% <DT_EXPLOSION_COLOR>Explosion Resistence",
-      "zh": "|val|% <DT_EXPLOSION_COLOR>抗性"
+      "zh": "|val|% 抗性"
     },
     "|val|% damage block": {
       "en": "|val|% Damage Block",
@@ -56347,7 +56597,7 @@
     },
     "enables tennokai. opportunities occur every <lower_is_better>|val| melee hits instead of at random.": {
       "en": "Enables Tennokai. Opportunities occur every <LOWER_IS_BETTER>|val| melee hits instead of at random.",
-      "zh": "启用 Tenno 气解。每 <LOWER_IS_BETTER>|val| 次近战攻击显现机遇，而非随机出现。"
+      "zh": "启用 Tenno 气解。每|val| 次近战攻击显现机遇，而非随机出现。"
     },
     "at low health, |val|% channeled damage reflection for 8 seconds": {
       "en": "At Low Health, |val|% Channeled Damage Reflection for 8 seconds",
@@ -56416,6 +56666,10 @@
     "with melee weapon equipped, unchanneled hits slow target and disable jump for |val|s.": {
       "en": "With Melee Weapon equipped, unchanneled hits slow target and disable jump for |val|s.",
       "zh": "当装备近战武器的时候，非导引模式下击中敌人会减缓敌人速度和禁止其跳跃持续 |val| 秒。"
+    },
+    "pulling an enemy will give +|val|% critical chance for |time|s.": {
+      "en": "Pulling an enemy will give +|VAL|% Critical Chance for |TIME|s.",
+      "zh": "拉回一名敌人将获得 |TIME| 秒的 +|VAL|% 暴击几率。"
     },
     "damage enemies while aim gliding and put up to 5 of them to sleep for |val|s on landing.": {
       "en": "Damage enemies while Aim Gliding and put up to 5 of them to Sleep for |val|s on landing.",
@@ -56495,35 +56749,35 @@
     },
     "adds |val|% <dt_electricity_color>electric damage, and shots have a 20% base chance to apply extra electric status independent of modded damage types.": {
       "en": "Adds |val|% <DT_ELECTRICITY_COLOR>Electric damage, and shots have a 20% base chance to apply extra Electric status independent of modded damage types.",
-      "zh": "增加 |val|% <DT_ELECTRICITY_COLOR>电击伤害，并且射击有 20% 的基础几率造成额外的电击异常状态，不受伤害类型 Mod 影响。"
+      "zh": "增加 |val|% 电击伤害，并且射击有 20% 的基础几率造成额外的电击异常状态，不受伤害类型 Mod 影响。"
     },
     "|val|% <dt_electricity_color>electricity on bullet jump": {
       "en": "|val|% <DT_ELECTRICITY_COLOR>Electricity on Bullet Jump",
-      "zh": "旋身飞跃造成|val|% <DT_ELECTRICITY_COLOR>电击伤害"
+      "zh": "旋身飞跃造成|val|% 电击伤害"
     },
     "|val|% <dt_fire_color>heat on bullet jump": {
       "en": "|val|% <DT_FIRE_COLOR>Heat on Bullet Jump",
-      "zh": "旋身飞跃造成|val|% <DT_FIRE_COLOR>火焰伤害"
+      "zh": "旋身飞跃造成|val|% 火焰伤害"
     },
     "|val|% <dt_freeze_color>cold on bullet jump": {
       "en": "|val|% <DT_FREEZE_COLOR>Cold on Bullet Jump",
-      "zh": "旋身飞跃造成|val|% <DT_FREEZE_COLOR>冰冻伤害"
+      "zh": "旋身飞跃造成|val|% 冰冻伤害"
     },
     "|val|% <dt_impact_color>impact on bullet jump": {
       "en": "|val|% <DT_IMPACT_COLOR>Impact on Bullet Jump",
-      "zh": "旋身飞跃造成|val|% <DT_IMPACT_COLOR>冲击伤害"
+      "zh": "旋身飞跃造成|val|% 冲击伤害"
     },
     "|val|% <dt_puncture_color>puncture on bullet jump": {
       "en": "|val|% <DT_PUNCTURE_COLOR>Puncture on Bullet Jump",
-      "zh": "旋身飞跃造成|val|% <DT_PUNCTURE_COLOR>穿刺伤害"
+      "zh": "旋身飞跃造成|val|% 穿刺伤害"
     },
     "|val|% <dt_slash_color>slash on bullet jump": {
       "en": "|val|% <DT_SLASH_COLOR>Slash on Bullet Jump",
-      "zh": "旋身飞跃造成|val|% <DT_SLASH_COLOR>切割伤害"
+      "zh": "旋身飞跃造成|val|% 切割伤害"
     },
     "|val|% <dt_poison_color>toxin on bullet jump": {
       "en": "|val|% <DT_POISON_COLOR>Toxin on Bullet Jump",
-      "zh": "旋身飞跃造成|val|% <DT_POISON_COLOR>毒素伤害"
+      "zh": "旋身飞跃造成|val|% 毒素伤害"
     },
     "|val|% to parkour velocity": {
       "en": "|val|% to Parkour Velocity",
@@ -56599,7 +56853,7 @@
     },
     "squad receives |val| status chance and status damage on heavy attacks, but lose <lower_is_better>|drain| shields per hit.": {
       "en": "Squad receives |val| Status Chance and Status Damage on Heavy Attacks, but lose <LOWER_IS_BETTER>|drain| Shields per hit.",
-      "zh": "小队在重击时获得 |val| 触发几率和异常状态伤害，但每次命中会消耗 <LOWER_IS_BETTER>|drain| 护盾。"
+      "zh": "小队在重击时获得 |val| 触发几率和异常状态伤害，但每次命中会消耗|drain| 护盾。"
     },
     "|val|% ability accuracy": {
       "en": "|val|% Ability Accuracy",
@@ -56627,7 +56881,7 @@
     },
     "<dt_impact_color>impact status effects have |val|% chance to apply a <dt_slash_color>slash status effect (x2 when fire rate is below |firerate|)": {
       "en": " <DT_IMPACT_COLOR>Impact Status Effects have |val|% chance to apply a <DT_SLASH_COLOR>Slash Status Effect (x2 when Fire Rate is below |FIRERATE|)",
-      "zh": " <DT_IMPACT_COLOR>冲击异常状态有 |val|% 的几率施加一个 <DT_SLASH_COLOR>切割异常状态（射速低于 |FIRERATE| 时 x2）。"
+      "zh": "冲击异常状态有 |val|% 的几率施加一个切割异常状态（射速低于 |FIRERATE| 时 x2）。"
     },
     "|val|% damage while invisible": {
       "en": "|val|% Damage while Invisible",
@@ -56639,7 +56893,7 @@
     },
     "<dt_impact_color>impact status effects have |val|% chance to apply a <dt_magnetic_color>magnetic status effect (x2 when fire rate is below |firerate|)": {
       "en": " <DT_IMPACT_COLOR>Impact Status Effects have |val|% chance to apply a <DT_MAGNETIC_COLOR>Magnetic Status Effect (x2 when Fire Rate is below |FIRERATE|)",
-      "zh": " <DT_IMPACT_COLOR>冲击异常状态有 |val|% 的几率施加一层 <DT_MAGNETIC_COLOR>磁力异常状态（射速低于 |FIRERATE| 时 x2）。"
+      "zh": "冲击异常状态有 |val|% 的几率施加一层磁力异常状态（射速低于 |FIRERATE| 时 x2）。"
     },
     "alternate fire grants |value| energy regen/s for |duration|s for each enemy hit. stacks up to |stack| times.": {
       "en": "Alternate Fire grants |VALUE| Energy Regen/s for |DURATION|s for each enemy hit. Stacks up to |STACK| times.",
@@ -56683,15 +56937,15 @@
     },
     "kill |count| enemies with <dt_explosion>blast damage.": {
       "en": "Kill |COUNT| Enemies with <DT_EXPLOSION>Blast Damage.",
-      "zh": "使用<DT_EXPLOSION>爆炸伤害击杀 |COUNT| 名敌人。"
+      "zh": "使用爆炸伤害击杀 |COUNT| 名敌人。"
     },
     "kill |count| enemies with <dt_corrosive>corrosive damage.": {
       "en": "Kill |COUNT| Enemies with <DT_CORROSIVE>Corrosive Damage.",
-      "zh": "使用<DT_CORROSIVE>腐蚀伤害击杀 |COUNT| 名敌人。"
+      "zh": "使用腐蚀伤害击杀 |COUNT| 名敌人。"
     },
     "kill |count| enemies with <dt_electricity>electricity damage.": {
       "en": "Kill |COUNT| Enemies with <DT_ELECTRICITY>Electricity Damage.",
-      "zh": "使用<DT_ELECTRICITY>电击伤害击杀 |COUNT| 名敌人。"
+      "zh": "使用电击伤害击杀 |COUNT| 名敌人。"
     },
     "kill |count| enemies with finishers.": {
       "en": "Kill |COUNT| Enemies with Finishers.",
@@ -56699,15 +56953,15 @@
     },
     "kill |count| enemies with <dt_fire>heat damage.": {
       "en": "Kill |COUNT| Enemies with <DT_FIRE>Heat Damage.",
-      "zh": "使用<DT_FIRE>火焰伤害击杀 |COUNT| 名敌人。"
+      "zh": "使用火焰伤害击杀 |COUNT| 名敌人。"
     },
     "kill |count| enemies with <dt_freeze>cold damage.": {
       "en": "Kill |COUNT| Enemies with <DT_FREEZE>Cold Damage.",
-      "zh": "使用<DT_FREEZE>冰冻伤害击杀 |COUNT| 名敌人。"
+      "zh": "使用冰冻伤害击杀 |COUNT| 名敌人。"
     },
     "kill |count| enemies with <dt_gas>gas damage.": {
       "en": "Kill |COUNT| Enemies with <DT_GAS>Gas Damage.",
-      "zh": "使用<DT_GAS>毒气伤害击杀 |COUNT| 名敌人。"
+      "zh": "使用毒气伤害击杀 |COUNT| 名敌人。"
     },
     "kill |count| enemies with headshots.": {
       "en": "Kill |COUNT| Enemies with Headshots.",
@@ -56715,7 +56969,7 @@
     },
     "kill |count| enemies with <dt_magnetic>magnetic damage.": {
       "en": "Kill |COUNT| Enemies with <DT_MAGNETIC>Magnetic Damage.",
-      "zh": "使用<DT_MAGNETIC>磁力伤害击杀 |COUNT| 名敌人。"
+      "zh": "使用磁力伤害击杀 |COUNT| 名敌人。"
     },
     "kill |count| enemies with a melee weapon.": {
       "en": "Kill |COUNT| Enemies with a Melee Weapon.",
@@ -56723,7 +56977,7 @@
     },
     "kill |count| enemies with <dt_poison>toxin damage.": {
       "en": "Kill |COUNT| Enemies with <DT_POISON>Toxin Damage.",
-      "zh": "使用<DT_POISON>毒素伤害击杀 |COUNT| 名敌人。"
+      "zh": "使用毒素伤害击杀 |COUNT| 名敌人。"
     },
     "kill |count| enemies with a primary weapon.": {
       "en": "Kill |COUNT| Enemies with a Primary Weapon.",
@@ -56731,7 +56985,7 @@
     },
     "kill |count| enemies with <dt_radiation>radiation damage.": {
       "en": "Kill |COUNT| Enemies with <DT_RADIATION>Radiation Damage.",
-      "zh": "使用<DT_RADIATION>辐射伤害击杀 |COUNT| 名敌人。"
+      "zh": "使用辐射伤害击杀 |COUNT| 名敌人。"
     },
     "kill |count| enemies with a secondary weapon.": {
       "en": "Kill |COUNT| Enemies with a Secondary Weapon.",
@@ -56739,7 +56993,7 @@
     },
     "kill |count| enemies with <dt_viral>viral damage.": {
       "en": "Kill |COUNT| Enemies with <DT_VIRAL>Viral Damage.",
-      "zh": "使用<DT_VIRAL>病毒伤害击杀 |COUNT| 名敌人。"
+      "zh": "使用病毒伤害击杀 |COUNT| 名敌人。"
     },
     "kill |count| enemies.": {
       "en": "Kill |COUNT| Enemies.",
@@ -56907,7 +57161,7 @@
     },
     "defeat |count| void angels in the zariman.": {
       "en": "Defeat |COUNT| Void Angels in the Zariman. ",
-      "zh": "在扎里曼号上击杀 |COUNT| 个虚空天使。 "
+      "zh": "在扎里曼号上击杀 |COUNT| 个虚空天使。"
     },
     "close |count| ruptures in void flood": {
       "en": "Close |COUNT| Ruptures in Void Flood",
@@ -57051,7 +57305,7 @@
     },
     "refine |quality| (|num|<luminous>)": {
       "en": "REFINE |QUALITY| (|NUM|<LUMINOUS>)",
-      "zh": "精炼 |QUALITY|（|NUM|<LUMINOUS>）"
+      "zh": "精炼 |QUALITY|（|NUM|）"
     },
     "radiant |count|": {
       "en": "RADIANT |COUNT|",
@@ -57107,7 +57361,7 @@
     },
     "ends in <timer>|time|": {
       "en": "Ends in <TIMER>|TIME|",
-      "zh": "将在 <TIMER>|TIME| 后结束"
+      "zh": "将在|TIME| 后结束"
     },
     "|val| sequence": {
       "en": "|val| 'Sequence'",
@@ -57119,11 +57373,11 @@
     },
     "<reputation> |val|": {
       "en": "<REPUTATION> |VAL|",
-      "zh": "<REPUTATION> |VAL|"
+      "zh": "|VAL|"
     },
     "<reputation> |val| (|val2|)": {
       "en": "<REPUTATION> |VAL| (|VAL2|)",
-      "zh": "<REPUTATION> |VAL| (|VAL2|)"
+      "zh": "|VAL| (|VAL2|)"
     },
     "|num| needed": {
       "en": "|NUM| NEEDED",
@@ -57167,7 +57421,7 @@
     },
     "+|val|% amp energy regen rate for each <madurai_clean>madurai school mod": {
       "en": "+|val|% Amp Energy Regen Rate for each <MADURAI_CLEAN>Madurai School Mod",
-      "zh": "每个 <MADURAI_CLEAN>Madurai 学派 Mod 增加 |val|% 增幅器能量恢复速率"
+      "zh": "每个Madurai 学派 Mod 增加 |val|% 增幅器能量恢复速率"
     },
     "|val| operator armor": {
       "en": "|val| Operator Armor",
@@ -57179,7 +57433,7 @@
     },
     "+|val|% amp critical damage for each <zenurik_clean>zenurik school mod": {
       "en": "+|val|% Amp Critical Damage for each <ZENURIK_CLEAN>Zenurik School Mod",
-      "zh": "每个 <ZENURIK_CLEAN>Zenurik 学派 Mod 增加 |val|% 增幅器暴击伤害"
+      "zh": "每个Zenurik 学派 Mod 增加 |val|% 增幅器暴击伤害"
     },
     "+|val|% void sling radius for each mod from a unique school": {
       "en": "+|val|% Void Sling radius for each Mod from a unique School",
@@ -57195,7 +57449,7 @@
     },
     "+|val|% movement speed in void mode for each <naramon_clean>naramon school mod": {
       "en": "+|val|% Movement Speed in Void Mode for each <NARAMON_CLEAN>Naramon School Mod",
-      "zh": "每个 <NARAMON_CLEAN>Naramon 学派 Mod 增加 |val|% 移动速度"
+      "zh": "每个Naramon 学派 Mod 增加 |val|% 移动速度"
     },
     "|val|% operator health & shields": {
       "en": "|val|% Operator Health & Shields",
@@ -57235,7 +57489,7 @@
     },
     "+|val| bonus for each <unairu_clean>unairu school mod": {
       "en": "+|val| bonus for each <UNAIRU_CLEAN>Unairu School Mod",
-      "zh": "每个 <UNAIRU_CLEAN>Unairu 学派 Mod 可获得 +|val| 加成"
+      "zh": "每个Unairu 学派 Mod 可获得 +|val| 加成"
     },
     "increase operator sprint speed by |val|%": {
       "en": "Increase Operator Sprint Speed by |val|%",
@@ -57319,59 +57573,59 @@
     },
     "|val| <dt_electricity_color>electricity resistance": {
       "en": "|val| <DT_ELECTRICITY_COLOR>Electricity Resistance",
-      "zh": "|val| <DT_ELECTRICITY_COLOR>电击抗性"
+      "zh": "|val| 电击抗性"
     },
     "|val|% <dt_electricity_color>electricity resistance": {
       "en": "|val|% <DT_ELECTRICITY_COLOR>Electricity Resistance",
-      "zh": "|val|% <DT_ELECTRICITY_COLOR>电击抗性"
+      "zh": "|val|% 电击抗性"
     },
     "|val| <dt_explosion_color>blast resistance": {
       "en": "|val| <DT_EXPLOSION_COLOR>Blast Resistance",
-      "zh": "|val| <DT_EXPLOSION_COLOR>爆炸抗性"
+      "zh": "|val| 爆炸抗性"
     },
     "|val|% <dt_explosion_color>blast resistance": {
       "en": "|val|% <DT_EXPLOSION_COLOR>Blast Resistance",
-      "zh": "|val|% <DT_EXPLOSION_COLOR>爆炸抗性"
+      "zh": "|val|% 爆炸抗性"
     },
     "|val| <dt_fire_color>heat resistance": {
       "en": "|val| <DT_FIRE_COLOR>Heat Resistance",
-      "zh": "|val| <DT_FIRE_COLOR>火焰抗性"
+      "zh": "|val| 火焰抗性"
     },
     "|val|% <dt_fire_color>heat resistance": {
       "en": "|val|% <DT_FIRE_COLOR>Heat Resistance",
-      "zh": "|val|% <DT_FIRE_COLOR>火焰抗性"
+      "zh": "|val|% 火焰抗性"
     },
     "|val| <dt_freeze_color>cold resistance": {
       "en": "|val| <DT_FREEZE_COLOR>Cold Resistance",
-      "zh": "|val| <DT_FREEZE_COLOR>冰冻抗性"
+      "zh": "|val| 冰冻抗性"
     },
     "|val|% <dt_freeze_color>cold resistance": {
       "en": "|val|% <DT_FREEZE_COLOR>Cold Resistance",
-      "zh": "|val|% <DT_FREEZE_COLOR>冰冻抗性"
+      "zh": "|val|% 冰冻抗性"
     },
     "|val| <dt_poison_color>toxin resistance": {
       "en": "|val| <DT_POISON_COLOR>Toxin Resistance",
-      "zh": "|val| <DT_POISON_COLOR>毒素抗性"
+      "zh": "|val| 毒素抗性"
     },
     "squad receives |val|% <dt_poison_color>toxin resistance": {
       "en": "Squad receives |val|% <DT_POISON_COLOR>Toxin Resistance",
-      "zh": "小队获得 |val|% <DT_POISON_COLOR>毒素抗性"
+      "zh": "小队获得 |val|% 毒素抗性"
     },
     "|val|% <dt_poison_color>toxin resistance": {
       "en": "|val|% <DT_POISON_COLOR>Toxin Resistance",
-      "zh": "|val|% <DT_POISON_COLOR>毒素抗性"
+      "zh": "|val|% 毒素抗性"
     },
     "|val| <dt_radiation_color>radiation resistance": {
       "en": "|val| <DT_RADIATION_COLOR>Radiation Resistance",
-      "zh": "|val| <DT_RADIATION_COLOR>辐射抗性"
+      "zh": "|val| 辐射抗性"
     },
     "|val|% <dt_radiation_color>radiation resistance": {
       "en": "|val|% <DT_RADIATION_COLOR>Radiation Resistance",
-      "zh": "|val|% <DT_RADIATION_COLOR>辐射抗性"
+      "zh": "|val|% 辐射抗性"
     },
     "|val|% <dt_sentient_color>tau resistance": {
       "en": "|val|% <DT_SENTIENT_COLOR>Tau Resistance",
-      "zh": "|val|% <DT_SENTIENT_COLOR>Tau 抗性"
+      "zh": "|val|% Tau 抗性"
     },
     "|val|% dodge speed": {
       "en": "|val|% Dodge Speed",
@@ -57475,7 +57729,7 @@
     },
     "abilities that deal <dt_electricity_color>electricity damage restore +|amount| energy/s over |duration|s.": {
       "en": "Abilities that deal <DT_ELECTRICITY_COLOR>Electricity Damage restore +|AMOUNT| Energy/s over |DURATION|s.",
-      "zh": "造成 <DT_ELECTRICITY_COLOR>电击伤害的技能在 |DURATION| 秒内提供每秒 +|AMOUNT| 能量恢复。"
+      "zh": "造成电击伤害的技能在 |DURATION| 秒内提供每秒 +|AMOUNT| 能量恢复。"
     },
     "|val|% status duration on self": {
       "en": "|val|% Status Duration on Self",
@@ -57635,7 +57889,7 @@
     },
     "applying a <dt_slash_color>slash status to an enemy causes the companion to attack them for |val|s.": {
       "en": "Applying a <DT_SLASH_COLOR>Slash Status to an enemy causes the Companion to attack them for |val|s.",
-      "zh": "对敌人造成 <DT_SLASH_COLOR> 切割状态时会使同伴转向攻击他们，持续 |val| 秒。"
+      "zh": "对敌人造成切割状态时会使同伴转向攻击他们，持续 |val| 秒。"
     },
     "consume |val| overguard per hit to increase weapons base damage by |conv|% of consumed overguard.": {
       "en": "Consume |VAL| Overguard per hit to increase weapon's base damage by |CONV|% of consumed Overguard.",
@@ -57647,7 +57901,7 @@
     },
     "|val|% chance to resist a <dt_corrosive_color>corrosive status effect.": {
       "en": "|val|% chance to resist a <DT_CORROSIVE_COLOR>Corrosive Status effect.",
-      "zh": "|val|% 的几率抵挡一次 <DT_CORROSIVE_COLOR> 腐蚀异常状态。"
+      "zh": "|val|% 的几率抵挡一次腐蚀异常状态。"
     },
     "|val|% critical chance against eximus overguard": {
       "en": "|val|% Critical Chance against Eximus Overguard",
@@ -57691,7 +57945,7 @@
     },
     "<line_separator>\\n|val|% chance to pickup used arrows.": {
       "en": "<LINE_SEPARATOR>\\n|val|% chance to pickup used arrows.",
-      "zh": "<LINE_SEPARATOR>\\n|val|% 几率拾起使用过的箭矢。"
+      "zh": "\\n|val|% 几率拾起使用过的箭矢。"
     },
     "increase damage by |val|%": {
       "en": "Increase damage by |val|%",
@@ -57699,7 +57953,7 @@
     },
     "enemies take |val|% damage per <dt_freeze_color>cold status": {
       "en": "Enemies take |val|% damage per <DT_FREEZE_COLOR>Cold Status",
-      "zh": "每层 <DT_FREEZE_COLOR>冰冻异常状态会使敌人受到 |val|% 的伤害"
+      "zh": "每层冰冻异常状态会使敌人受到 |val|% 的伤害"
     },
     "|val|% physical damage resistance": {
       "en": "|val|% Physical Damage Resistance",
@@ -57747,7 +58001,7 @@
     },
     "|val|% chance to resist an <dt_electricity_color>electricity status effect.": {
       "en": "|val|% chance to resist an <DT_ELECTRICITY_COLOR>Electricity Status effect.",
-      "zh": "|val|% 的几率抵挡一次 <DT_ELECTRICITY_COLOR> 电击异常状态。"
+      "zh": "|val|% 的几率抵挡一次电击异常状态。"
     },
     "enemies lose |val|% armor": {
       "en": "Enemies lose |val|% Armor",
@@ -57775,7 +58029,7 @@
     },
     "|val|% chance to resist a <dt_explosion_color>blast status effect.": {
       "en": "|val|% chance to resist a <DT_EXPLOSION_COLOR>Blast Status effect.",
-      "zh": "|val|% 的几率抵挡一次 <DT_EXPLOSION_COLOR> 腐蚀异常状态。"
+      "zh": "|val|% 的几率抵挡一次腐蚀异常状态。"
     },
     "|val|% chance to trigger a second random status effect.": {
       "en": "|val|% chance to trigger a second random Status Effect.",
@@ -57791,7 +58045,7 @@
     },
     "|val|% chance to resist a <dt_fire_color>heat status effect.": {
       "en": "|val|% chance to resist a <DT_FIRE_COLOR>Heat Status effect.",
-      "zh": "|val|% 的几率抵挡一次 <DT_FIRE_COLOR> 火焰异常状态。"
+      "zh": "|val|% 的几率抵挡一次火焰异常状态。"
     },
     "|val|% fire rate": {
       "en": "|val|% Fire Rate",
@@ -57815,15 +58069,15 @@
     },
     "|val|% chance to resist a <dt_freeze_color>cold status effect.": {
       "en": "|val|% chance to resist a <DT_FREEZE_COLOR>Cold Status effect.",
-      "zh": "|val|% 的几率抵挡一次 <DT_FREEZE_COLOR> 冰冻异常状态。"
+      "zh": "|val|% 的几率抵挡一次冰冻异常状态。"
     },
     "melee kills apply <dt_explosion_color> blast status effect and stagger enemies in |val|m": {
       "en": "Melee kills apply <DT_EXPLOSION_COLOR> Blast Status Effect and stagger enemies in |val|m",
-      "zh": "近战击杀造成 <DT_EXPLOSION_COLOR>爆炸异常状态并让 |val| 米内的敌人失衡"
+      "zh": "近战击杀造成爆炸异常状态并让 |val| 米内的敌人失衡"
     },
     "<line_separator>\\n|val|% gore chance": {
       "en": "<LINE_SEPARATOR>\\n|val|% Gore Chance",
-      "zh": "<LINE_SEPARATOR>\\n|val|% 分尸几率"
+      "zh": "\\n|val|% 分尸几率"
     },
     "|val|% from health orbs": {
       "en": "|val|% from Health Orbs",
@@ -57831,7 +58085,7 @@
     },
     "|val|% chance to resist a <dt_gas_color>gas status effect.": {
       "en": "|val|% chance to resist a <DT_GAS_COLOR>Gas Status effect.",
-      "zh": "|val|% 的几率抵挡一次 <DT_GAS_COLOR> 毒气异常状态。"
+      "zh": "|val|% 的几率抵挡一次毒气异常状态。"
     },
     "|val|% throw damage": {
       "en": "|val|% Throw Damage",
@@ -57851,7 +58105,7 @@
     },
     "every <lower_is_better>|distance|m traversed by wall running regenerates +|regen| health over |time|s. this effect can stack up to 3x.": {
       "en": "Every <LOWER_IS_BETTER>|DISTANCE|m traversed by Wall Running regenerates +|REGEN| Health over |TIME|s. This effect can stack up to 3x.",
-      "zh": "壁面蹬冲每 <LOWER_IS_BETTER>|DISTANCE| 米后即可在 |TIME| 秒内恢复 +|REGEN| 生命值。此效果最多可叠加 3 倍。"
+      "zh": "壁面蹬冲每|DISTANCE| 米后即可在 |TIME| 秒内恢复 +|REGEN| 生命值。此效果最多可叠加 3 倍。"
     },
     "shoot health orbs to obtain them with |val|% extra effect.": {
       "en": "Shoot Health Orbs to obtain them with |val|% extra effect.",
@@ -57927,7 +58181,7 @@
     },
     "|val|% chance to resist an <dt_impact_color>impact status effect.": {
       "en": "|val|% chance to resist an <DT_IMPACT_COLOR>Impact Status effect.",
-      "zh": "|val|% 的几率抵挡一次 <DT_IMPACT_COLOR>冲击异常状态。"
+      "zh": "|val|% 的几率抵挡一次冲击异常状态。"
     },
     "increase accuracy and reduce recoil by |val|%": {
       "en": "Increase Accuracy and reduce Recoil by |val|%",
@@ -57947,15 +58201,15 @@
     },
     "|val| additional combo on targets affected by <dt_freeze_color>cold status": {
       "en": "|val| additional Combo on targets affected by <DT_FREEZE_COLOR>Cold Status",
-      "zh": "对受冰冻 <DT_FREEZE_COLOR> 状态影响的目标有 |val| 额外连击"
+      "zh": "对受冰冻状态影响的目标有 |val| 额外连击"
     },
     "|val| additional combos on targets affected by <dt_slash_color>slash status": {
       "en": "|val| additional Combos on targets affected by <DT_SLASH_COLOR>Slash Status",
-      "zh": "对受 <DT_SLASH_COLOR>切割异常状态影响的目标有 |val| 额外连击"
+      "zh": "对受切割异常状态影响的目标有 |val| 额外连击"
     },
     "|val| additional combos on targets affected by <dt_poison_color>toxin": {
       "en": "|val| additional Combos on targets affected by <DT_POISON_COLOR>Toxin ",
-      "zh": "对受 <DT_POISON_COLOR>毒素状态影响的目标有 |val| 额外连击 "
+      "zh": "对受毒素状态影响的目标有 |val| 额外连击"
     },
     "|val|% ammo efficiency on punch through": {
       "en": "|val|% Ammo Efficiency on Punch Through",
@@ -58055,7 +58309,7 @@
     },
     "+|val|% critical chance on projectiles for every enemy it punches through, up to |limit|% for |duration|s.": {
       "en": "+|val|% Critical Chance on projectiles for every enemy it punches through, up to |limit|% for |duration|s. ",
-      "zh": "投射物每穿透一个敌人，暴击几率增加 |val|%，最多增加 |limit|%，持续 |duration| 秒。 "
+      "zh": "投射物每穿透一个敌人，暴击几率增加 |val|%，最多增加 |limit|%，持续 |duration| 秒。"
     },
     "increase base status chance by |val|% of current critical chance, up to |max_cap|%": {
       "en": "Increase Base Status Chance by |val|% of current Critical Chance, up to |max_cap|%",
@@ -58067,7 +58321,7 @@
     },
     "|val|% of <dt_impact_color>impact damage converted to <dt_puncture_color>puncture damage": {
       "en": "|val|% of <DT_IMPACT_COLOR>Impact Damage converted to <DT_PUNCTURE_COLOR>Puncture Damage",
-      "zh": "|val|％ 的 <DT_IMPACT_COLOR>冲击伤害转换为 <DT_PUNCTURE_COLOR>穿刺伤害"
+      "zh": "|val|％ 的冲击伤害转换为穿刺伤害"
     },
     "|val| health per second": {
       "en": "|val| Health per second",
@@ -58087,7 +58341,7 @@
     },
     "|val|% chance of <dt_slash_color>slash status on <dt_impact_color>impact status effect": {
       "en": "|val|% chance of <DT_SLASH_COLOR>Slash Status on <DT_IMPACT_COLOR>Impact Status Effect",
-      "zh": "在 <DT_IMPACT_COLOR>冲击异常状态下，<DT_SLASH_COLOR>切割异常状态触发几率为 |val|%"
+      "zh": "在冲击异常状态下，切割异常状态触发几率为 |val|%"
     },
     "shots fired with a critical chance lower than |val|%": {
       "en": "Shots fired with a Critical Chance lower than |val|%",
@@ -58147,7 +58401,7 @@
     },
     "<line_separator>\\n|val|% channeling efficiency while parrying": {
       "en": "<LINE_SEPARATOR>\\n|val|% Channeling Efficiency while Parrying",
-      "zh": "<LINE_SEPARATOR>\\n招架时获得 |val|% 导引效率"
+      "zh": "\\n招架时获得 |val|% 导引效率"
     },
     "|val|% jog speed": {
       "en": "|val|% Jog Speed",
@@ -58195,7 +58449,7 @@
     },
     "|val|% chance to resist a <dt_magnetic_color>magnetic status effect.": {
       "en": "|val|% chance to resist a <DT_MAGNETIC_COLOR>Magnetic Status effect.",
-      "zh": "|val|% 的几率抵挡一次 <DT_MAGNETIC_COLOR> 磁力异常状态。"
+      "zh": "|val|% 的几率抵挡一次磁力异常状态。"
     },
     "on dodge, gain |val|% headshot critical chance for your next |shots| shots.": {
       "en": "On Dodge, gain |VAL|% Headshot Critical Chance for your next |SHOTS| shots.",
@@ -58291,7 +58545,7 @@
     },
     "+|duration|% aim glide duration\\n<lower_is_better>-|amount|% gravity": {
       "en": "+|DURATION|% Aim Glide Duration\\n<LOWER_IS_BETTER>-|AMOUNT|% Gravity",
-      "zh": "+|DURATION|% 飞身瞄准时间\\n<LOWER_IS_BETTER>-|AMOUNT|% 重力"
+      "zh": "+|DURATION|% 飞身瞄准时间\\n-|AMOUNT|% 重力"
     },
     "|val|% energy": {
       "en": "|val|% Energy",
@@ -58331,7 +58585,7 @@
     },
     "|val|% ability damage on targets affected by <dt_freeze_color>cold status.": {
       "en": "|val|% Ability Damage on targets affected by <DT_FREEZE_COLOR>Cold Status.",
-      "zh": "对受冰冻 <DT_FREEZE_COLOR> 异常状态影响的目标造成 |val|% 额外技能伤害。"
+      "zh": "对受冰冻异常状态影响的目标造成 |val|% 额外技能伤害。"
     },
     "|val|% amp energy regeneration": {
       "en": "|val|% Amp Energy Regeneration",
@@ -58339,7 +58593,7 @@
     },
     "|val|% tauron strike charge rate": {
       "en": "|val|% Tauron Strike Charge Rate ",
-      "zh": "|val|% Tauron 打击充能速率 "
+      "zh": "|val|% Tauron 打击充能速率"
     },
     "+|val|% tauron strike initial charge.": {
       "en": "+|val|% Tauron Strike Initial Charge.",
@@ -58383,7 +58637,7 @@
     },
     "|val|% chance to resist a <dt_poison_color>toxin status effect.": {
       "en": "|val|% chance to resist a <DT_POISON_COLOR>Toxin Status effect.",
-      "zh": "|val|% 的几率抵挡一次 <DT_POISON_COLOR>毒素异常状态。"
+      "zh": "|val|% 的几率抵挡一次毒素异常状态。"
     },
     "|val|% suit ability cooldown": {
       "en": "|val|% Suit Ability Cooldown",
@@ -58419,15 +58673,15 @@
     },
     "heavy attacks electrify nearby enemies for <dt_electricity_color>electricity damage equal to |val|% of weapon damage.": {
       "en": "Heavy Attacks electrify nearby enemies for <DT_ELECTRICITY_COLOR>Electricity Damage equal to |val|% of weapon damage.",
-      "zh": "重击对附近的敌人造成等同于武器伤害 |val|% 的 <DT_ELECTRICITY_COLOR>电击伤害。"
+      "zh": "重击对附近的敌人造成等同于武器伤害 |val|% 的电击伤害。"
     },
     "|val|% chance to resist a <dt_puncture_color>puncture status effect.": {
       "en": "|val|% chance to resist a <DT_PUNCTURE_COLOR>Puncture Status effect.",
-      "zh": "|val|% 的几率抵挡一次 <DT_PUNCTURE_COLOR> 穿刺异常状态。"
+      "zh": "|val|% 的几率抵挡一次穿刺异常状态。"
     },
     "|val|% chance to resist a <dt_radiation_color>radiation status effect.": {
       "en": "|val|% chance to resist a <DT_RADIATION_COLOR>Radiation Status effect.",
-      "zh": "|val|% 的几率抵挡一次 <DT_RADIATION_COLOR>辐射异常状态。"
+      "zh": "|val|% 的几率抵挡一次辐射异常状态。"
     },
     "increase double jump strength by |val|%.": {
       "en": "Increase Double Jump strength by |val|%.",
@@ -58507,7 +58761,7 @@
     },
     "|val|% chance to resist a <dt_slash_color>slash status effect.": {
       "en": "|val|% chance to resist a <DT_SLASH_COLOR>Slash Status effect.",
-      "zh": "|val|% 的几率抵挡一次 <DT_SLASH_COLOR> 切割异常状态。"
+      "zh": "|val|% 的几率抵挡一次切割异常状态。"
     },
     "|val|% slide attack damage": {
       "en": "|val|% Slide Attack Damage",
@@ -58547,7 +58801,7 @@
     },
     "hold wall latch for 2s to gain +|val|% <dt_poison_color>toxin damage": {
       "en": "Hold Wall Latch for 2s to gain +|VAL|% <DT_POISON_COLOR>Toxin Damage",
-      "zh": "维持壁面攀附 2 秒来获得 + |VAL|%  <DT_POISON_COLOR>的毒素伤害。"
+      "zh": "维持壁面攀附 2 秒来获得 + |VAL|% 的毒素伤害。"
     },
     "and +|val|% status chance for |duration|s.": {
       "en": " and +|VAL|% Status Chance for |DURATION|s.",
@@ -58627,7 +58881,7 @@
     },
     "damage by |val|% while bullet jumping": {
       "en": " damage by |val|% while Bullet Jumping",
-      "zh": " |val|% 的伤害"
+      "zh": "|val|% 的伤害"
     },
     "increase magazine capacity by |val|": {
       "en": "Increase Magazine Capacity by |val|",
@@ -58639,7 +58893,7 @@
     },
     "|val|% chance to resist a <dt_viral_color>viral status effect.": {
       "en": "|val|% chance to resist a <DT_VIRAL_COLOR>Viral Status effect.",
-      "zh": "|val|% 的几率抵挡一次 <DT_VIRAL_COLOR> 病毒异常状态。"
+      "zh": "|val|% 的几率抵挡一次病毒异常状态。"
     },
     "killing eximus enemies grants |damage|% bonus of a random elemental damage to your companion for |duration|s and reduces companion recovery time by |time|s.": {
       "en": "Killing Eximus enemies grants |DAMAGE|% bonus of a random Elemental Damage to your Companion for |DURATION|s and reduces Companion Recovery Time by |TIME|s.",
@@ -58667,7 +58921,7 @@
     },
     "shard damage is reduced by |val|%.": {
       "en": "Shard damage is reduced by |val|%. ",
-      "zh": "碎片伤害减少 |val|%。 "
+      "zh": "碎片伤害减少 |val|%。"
     },
     "shards grow whenever a new shard is created, up to |val| times": {
       "en": "Shards grow whenever a new shard is created, up to |val| times",
@@ -58703,11 +58957,11 @@
     },
     "|val|% of melee damage converted to <dt_impact_color>impact damage on jump kick, knocking down nearby enemies on kill.": {
       "en": "|val|% of Melee Damage converted to <DT_IMPACT_COLOR>Impact Damage on Jump Kick, knocking down nearby enemies on kill.",
-      "zh": "转换 |val|% 的近战伤害至飞踢的<DT_IMPACT_COLOR>冲击伤害，击杀时击倒周围的敌人。"
+      "zh": "转换 |val|% 的近战伤害至飞踢的冲击伤害，击杀时击倒周围的敌人。"
     },
     "<lower_is_better>|val|% enemy accuracy when targeting warframe": {
       "en": "<LOWER_IS_BETTER>|val|% Enemy Accuracy when targeting Warframe",
-      "zh": "敌人瞄准战甲时降低 <LOWER_IS_BETTER>|val|% 精准度"
+      "zh": "敌人瞄准战甲时降低|val|% 精准度"
     },
     "|val|% melee charge rate": {
       "en": "|val|% Melee Charge Rate",
@@ -58795,11 +59049,11 @@
     },
     "|val|% <dt_corrosive_color>corrosive": {
       "en": "|val|% <DT_CORROSIVE_COLOR>Corrosive",
-      "zh": "|val|% <DT_CORROSIVE_COLOR>腐蚀伤害"
+      "zh": "|val|% 腐蚀伤害"
     },
     "|val| <dt_corrosive_color>corrosive": {
       "en": "|val| <DT_CORROSIVE_COLOR>Corrosive",
-      "zh": "|val| <DT_CORROSIVE_COLOR>腐蚀伤害"
+      "zh": "|val| 腐蚀伤害"
     },
     "|val|% critical damage": {
       "en": "|val|% Critical Damage",
@@ -58819,15 +59073,15 @@
     },
     "|val|% <dt_electricity_color>electricity": {
       "en": "|val|% <DT_ELECTRICITY_COLOR>Electricity",
-      "zh": "|val|% <DT_ELECTRICITY_COLOR>电击伤害"
+      "zh": "|val|% 电击伤害"
     },
     "|val| <dt_electricity_color>electricity": {
       "en": "|val| <DT_ELECTRICITY_COLOR>Electricity",
-      "zh": "|val| <DT_ELECTRICITY_COLOR>电击伤害"
+      "zh": "|val| 电击伤害"
     },
     "|val|% <dt_electricity_color>electricity status damage": {
       "en": "|val|% <DT_ELECTRICITY_COLOR>Electricity Status Damage",
-      "zh": "|val|% <DT_ELECTRICITY_COLOR> 电击触发伤害"
+      "zh": "|val|% 电击触发伤害"
     },
     "|val|% chance to explode (use with caution)": {
       "en": "|val|% Chance to Explode (Use with Caution)",
@@ -58843,15 +59097,15 @@
     },
     "|val|% <dt_explosion_color>blast": {
       "en": "|val|% <DT_EXPLOSION_COLOR>Blast",
-      "zh": "|val|% <DT_EXPLOSION_COLOR>爆炸伤害"
+      "zh": "|val|% 爆炸伤害"
     },
     "|val| <dt_explosion_color>blast damage": {
       "en": "|val| <DT_EXPLOSION_COLOR>Blast Damage",
-      "zh": "|val| <DT_EXPLOSION_COLOR>爆炸伤害"
+      "zh": "|val| 爆炸伤害"
     },
     "|val| <dt_explosion_color>blast": {
       "en": "|val| <DT_EXPLOSION_COLOR>Blast",
-      "zh": "|val| <DT_EXPLOSION_COLOR>爆炸伤害"
+      "zh": "|val| 爆炸伤害"
     },
     "|val|% blast range": {
       "en": "|val|% Blast Range",
@@ -58859,11 +59113,11 @@
     },
     "|val|% blast radius": {
       "en": "|val|% Blast Radius",
-      "zh": "|val|% <DT_EXPLOSION_COLOR>爆炸半径"
+      "zh": "|val|% 爆炸半径"
     },
     "enemies affected by <dt_impact_color>impact status effects take |val|% extra damage.": {
       "en": "Enemies affected by <DT_IMPACT_COLOR>Impact Status Effects take |val|% Extra Damage.",
-      "zh": "受到 <DT_IMPACT_COLOR>冲击异常状态影响的敌人会承受 |val|% 额外伤害。"
+      "zh": "受到冲击异常状态影响的敌人会承受 |val|% 额外伤害。"
     },
     "|val| damage to corpus": {
       "en": "|val| Damage to Corpus",
@@ -58903,15 +59157,15 @@
     },
     "|val|% <dt_fire_color>heat": {
       "en": "|val|% <DT_FIRE_COLOR>Heat",
-      "zh": "|val|% <DT_FIRE_COLOR>火焰伤害"
+      "zh": "|val|% 火焰伤害"
     },
     "|val| <dt_fire_color>heat": {
       "en": "|val| <DT_FIRE_COLOR>Heat",
-      "zh": "|val|% <DT_FIRE_COLOR>火焰伤害"
+      "zh": "|val|% 火焰伤害"
     },
     "|val|% <dt_fire_color>heat status damage": {
       "en": "|val|% <DT_FIRE_COLOR>Heat Status Damage",
-      "zh": "|val|% <DT_FIRE_COLOR> 火焰触发伤害"
+      "zh": "|val|% 火焰触发伤害"
     },
     "|val|% fire rate (x2 for bows)": {
       "en": "|val|% Fire Rate (x2 for Bows)",
@@ -58919,23 +59173,23 @@
     },
     "|val|% <dt_freeze_color>cold": {
       "en": "|val|% <DT_FREEZE_COLOR>Cold",
-      "zh": "|val|% <DT_FREEZE_COLOR>冰冻伤害"
+      "zh": "|val|% 冰冻伤害"
     },
     "|val| <dt_freeze_color>cold": {
       "en": "|val| <DT_FREEZE_COLOR>Cold",
-      "zh": "|val| <DT_FREEZE_COLOR>冰冻伤害"
+      "zh": "|val| 冰冻伤害"
     },
     "|val|% <dt_gas_color>gas": {
       "en": "|val|% <DT_GAS_COLOR>Gas",
-      "zh": "|val|% <DT_GAS_COLOR>毒气伤害"
+      "zh": "|val|% 毒气伤害"
     },
     "|val| <dt_gas_color>gas": {
       "en": "|val| <DT_GAS_COLOR>Gas",
-      "zh": "|val| <DT_GAS_COLOR>毒气伤害"
+      "zh": "|val| 毒气伤害"
     },
     "|val|% <dt_gas_color>gas status damage": {
       "en": "|val|% <DT_GAS_COLOR>Gas Status Damage",
-      "zh": "|val|% <DT_GAS_COLOR> 毒气触发伤害"
+      "zh": "|val|% 毒气触发伤害"
     },
     "|val|% direct damage per status type affecting the target": {
       "en": "|val|% Direct Damage per Status Type affecting the target",
@@ -58959,11 +59213,11 @@
     },
     "|val|% <dt_impact_color>impact": {
       "en": "|val|% <DT_IMPACT_COLOR>Impact",
-      "zh": "|val|% <DT_IMPACT_COLOR>冲击伤害"
+      "zh": "|val|% 冲击伤害"
     },
     "|val| <dt_impact_color>impact": {
       "en": "|val| <DT_IMPACT_COLOR>Impact",
-      "zh": "|val| <DT_IMPACT_COLOR>冲击伤害"
+      "zh": "|val| 冲击伤害"
     },
     "|val| infinite magazine capacity": {
       "en": "|val| Infinite Magazine Capacity",
@@ -58975,11 +59229,11 @@
     },
     "|val|% <dt_magnetic_color>magnetic": {
       "en": "|val|% <DT_MAGNETIC_COLOR>Magnetic",
-      "zh": "|val|% <DT_MAGNETIC_COLOR>磁力伤害"
+      "zh": "|val|% 磁力伤害"
     },
     "|val| <dt_magnetic_color>magnetic": {
       "en": "|val| <DT_MAGNETIC_COLOR>Magnetic",
-      "zh": "|val| <DT_MAGNETIC_COLOR>磁力伤害"
+      "zh": "|val| 磁力伤害"
     },
     "|val|% ammo maximum": {
       "en": "|val|% Ammo Maximum",
@@ -58987,11 +59241,11 @@
     },
     "increase max stacks of <dt_puncture_color>puncture status by |val|": {
       "en": "Increase max stacks of <DT_PUNCTURE_COLOR>Puncture Status by |val|",
-      "zh": "<DT_PUNCTURE_COLOR>穿刺异常状态的最高叠加层数增加 |val|"
+      "zh": "穿刺异常状态的最高叠加层数增加 |val|"
     },
     "|val|% chance to increase melee combo counter when <dt_slash_color>slash status deals damage.": {
       "en": "|val|% chance to increase Melee Combo Counter when <DT_SLASH_COLOR>Slash Status deals damage.",
-      "zh": "<DT_SLASH_COLOR> 切割触发造成伤害时有 |val|% 的几率增加近战连击数。"
+      "zh": "切割触发造成伤害时有 |val|% 的几率增加近战连击数。"
     },
     "|val|% heavy attack efficiency": {
       "en": "|val|% Heavy Attack Efficiency",
@@ -59015,15 +59269,15 @@
     },
     "|val|% <dt_poison_color>toxin": {
       "en": "|val|% <DT_POISON_COLOR>Toxin",
-      "zh": "|val|% <DT_POISON_COLOR>毒素伤害"
+      "zh": "|val|% 毒素伤害"
     },
     "|val| <dt_poison_color>toxin": {
       "en": "|val| <DT_POISON_COLOR>Toxin",
-      "zh": "|val| <DT_POISON_COLOR>毒素伤害"
+      "zh": "|val| 毒素伤害"
     },
     "|val|% <dt_poison_color>toxin status damage": {
       "en": "|val|% <DT_POISON_COLOR>Toxin Status Damage",
-      "zh": "|val|% <DT_POISON_COLOR>毒素触发伤害"
+      "zh": "|val|% 毒素触发伤害"
     },
     "staggering enemies increases attack speed by |val|%": {
       "en": "Staggering enemies increases Attack Speed by |val|%",
@@ -59051,19 +59305,19 @@
     },
     "|val|% <dt_puncture_color>puncture": {
       "en": "|val|% <DT_PUNCTURE_COLOR>Puncture",
-      "zh": "|val|% <DT_PUNCTURE_COLOR>穿刺伤害"
+      "zh": "|val|% 穿刺伤害"
     },
     "|val| <dt_puncture_color>puncture": {
       "en": "|val| <DT_PUNCTURE_COLOR>Puncture",
-      "zh": "|val| <DT_PUNCTURE_COLOR>穿刺伤害"
+      "zh": "|val| 穿刺伤害"
     },
     "|val|% <dt_radiation_color>radiation": {
       "en": "|val|% <DT_RADIATION_COLOR>Radiation",
-      "zh": "|val|% <DT_RADIATION_COLOR>辐射伤害"
+      "zh": "|val|% 辐射伤害"
     },
     "|val| <dt_radiation_color>radiation": {
       "en": "|val| <DT_RADIATION_COLOR>Radiation",
-      "zh": "|val| <DT_RADIATION_COLOR>辐射伤害"
+      "zh": "|val| 辐射伤害"
     },
     "|val| range": {
       "en": "|val| Range",
@@ -59095,23 +59349,23 @@
     },
     "|val|% <dt_slash_color>slash": {
       "en": "|val|% <DT_SLASH_COLOR>Slash",
-      "zh": "|val|% <DT_SLASH_COLOR>切割伤害"
+      "zh": "|val|% 切割伤害"
     },
     "|val| <dt_slash_color>slash": {
       "en": "|val| <DT_SLASH_COLOR>Slash",
-      "zh": "|val| <DT_SLASH_COLOR>切割伤害"
+      "zh": "|val| 切割伤害"
     },
     "|val|% <dt_slash_color>slash status damage": {
       "en": "|val|% <DT_SLASH_COLOR>Slash Status Damage",
-      "zh": "|val|% <DT_SLASH_COLOR> 切割触发伤害"
+      "zh": "|val|% 切割触发伤害"
     },
     "|val|% chance to apply <dt_slash_color> on critical": {
       "en": "|val|% chance to apply <DT_SLASH_COLOR> on Critical",
-      "zh": "|val|% 几率在暴击时造成 <DT_SLASH_COLOR>"
+      "zh": "|val|% 几率在暴击时造成"
     },
     "|val|m slide attack range": {
       "en": "|val|m Slide Attack Range ",
-      "zh": "|val| 米滑行攻击范围 "
+      "zh": "|val| 米滑行攻击范围"
     },
     "|val| stamina on melee kill": {
       "en": "|val| Stamina on Melee Kill",
@@ -59127,19 +59381,19 @@
     },
     "|val|% <dt_sentient_color>tau damage": {
       "en": "|val|% <DT_SENTIENT_COLOR>Tau Damage",
-      "zh": "|val|% <DT_SENTIENT_COLOR>Tau 伤害"
+      "zh": "|val|% Tau 伤害"
     },
     "heals |val|% damage dealt by <dt_slash_color>slash status effects.": {
       "en": "Heals |val|% Damage dealt by <DT_SLASH_COLOR>Slash Status Effects.",
-      "zh": "以 <DT_SLASH_COLOR> 切割异常状态所造成的伤害的 |val|% 来恢复生命值。"
+      "zh": "以切割异常状态所造成的伤害的 |val|% 来恢复生命值。"
     },
     "|val|% <dt_viral_color>viral": {
       "en": "|val|% <DT_VIRAL_COLOR>Viral",
-      "zh": "|val|% <DT_VIRAL_COLOR>病毒伤害"
+      "zh": "|val|% 病毒伤害"
     },
     "|val| <dt_viral_color>viral": {
       "en": "|val| <DT_VIRAL_COLOR>Viral",
-      "zh": "|val| <DT_VIRAL_COLOR>病毒伤害"
+      "zh": "|val| 病毒伤害"
     },
     "|val|% weak point critical chance": {
       "en": "|val|% Weak Point Critical Chance",

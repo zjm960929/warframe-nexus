@@ -58,3 +58,22 @@ test('language preference is committed only after the target locale loads', () =
   const block = source.slice(start, end);
   assert.ok(block.indexOf('await ensureLocaleAndTerms(next)') < block.indexOf('writeStorage(LANG_KEY, next)'));
 });
+
+test('service worker precaches the complete unbundled module graph and optional worldstate snapshots', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+  assert.match(source, /const SHELL_CACHE = 'wf-nexus-shell-v22';/);
+  assert.match(source, /const DATA_CACHE = 'wf-nexus-data-v22';/);
+  const shell = source.match(/const SHELL = \[([\s\S]*?)\]\.map\(scoped\);/)?.[1] ?? '';
+  const listed = new Set([...shell.matchAll(/'([^']*)'/g)].map((match) => match[1]));
+  const jsFiles = fs.readdirSync(path.join(ROOT, 'public/js'), { recursive: true })
+    .filter((entry) => entry.endsWith('.js'))
+    .map((entry) => `js/${entry.replaceAll(path.sep, '/')}`);
+  for (const file of jsFiles) {
+    assert.ok(listed.has(file), `missing unbundled module ${file}`);
+  }
+  const optional = source.match(/const OPTIONAL_SHELL = \[([\s\S]*?)\]\.map\(scoped\);/)?.[1] ?? '';
+  const optionalListed = new Set([...optional.matchAll(/'([^']*)'/g)].map((match) => match[1]));
+  for (const file of ['data/worldstate.json', 'data/worldstate-cn.json']) {
+    assert.ok(optionalListed.has(file), `missing optional worldstate snapshot ${file}`);
+  }
+});

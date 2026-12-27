@@ -127,6 +127,17 @@ export function nextWeaponStoreReset(storeKey, now = Date.now()) {
   return new Date(next);
 }
 
+/**
+ * Resolve the reset countdown shared by a weapon-store module and its todo.
+ * Each store keeps its own four-day epoch, so the two rotations stay independent.
+ */
+export function resolveWeaponStoreReset(storeKey, remoteStores = null, now = Date.now()) {
+  const resetsAt = remoteStores?.[storeKey]?.resetsAt;
+  const resetsAtMs = typeof resetsAt === 'string' ? Date.parse(resetsAt) : Number.NaN;
+  if (Number.isFinite(resetsAtMs) && resetsAtMs > now) return new Date(resetsAtMs).toISOString();
+  return nextWeaponStoreReset(storeKey, now).toISOString();
+}
+
 export function formatWeaponStoreBonus(value) {
   const number = Number(value);
   return Number.isFinite(number) ? `${number.toFixed(1)}%` : '—';

@@ -589,6 +589,65 @@ function normalizeNightwave(raw, now) {
   };
 }
 
+const CALENDAR_EVENT_TYPES = new Map([
+  ['to do', 'challenge'],
+  ['cet_challenge', 'challenge'],
+  ['big prize!', 'reward'],
+  ['big prize', 'reward'],
+  ['cet_reward', 'reward'],
+  ['override', 'upgrade'],
+  ['cet_upgrade', 'upgrade'],
+  ['birthday', 'birthday'],
+  ['cet_plot', 'birthday'],
+]);
+
+function normalizeCalendarEvent(event) {
+  const rawType = String(event?.type || '').trim();
+  const type = CALENDAR_EVENT_TYPES.get(rawType.toLowerCase()) || 'other';
+  const challengeTitle = String(event?.challenge?.title || '');
+  const challengeDescription = String(event?.challenge?.description || '');
+  const upgradeTitle = String(event?.upgrade?.title || '');
+  const upgradeDescription = String(event?.upgrade?.description || '');
+  const dialogueName = String(event?.dialogueName || '');
+  const dialogueConvo = String(event?.dialogueConvo || '');
+  const title = challengeTitle || upgradeTitle || String(event?.reward || '')
+    || dialogueName || dialogueConvo || rawType;
+  let description = challengeDescription || upgradeDescription || '';
+  if (!description && type === 'birthday' && dialogueConvo && dialogueConvo !== title) {
+    description = dialogueConvo;
+  }
+  return {
+    type,
+    rawType,
+    title,
+    description,
+    uniqueName: String(event?.uniqueName || ''),
+  };
+}
+
+function normalizeCalendar(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const days = (Array.isArray(raw.days) ? raw.days : [])
+    .map((day) => {
+      const date = toDate(day?.date);
+      if (!date) return null;
+      return {
+        date: date.toISOString(),
+        events: (Array.isArray(day.events) ? day.events : []).map(normalizeCalendarEvent),
+      };
+    })
+    .filter(Boolean)
+    .sort((left, right) => Date.parse(left.date) - Date.parse(right.date));
+  return {
+    activation: raw.activation || null,
+    end: raw.expiry || null,
+    season: String(raw.season || '').toLowerCase(),
+    yearIteration: Number(raw.yearIteration) || 0,
+    version: Number(raw.version) || 0,
+    days,
+  };
+}
+
 export function normalizeWorldstate(raw, now = new Date(), options = {}) {
   if (!raw || typeof raw !== 'object') {
     throw new TypeError('normalizeWorldstate expects a worldstate object');
@@ -639,6 +698,7 @@ export function normalizeWorldstate(raw, now = new Date(), options = {}) {
   const sentientOutpost = normalizeSentientOutpost(raw.sentientOutposts, now);
   const globalUpgrades = normalizeGlobalUpgrades(raw.globalUpgrades, now);
   const clanWeekly = normalizeClanWeekly(raw.clanWeekly, weeklyReset);
+  const calendar = normalizeCalendar(raw.calendar);
 
   const archimedeas = (Array.isArray(raw.archimedeas) ? raw.archimedeas : [])
     .map((archimedea, index) => normalizeArchimedea(archimedea, index, now))
@@ -842,6 +902,7 @@ export function normalizeWorldstate(raw, now = new Date(), options = {}) {
     bounties,
     fissures,
     clanWeekly,
+    calendar,
     counts: {
       alerts: alerts.length,
       invasions: invasions.length,
