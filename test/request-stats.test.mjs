@@ -143,3 +143,36 @@ test('request statistics prune old days and persist a reloadable snapshot', asyn
     await fs.promises.rm(dir, { recursive: true, force: true });
   }
 });
+
+test('request statistics bound unique client dimensions and preserve request totals', () => {
+  const store = new RequestStatsStore({ now: () => DAY1, maxEntries: 4 });
+  for (let index = 0; index < 10; index += 1) {
+    store.record({
+      ip: `203.0.113.${index + 1}`,
+      api: '/api/worldstate',
+      version: `1.4.${index}`,
+    });
+  }
+  const result = store.snapshot();
+  assert.equal(store.entries.size, 4);
+  assert.equal(result.requests, 10);
+  assert.equal(result.combinationCount, 4);
+  assert.equal(result.byIp.find((item) => item.ip === 'other').requests, 7);
+  assert.equal(result.byVersion.find((item) => item.version === 'other').requests, 7);
+});
+
+test('closing statistics waits for an already running flush before returning', async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'wf-nexus-stats-close-'));
+  const file = path.join(dir, 'request-stats.json');
+  try {
+    const store = new RequestStatsStore({ filePath: file, flushDelayMs: 10_000, now: () => DAY1 });
+    store.record({ ip: '203.0.113.9', api: '/api/worldstate', version: '1.3.5' });
+    const running = store.flush();
+    await store.close();
+    assert.equal(await running, true);
+    const persisted = JSON.parse(await fs.promises.readFile(file, 'utf8'));
+    assert.equal(persisted.entries.reduce((sum, entry) => sum + entry.count, 0), 1);
+  } finally {
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  }
+});

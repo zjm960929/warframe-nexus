@@ -51,9 +51,60 @@ async function readExistingSnapshot(out, fileName = 'worldstate.json') {
   }
 }
 
+const TRANSIENT_RENAME_CODES = new Set(['EPERM', 'EBUSY', 'EACCES', 'EIO']);
+
+async function renameWithRetry(from, to, attempts = 5) {
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      await fs.rename(from, to);
+      return;
+    } catch (error) {
+      lastError = error;
+      if (!TRANSIENT_RENAME_CODES.has(error?.code) || attempt === attempts) throw error;
+      await new Promise((resolve) => setTimeout(resolve, attempt * 140));
+    }
+  }
+  throw lastError;
+}
+
+async function publishBuild(staging, target) {
+  const backup = path.join(
+    path.dirname(target),
+    `.${path.basename(target)}.backup-${process.pid}-${Date.now()}`,
+  );
+  let movedExisting = false;
+  try {
+    await renameWithRetry(target, backup);
+    movedExisting = true;
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error;
+  }
+  try {
+    await renameWithRetry(staging, target);
+  } catch (error) {
+    if (movedExisting) {
+      try {
+        await renameWithRetry(backup, target);
+      } catch (restoreError) {
+        throw new Error(
+          `Could not publish ${target} and could not restore ${backup}: ${restoreError.message}`,
+          { cause: error },
+        );
+      }
+    }
+    throw error;
+  }
+  if (movedExisting) {
+    await fs.rm(backup, { recursive: true, force: true }).catch((error) => {
+      console.warn(`Published ${target}, but could not remove old backup ${backup}: ${error.message}`);
+    });
+  }
+}
+
 async function main() {
-  const { out } = parseArgs(process.argv.slice(2));
-  if (out === ROOT || out === PUBLIC_DIR) {
+  const { out: targetOut } = parseArgs(process.argv.slice(2));
+  if (targetOut === ROOT || targetOut === PUBLIC_DIR) {
     throw new Error('Refusing to write the Pages build over the project root or public/');
   }
 
@@ -74,12 +125,12 @@ async function main() {
     console.log('Parsing official worldstate once in English…');
     data = await parseOfficialWorldstate(fetched.rawText);
   } catch (error) {
-    const existing = await readExistingSnapshot(out);
+    const existing = await readExistingSnapshot(targetOut);
     if (!existing) throw error;
     data = existing.data;
     fetchedAt = existing.meta?.fetchedAt || new Date().toISOString();
     fallback = true;
-    console.warn(`Official feed unavailable (${error.message}); reusing existing snapshot from ${out}`);
+    console.warn(`Official feed unavailable (${error.message}); reusing existing snapshot from ${targetOut}`);
   }
 
   try {
@@ -89,18 +140,22 @@ async function main() {
     cnFetchedAt = new Date().toISOString();
     cnData = await parseOfficialWorldstate(fetched.rawText);
   } catch (error) {
-    const existing = await readExistingSnapshot(out, 'worldstate-cn.json');
+    const existing = await readExistingSnapshot(targetOut, 'worldstate-cn.json');
     if (existing) {
       cnData = existing.data;
       cnFetchedAt = existing.meta?.fetchedAt || new Date().toISOString();
       cnFallback = true;
-      console.warn(`China feed unavailable (${error.message}); reusing existing snapshot from ${out}`);
+      console.warn(`China feed unavailable (${error.message}); reusing existing snapshot from ${targetOut}`);
     } else {
       console.warn(`China feed unavailable (${error.message}); no static China snapshot written`);
     }
   }
 
-  await fs.rm(out, { recursive: true, force: true });
+  const out = path.join(
+    path.dirname(targetOut),
+    `.${path.basename(targetOut)}.staging-${process.pid}-${Date.now()}`,
+  );
+  try {
   await fs.mkdir(out, { recursive: true });
   await fs.cp(PUBLIC_DIR, out, { recursive: true });
 
@@ -201,12 +256,17 @@ async function main() {
   const bytes = (await fs.readdir(path.join(out, 'data')))
     .filter((name) => name.endsWith('.json'))
     .length;
-  console.log(`Wrote ${out}`);
+  await publishBuild(out, targetOut);
+  console.log(`Wrote ${targetOut}`);
   console.log(`  official build: ${buildLabel || 'unknown'}`);
   console.log(`  static snapshots: ${bytes}`);
   console.log(`  optimized CSS: -${(cssBytesRemoved / 1024).toFixed(1)} KiB; minified ${json.files} JSON files: -${(json.bytesRemoved / 1024).toFixed(1)} KiB`);
   console.log(`  palette icons: ${paletteIcons.converted} PNG -> WebP @${paletteIcons.targetPx}px (${(paletteIcons.bytesBefore / 1048576).toFixed(2)} -> ${(paletteIcons.bytesAfter / 1048576).toFixed(2)} MiB)`);
   console.log('  GitHub Pages expects this directory as the publish root.');
+  } catch (error) {
+    await fs.rm(out, { recursive: true, force: true }).catch(() => {});
+    throw error;
+  }
 }
 
 main().catch((error) => {

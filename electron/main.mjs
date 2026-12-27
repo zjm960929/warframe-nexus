@@ -15,6 +15,20 @@ const APP_ROOT = path.join(__dirname, '..');
 const RENDERER_ROOT = path.join(APP_ROOT, 'docs');
 const APP_SCHEME = 'wfnexus';
 const APP_ORIGIN = `${APP_SCHEME}://app`;
+const APP_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "media-src 'self' blob:",
+  "connect-src 'self'",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+].join('; ');
 
 const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
@@ -100,6 +114,9 @@ async function serveAppResource(request) {
       headers: {
         'Content-Type': mimeType(target),
         'Cache-Control': 'no-store',
+        'Content-Security-Policy': APP_CSP,
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer',
       },
     });
   } catch {
@@ -108,15 +125,29 @@ async function serveAppResource(request) {
 }
 
 function blockRendererNetwork() {
-  session.defaultSession.webRequest.onBeforeRequest(
-    { urls: ['http://*/*', 'https://*/*'] },
-    (details, callback) => {
-      blockedRendererRequests.push(details.url);
-      if (blockedRendererRequests.length > 100) blockedRendererRequests.shift();
-      console.warn(`[desktop] Blocked unexpected renderer network request: ${details.url}`);
+  const rendererOwnedSchemes = new Set(['wfnexus:', 'devtools:', 'chrome:', 'chrome-extension:', 'blob:', 'data:', 'about:']);
+  session.defaultSession.webRequest.onBeforeRequest((details, callback) => {
+    let scheme;
+    try {
+      scheme = new URL(details.url).protocol;
+    } catch {
       callback({ cancel: true });
-    },
-  );
+      return;
+    }
+    if (rendererOwnedSchemes.has(scheme)) {
+      callback({});
+      return;
+    }
+    blockedRendererRequests.push(details.url);
+    if (blockedRendererRequests.length > 100) blockedRendererRequests.shift();
+    console.warn(`[desktop] Blocked unexpected renderer network request: ${details.url}`);
+    callback({ cancel: true });
+  });
+  const safePermissions = new Set(['clipboard-sanitized-write']);
+  session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
+    callback(safePermissions.has(permission));
+  });
+  session.defaultSession.setPermissionCheckHandler((_webContents, permission) => safePermissions.has(permission));
   session.defaultSession.setSpellCheckerEnabled?.(false);
 }
 
@@ -144,7 +175,10 @@ function openExternalUrl(value) {
 }
 
 function registerIpc() {
-  const worldstateClient = createWorldstateClient({ renderApiBase: configuredRenderBase() });
+const worldstateClient = createWorldstateClient({
+  renderApiBase: configuredRenderBase(),
+  pageVersion: app.getVersion(),
+});
 
   ipcMain.handle('wf-nexus:worldstate', async (_event, options = {}) => {
     const result = await worldstateClient.fetchWorldstate({

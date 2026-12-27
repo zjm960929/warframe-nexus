@@ -53,11 +53,19 @@ function isUsable(en, zh) {
 
 const TEMPLATE_PLACEHOLDER = /\|(?:COUNT|NUM|VAL|VALUE|PERCENT|TIME|AMOUNT)\||\{[^}]+\}/i;
 
+function templatePlaceholderSignature(value) {
+  return [...String(value).matchAll(/\|(?:COUNT|NUM|VAL|VALUE|PERCENT|TIME|AMOUNT)\||\{[^}]+\}/gi)]
+    .map((match) => match[0].toUpperCase().replace(/\s+/g, ''))
+    .join('|');
+}
+
 function isTemplateUsable(en, zh) {
   if (!en || !zh) return false;
   if (en.length > 400 || zh.length > 400) return false;
   if (/\[PH\]/i.test(en) || /\[PH\]/i.test(zh)) return false;
-  return TEMPLATE_PLACEHOLDER.test(en) && TEMPLATE_PLACEHOLDER.test(zh);
+  if (!TEMPLATE_PLACEHOLDER.test(en) || !TEMPLATE_PLACEHOLDER.test(zh)) return false;
+  const signature = templatePlaceholderSignature(en);
+  return signature !== '' && signature === templatePlaceholderSignature(zh);
 }
 
 function addTemplate(map, key, en, zh) {
@@ -95,6 +103,7 @@ const NAMESPACE_SCORES = [
   [/\/EntratiLab\//, 100],
   [/\/1999\//, 95],
   [/\/TauMafia\/[^/]*Name$/, 100],
+  [/\/TauHighMoon\/[^/]*Name$/, 100],
   [/\/TauFornaxUpgrades\/[^/]*Name$/, 100],
   [/\/TauFornaxSyndicate\/[^/]*Name$/, 100],
   [/\/TauFornaxSyndicate\/[^/]*Title\d*$/, 100],
@@ -525,6 +534,14 @@ function main() {
         publicExportAdded += 1;
       }
     }
+  }
+  // The worldstate grants the festive Orbiter scene by its scene asset name;
+  // the localized display name belongs to its inventory decoration item.
+  const internalNameAliases = {
+    christmasscene: 'shipchristmasifier',
+  };
+  for (const [id, officialId] of Object.entries(internalNameAliases)) {
+    if (!internalNames[id] && internalNames[officialId]) internalNames[id] = internalNames[officialId];
   }
 
   const templateStrings = {};

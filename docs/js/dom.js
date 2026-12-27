@@ -36,6 +36,34 @@ export function clear(node) {
   return node;
 }
 
+/**
+ * Prefer native light dismiss through closedby="any". Browsers without the
+ * attribute only lose click-outside dismissal; keep that behaviour with a
+ * guarded pointer fallback that requires both press and release outside.
+ */
+export function enableDialogLightDismiss(dialog) {
+  dialog.setAttribute('closedby', 'any');
+  if (typeof HTMLDialogElement === 'undefined' || 'closedBy' in HTMLDialogElement.prototype) {
+    return dialog;
+  }
+  const outside = (event) => {
+    const rect = dialog.getBoundingClientRect();
+    return event.clientX < rect.left
+      || event.clientX > rect.right
+      || event.clientY < rect.top
+      || event.clientY > rect.bottom;
+  };
+  let pressedOutside = false;
+  dialog.addEventListener('pointerdown', (event) => {
+    pressedOutside = outside(event);
+  });
+  dialog.addEventListener('pointerup', (event) => {
+    if (pressedOutside && outside(event)) dialog.close();
+    pressedOutside = false;
+  });
+  return dialog;
+}
+
 export function badge(text, variant = '') {
   return el('span', { class: `badge${variant ? ` badge--${variant}` : ''}`, text });
 }

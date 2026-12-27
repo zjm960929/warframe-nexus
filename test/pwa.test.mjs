@@ -42,3 +42,19 @@ test('service worker avoids pre-caching large OCR and CSV assets', () => {
   assert.match(source, /data\/terms\.zh\.json/);
   assert.match(source, /shouldBypassCache/);
 });
+
+test('service worker precaches both locales, the data version manifest and API version helper for offline first visit use', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+  for (const entry of ['locales/zh-CN.json', 'locales/en.json', 'data/versions.json', 'js/page-version.js']) {
+    assert.ok(source.includes(`'${entry}'`), `missing shell precache entry ${entry}`);
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', entry)), `missing ${entry}`);
+  }
+});
+
+test('language preference is committed only after the target locale loads', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'public/js/app.js'), 'utf8');
+  const start = source.indexOf('async function setLanguage(');
+  const end = source.indexOf('\nfunction setRegion(', start);
+  const block = source.slice(start, end);
+  assert.ok(block.indexOf('await ensureLocaleAndTerms(next)') < block.indexOf('writeStorage(LANG_KEY, next)'));
+});

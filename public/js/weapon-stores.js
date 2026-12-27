@@ -8,6 +8,7 @@
  * when it cannot confirm a newer rotation. Reset times are calculated locally
  * from the four-day UTC rotation epochs.
  */
+import { withPageVersion } from './page-version.js';
 
 export const WEAPON_STORE_ROTATION_MS = 4 * 24 * 60 * 60 * 1000;
 
@@ -216,6 +217,7 @@ export async function fetchRemoteWeaponStores({ fetchImpl = globalThis.fetch, ti
   } else {
     throw new Error('Weapon-store API is unavailable in standalone mode');
   }
+  url = withPageVersion(url);
   const response = await fetchImpl(url, {
     headers: { Accept: 'application/json' },
     signal: AbortSignal.timeout(timeoutMs),

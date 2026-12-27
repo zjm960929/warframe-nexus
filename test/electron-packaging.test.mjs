@@ -181,6 +181,29 @@ test('electron-builder packages the staged renderer, trimmed worldstate data, an
   assert.match(builderConfig, /to: node_modules\/warframe-worldstate-data/);
   assert.match(builderConfig, /!node_modules\/warframe-worldstate-data\/\*\*/);
   assert.match(builderConfig, /electronLanguages:\s*\n\s+- zh-CN\s*\n\s+- en-US/);
+  for (const runtimeFile of [
+    'src/official.mjs',
+    'src/official-parse-worker.mjs',
+    'src/response-limit.mjs',
+    'src/weekly-vault.mjs',
+    'src/weapon-store-service.mjs',
+    'src/vendor-rotation.mjs',
+    'src/wiki-weapon-stores.mjs',
+    'public/js/weapon-stores.js',
+    'public/js/page-version.js',
+  ]) {
+    assert.ok(builderConfig.includes(`- ${runtimeFile}`), `electron-builder is missing ${runtimeFile}`);
+  }
+  const verifier = await fs.readFile(path.join(ROOT, 'scripts', 'verify-electron-package.mjs'), 'utf8');
+  for (const requiredFile of [
+    '/src/official-parse-worker.mjs',
+    '/src/response-limit.mjs',
+    '/electron/worldstate-client.mjs',
+    '/public/js/weapon-stores.js',
+    '/public/js/page-version.js',
+  ]) {
+    assert.ok(verifier.includes(`'${requiredFile}'`), `Electron verifier is missing ${requiredFile}`);
+  }
   assert.doesNotMatch(builderConfig, /^\s+- docs\/\*\*\s*$/m);
   assert.match(packageJson.scripts['desktop:pack'], /desktop:prepare/);
   assert.match(packageJson.scripts['desktop:build'], /desktop:prepare/);

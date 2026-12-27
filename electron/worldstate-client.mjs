@@ -1,8 +1,10 @@
 import { loadOfficialWorldstate } from '../src/official.mjs';
 import { WeaponStoreService } from '../src/weapon-store-service.mjs';
+import { readResponseTextLimited } from '../src/response-limit.mjs';
 
 export const DEFAULT_RENDER_API_BASE = 'https://warframe-nexus-zjm.onrender.com';
 export const DEFAULT_RENDER_TIMEOUT_MS = 8000;
+export const MAX_RENDER_RESPONSE_BYTES = 16 * 1024 * 1024;
 
 function envPositiveInt(name, fallback) {
   const value = Number.parseInt(process.env[name] || '', 10);
@@ -45,6 +47,7 @@ export function createWorldstateClient({
     DEFAULT_RENDER_TIMEOUT_MS,
   ),
   weaponStoreService = null,
+  pageVersion = '',
 } = {}) {
   if (typeof fetchImpl !== 'function') throw new Error('fetch is not available');
   if (typeof loadOfficial !== 'function') throw new Error('official loader is not available');
@@ -58,6 +61,7 @@ export function createWorldstateClient({
     url.searchParams.set('lang', lang);
     url.searchParams.set('region', region);
     if (fresh) url.searchParams.set('fresh', '1');
+    if (pageVersion) url.searchParams.set('v', String(pageVersion));
     let response;
     try {
       response = await fetchImpl(url, {
@@ -77,7 +81,7 @@ export function createWorldstateClient({
     if (!response.ok) throw new Error(`Render API returned HTTP ${response.status}`);
     let payload;
     try {
-      payload = await response.json();
+      payload = JSON.parse(await readResponseTextLimited(response, MAX_RENDER_RESPONSE_BYTES));
     } catch {
       throw new Error('Render API returned invalid JSON');
     }
@@ -168,6 +172,7 @@ export function createWorldstateClient({
 
   async function fetchWeaponStoresFromRender() {
     const url = new URL('api/weapon-stores', base);
+    if (pageVersion) url.searchParams.set('v', String(pageVersion));
     let response;
     try {
       response = await fetchImpl(url, {
@@ -187,7 +192,7 @@ export function createWorldstateClient({
     if (!response.ok) throw new Error(`Render API returned HTTP ${response.status}`);
     let payload;
     try {
-      payload = await response.json();
+      payload = JSON.parse(await readResponseTextLimited(response, MAX_RENDER_RESPONSE_BYTES));
     } catch {
       throw new Error('Render API returned invalid JSON');
     }

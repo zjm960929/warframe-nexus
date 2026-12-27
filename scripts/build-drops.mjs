@@ -482,27 +482,34 @@ async function loadLocalizationStrings() {
   for (const [key, value] of Object.entries(terms?.strings || {})) {
     if (value) strings.set(String(key).toLowerCase(), value);
   }
-  try {
-    const table = await fs.readFile(LOCALIZATION_TABLE, 'utf8');
-    for (const line of table.split(/\r?\n/)) {
-      const columns = line.split('\t');
-      if (columns.length < 3) continue;
-      const en = columns[1].trim();
-      const zh = columns[2].trim();
-      if (!en || !zh) continue;
-      strings.set(en.toLowerCase(), zh);
-      if (
-        en !== zh
-        && en.length >= 4
-        && en.length <= 60
-        && !/[.\n\r]/.test(en)
-        && /^[A-Za-z0-9][A-Za-z0-9 '’&:()\/\-]*$/.test(en)
-      ) {
-        phrases.push([en, zh]);
-      }
+  const table = await fs.readFile(LOCALIZATION_TABLE, 'utf8').catch((error) => {
+    throw new Error(
+      `Required Warframe localization table could not be read at ${LOCALIZATION_TABLE}. `
+      + 'Extract the current zh/en localization table before running build:drops.',
+      { cause: error },
+    );
+  });
+  let rows = 0;
+  for (const line of table.split(/\r?\n/)) {
+    const columns = line.split('\t');
+    if (columns.length < 3) continue;
+    const en = columns[1].trim();
+    const zh = columns[2].trim();
+    if (!en || !zh) continue;
+    rows += 1;
+    strings.set(en.toLowerCase(), zh);
+    if (
+      en !== zh
+      && en.length >= 4
+      && en.length <= 60
+      && !/[.\n\r]/.test(en)
+      && /^[A-Za-z0-9][A-Za-z0-9 '’&:()\/\-]*$/.test(en)
+    ) {
+      phrases.push([en, zh]);
     }
-  } catch {
-    console.warn('Localization table unavailable; using the committed term dictionary only.');
+  }
+  if (!rows) {
+    throw new Error(`Warframe localization table at ${LOCALIZATION_TABLE} contains no usable rows.`);
   }
   phrases.sort((a, b) => b[0].length - a[0].length);
   strings.phrases = phrases;

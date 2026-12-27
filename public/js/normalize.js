@@ -5,6 +5,7 @@
  */
 
 import { resolveArbitration } from './arbitration.js';
+import { tauNodeName } from './tau-nodes.js';
 
 export const CYCLE_DEFINITIONS = [
   { id: 'earth', rawKey: 'earthCycle' },
@@ -501,15 +502,13 @@ const FISSURE_TIER_ORDER = {
   Omni: 6,
 };
 
-const TAU_NODE_NAMES = new Map([
-  ['TauNode104', 'Void Cascade (Fornax)'],
-  ['TauNode124', 'Ooid (Perita)'],
-  ['TauNode155', 'Coral (Perita)'],
-  ['TauNode156', 'Basalt (Perita)'],
-]);
 const TAU_NODE_FACTIONS = new Map([
   ['TauNode104', ['Fornax Drowners', 'FC_TAU_SENTIENT']],
   ['TauNode124', ['Sump Dazannah', 'FC_DAZANNAH']],
+  ['TauNode151', ['Sump Dazannah', 'FC_DAZANNAH']],
+  ['TauNode152', ['Sump Dazannah', 'FC_DAZANNAH']],
+  ['TauNode153', ['Sump Dazannah', 'FC_DAZANNAH']],
+  ['TauNode154', ['Sump Dazannah', 'FC_DAZANNAH']],
   ['TauNode155', ['Sump Dazannah', 'FC_DAZANNAH']],
   ['TauNode156', ['Sump Dazannah', 'FC_DAZANNAH']],
 ]);
@@ -526,7 +525,7 @@ function normalizeFissures(raw, now) {
         5: 'Requiem',
         6: 'Omnia',
       };
-      const tauNode = TAU_NODE_NAMES.get(fissure.node);
+      const tauNode = tauNodeName(fissure.node);
       const tauFaction = TAU_NODE_FACTIONS.get(fissure.node);
       return {
         id: fissure.id || '',

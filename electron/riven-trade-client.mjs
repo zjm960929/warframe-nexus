@@ -1,3 +1,5 @@
+import { readResponseTextLimited } from '../src/response-limit.mjs';
+
 export const OFFICIAL_RIVEN_TRADE_URL = 'https://www-static.warframe.com/repos/weeklyRivensPC.json';
 export const DEFAULT_RIVEN_TRADE_TIMEOUT_MS = 20_000;
 export const MAX_RIVEN_TRADE_BYTES = 4 * 1024 * 1024;
@@ -27,9 +29,12 @@ export async function fetchRivenTradeText({
     throw new Error(`Official Riven trade request failed: ${error?.message || error}`);
   }
   if (!response.ok) throw new Error(`Official Riven trade request returned HTTP ${response.status}`);
-  const text = await response.text();
+  const text = await readResponseTextLimited(
+    response,
+    MAX_RIVEN_TRADE_BYTES,
+    'Official Riven trade data is unexpectedly large',
+  );
   if (!text.trim()) throw new Error('Official Riven trade data is empty');
-  if (text.length > MAX_RIVEN_TRADE_BYTES) throw new Error('Official Riven trade data is unexpectedly large');
   const lastModified = response.headers?.get?.('last-modified');
   const updatedAt = lastModified && Number.isFinite(Date.parse(lastModified))
     ? new Date(lastModified).toISOString()

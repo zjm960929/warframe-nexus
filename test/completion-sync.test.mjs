@@ -164,3 +164,19 @@ test('Clan Weekly Initiative completion syncs with the weekly vault module', () 
     weekly,
   );
 });
+
+test('Clan Weekly Initiative completion expires at the next weekly reset', () => {
+  const storage = memoryStorage();
+  const weekly = model.weeklyReset;
+  saveTodoCompletedTasks(new Map([[`clan-weekly@${weekly}`, weekly]]), storage);
+  assert.equal(markWorldstateForTodoTask('clan-weekly', model, now, storage), 'clanWeekly');
+
+  const nextNow = Date.UTC(2026, 11, 28, 0, 5, 0);
+  const nextModel = { ...model, weeklyReset: '2027-01-04T00:00:00.000Z' };
+  const nextToken = worldstateCompletionToken('clanWeekly', nextModel, nextNow);
+  assert.notEqual(nextToken, readCompletedModules(storage).clanWeekly);
+  assert.deepEqual(todoTaskOccurrencesForModule('clanWeekly', nextModel, nextNow), [
+    { taskId: 'clan-weekly', end: nextModel.weeklyReset, key: `clan-weekly@${nextModel.weeklyReset}` },
+  ]);
+  assert.equal(readTodoCompletedTasks(storage).has(`clan-weekly@${nextModel.weeklyReset}`), false);
+});

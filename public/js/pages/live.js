@@ -1,6 +1,7 @@
 import {
   badge,
   el,
+  enableDialogLightDismiss,
   emptyState,
   meter,
   sectionHeader,
@@ -42,6 +43,13 @@ import {
   markTodoTasksForModule,
   worldstateCompletionToken as completionToken,
 } from '../completion-sync.js';
+import { clanWeeklyRewardPercents } from '../clan-weekly.js';
+import {
+  hideWorldstateModule,
+  reconcileHiddenVisibility,
+  unhideTodoTasksForModules,
+  unhideWorldstateModule,
+} from '../hide-sync.js';
 import {
   GREEN_SCREEN_CONFIG_KEY,
   greenScreenModuleAllowed,
@@ -57,7 +65,7 @@ const ADAPTIVE_KEY = 'wf-nexus-worldstate-adaptive';
 const HIDDEN_KEY = 'wf-nexus-worldstate-hidden';
 const COMPLETED_KEY = WORLDSTATE_COMPLETED_KEY;
 const LAYOUT_VERSION_KEY = 'wf-nexus-worldstate-layout-version';
-const LAYOUT_VERSION = '14';
+const LAYOUT_VERSION = '15';
 const WEAPON_STORES_MIN_REFRESH_MS = 30_000;
 
 const COMPLETABLE_MODULES = new Set([
@@ -149,6 +157,18 @@ const PREVIOUS_DEFAULT_LAYOUT_V12 = [
   'steelPathShop', 'darvo', 'sentientAnomaly',
 ];
 
+const PREVIOUS_DEFAULT_LAYOUT_V14 = [
+  'cycles', 'events',
+  'alerts', 'invasions', 'voidTrader', 'arbitration',
+  'bountyCetus', 'bountySolaris', 'bountyEntrati',
+  'bountyZariman', 'bountyCavia', 'bountyHex',
+  'bountyFornax',
+  'fissuresNormal', 'fissuresSteel', 'fissuresStorm',
+  'sortie', 'archon', 'clanWeekly', 'nightwave', 'circuit',
+  'steelPathIncursions', 'archimedeaDeep', 'archimedeaTemporal',
+  'steelPathShop', 'tenetWeapons', 'codaWeapons', 'darvo', 'sentientAnomaly',
+];
+
 const PREVIOUS_DEFAULT_LAYOUT_V13 = [
   'cycles', 'events',
   'alerts', 'invasions', 'voidTrader', 'arbitration',
@@ -233,8 +253,8 @@ const DEFAULT_LAYOUT = [
   'bountyZariman', 'bountyCavia', 'bountyHex',
   'bountyFornax',
   'fissuresNormal', 'fissuresSteel', 'fissuresStorm',
-  'sortie', 'archon', 'clanWeekly', 'nightwave', 'circuit',
-  'steelPathIncursions', 'archimedeaDeep', 'archimedeaTemporal',
+  'sortie', 'archon', 'nightwave', 'circuit',
+  'steelPathIncursions', 'archimedeaDeep', 'archimedeaTemporal', 'clanWeekly',
   'steelPathShop', 'tenetWeapons', 'codaWeapons', 'darvo', 'sentientAnomaly',
 ];
 const MODULE_BY_KEY = new Map(MODULE_DEFS.map((module) => [module.key, module]));
@@ -270,6 +290,7 @@ function loadLayoutOrder() {
     });
     const version = localStorage.getItem(LAYOUT_VERSION_KEY);
     const knownDefaults = [
+      PREVIOUS_DEFAULT_LAYOUT_V14,
       PREVIOUS_DEFAULT_LAYOUT_V13,
       PREVIOUS_DEFAULT_LAYOUT_V12,
       PREVIOUS_DEFAULT_LAYOUT_V11,
@@ -1269,6 +1290,7 @@ function openCircuitRotation(kind, circuit, i18n, loc) {
     ),
   );
   dialog.addEventListener('close', () => dialog.remove());
+  enableDialogLightDismiss(dialog);
   document.body.append(dialog);
   dialog.showModal();
 }
@@ -1469,39 +1491,53 @@ function renderArchimedea(model, i18n, loc, kind) {
   return sectionNode;
 }
 
+function addClanWeeklyCountdown(sectionNode, i18n, expiresAt) {
+  if (Number.isFinite(Date.parse(expiresAt))) {
+    sectionNode.querySelector('.section-heading')?.append(
+      el('span', { class: 'module-countdown' },
+        timeElement(i18n, expiresAt, 'countdown'),
+      ),
+    );
+  }
+  return sectionNode;
+}
+
 function renderClanWeekly(model, i18n, loc) {
   const weeks = Array.isArray(model.clanWeekly?.weeks) ? model.clanWeekly.weeks : [];
-  const titleBadge = badge(i18n.t('clanWeekly.weekly'), 'blue');
+  const expiresAt = model.clanWeekly?.expiresAt;
   if (!weeks.length) {
-    return section('clanWeekly', i18n, 'section.clanWeekly',
-      emptyState(i18n.t('clanWeekly.empty')), { titleBadge });
+    return addClanWeeklyCountdown(section('clanWeekly', i18n, 'section.clanWeekly',
+      emptyState(i18n.t('clanWeekly.empty'))), i18n, expiresAt);
   }
   const content = el('div', { class: 'clan-weekly-weeks' }, weeks.map((week, index) => {
     const weekNumber = week.week == null
       ? ''
       : i18n.t('clanWeekly.weekNumber', { week: i18n.formatNumber(week.week) });
+    const rewardList = week.rewards || [];
+    const rewardPercentages = clanWeeklyRewardPercents(rewardList);
     const title = index === 0
       ? i18n.t('clanWeekly.currentWeek')
       : index === 1
         ? i18n.t('clanWeekly.nextWeek')
         : weekNumber;
-    const rewards = (week.rewards || []).map((reward) => {
-      const points = reward.pointsRequired == null
-        ? '—'
-        : i18n.formatNumber(reward.pointsRequired);
+    const rewards = rewardList.map((reward, rewardIndex) => {
+      const percentage = rewardPercentages[rewardIndex];
+      const percent = percentage == null ? '—' : `${percentage}%`;
       const count = reward.count == null ? '—' : i18n.formatNumber(reward.count);
-      return el('li', {
-        text: i18n.t('clanWeekly.reward', {
-          points,
-          count,
-          item: loc.item(reward.reward, reward.uniqueName),
+      return el('li', { class: 'clan-weekly-reward' },
+        el('span', {
+          class: 'clan-weekly-reward__item',
+          text: i18n.t('clanWeekly.reward', {
+            count,
+            item: loc.item(reward.reward, reward.uniqueName),
+          }),
         }),
-      });
+        el('span', { class: 'clan-weekly-reward__percent', text: percent }),
+      );
     });
     return el('article', { class: 'clan-weekly-week' },
       el('div', { class: 'clan-weekly-week__head' },
         el('h3', { text: title }),
-        weekNumber ? badge(weekNumber, 'muted') : null,
       ),
       el('div', { class: 'clan-weekly-week__region' },
         el('span', { class: 'label', text: i18n.t('clanWeekly.bonusRegion') }),
@@ -1510,16 +1546,11 @@ function renderClanWeekly(model, i18n, loc) {
       rewards.length ? el('ul', { class: 'reward-list' }, rewards) : null,
     );
   }));
-  const sectionNode = section('clanWeekly', i18n, 'section.clanWeekly', content, { titleBadge });
-  if (Number.isFinite(Date.parse(model.clanWeekly?.updatedAt))) {
-    sectionNode.append(el('div', {
-      class: 'clan-weekly-updated',
-      text: i18n.t('clanWeekly.updatedAt', {
-        time: i18n.formatDateTime(model.clanWeekly.updatedAt),
-      }),
-    }));
-  }
-  return sectionNode;
+  return addClanWeeklyCountdown(
+    section('clanWeekly', i18n, 'section.clanWeekly', content),
+    i18n,
+    expiresAt,
+  );
 }
 
 const FISSURE_FILTER_STATE = new Map();
@@ -1665,6 +1696,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
   const headingMetricCache = new Map();
   let widthOverrides = loadLayoutWidths();
   let adaptiveLayout = loadAdaptiveLayout();
+  reconcileHiddenVisibility();
   let hiddenModules = loadHiddenModules();
   let completedModules = loadCompletedModules();
   let greenScreenConfig = loadGreenScreenConfig();
@@ -1698,11 +1730,13 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
     class: 'button button--ghost',
     type: 'button',
     text: i18n.t('greenScreen.enter'),
+    hidden: true,
   });
   const greenScreenOptionsButton = el('button', {
     class: 'button button--ghost',
     type: 'button',
     text: i18n.t('greenScreen.options'),
+    hidden: true,
     attrs: {
       'aria-haspopup': 'dialog',
       'aria-controls': 'green-screen-dialog',
@@ -1931,7 +1965,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
         el('div', { class: 'color-dialog__head' },
           el('div', { class: 'color-dialog__heading' },
             el('div', { class: 'color-dialog__title' },
-              el('h2', {
+              el('h1', {
                 id: 'green-screen-dialog-title',
                 text: i18n.t('greenScreen.settingsTitle'),
               }),
@@ -1976,9 +2010,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
       greenScreenDialog.addEventListener('close', () => {
         greenScreenOptionsButton.setAttribute('aria-expanded', 'false');
       });
-      greenScreenDialog.addEventListener('click', (event) => {
-        if (event.target === greenScreenDialog) greenScreenDialog.close();
-      });
+      enableDialogLightDismiss(greenScreenDialog);
       document.body.append(greenScreenDialog);
     }
     if (greenScreenDialog.open) return;
@@ -2096,8 +2128,10 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
   function hideModule(key) {
     hiddenModules.add(key);
     saveHiddenModules(hiddenModules);
+    hideWorldstateModule(key);
     transitionLayout(() => applyLayout(), key);
     renderLayoutEditor();
+    layoutButton.focus({ preventScroll: true });
     announceSaved();
   }
 
@@ -2108,6 +2142,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
     markTodoTasksForModule(key, currentModel);
     transitionLayout(() => applyLayout(), key);
     renderLayoutEditor();
+    layoutButton.focus({ preventScroll: true });
     announceSaved();
   }
 
@@ -2123,11 +2158,13 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
 
   function showAllModules() {
     const restored = Object.keys(completedModules);
+    const affectedModules = new Set([...hiddenModules, ...restored]);
     hiddenModules.clear();
     completedModules = {};
     saveHiddenModules(hiddenModules);
     saveCompletedModules(completedModules);
     clearTodoTasksForModules(restored);
+    unhideTodoTasksForModules(affectedModules);
     transitionLayout(() => applyLayout());
     renderLayoutEditor();
     announceSaved();
@@ -2146,8 +2183,11 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
     saveHiddenModules(hiddenModules);
     saveCompletedModules(completedModules);
     if (wasCompleted) clearTodoTasksForModules([key]);
+    if (wasHidden) unhideWorldstateModule(key);
+    else hideWorldstateModule(key);
     transitionLayout(() => applyLayout(), wasHidden ? null : key);
     renderLayoutEditor();
+    layoutList.querySelector(`[data-layout-key="${key}"] .layout-visibility`)?.focus({ preventScroll: true });
     announceSaved();
   }
 
@@ -2810,6 +2850,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
 
   resetLayoutButton.addEventListener('click', () => {
     const restored = Object.keys(completedModules);
+    const affectedModules = new Set([...hiddenModules, ...restored]);
     layoutOrder = [...DEFAULT_LAYOUT];
     widthOverrides = {};
     adaptiveLayout = true;
@@ -2821,6 +2862,7 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
     saveHiddenModules(hiddenModules);
     saveCompletedModules(completedModules);
     clearTodoTasksForModules(restored);
+    unhideTodoTasksForModules(affectedModules);
     syncAdaptiveButton();
     transitionLayout(() => applyLayout());
     renderLayoutEditor();
@@ -2993,8 +3035,9 @@ export function createLivePage({ i18n, loc, model = null, meta = null, error = n
     scheduleMasonry();
   };
   const onCompletionStorageChange = (event) => {
-    if (event.key !== null && event.key !== COMPLETED_KEY) return;
-    completedModules = loadCompletedModules();
+    if (event.key !== null && event.key !== COMPLETED_KEY && event.key !== HIDDEN_KEY) return;
+    if (event.key === null || event.key === HIDDEN_KEY) hiddenModules = loadHiddenModules();
+    if (event.key === null || event.key === COMPLETED_KEY) completedModules = loadCompletedModules();
     if (!currentModel) return;
     restoreCompletedModules();
     if (currentModules) applyLayout();

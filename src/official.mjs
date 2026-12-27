@@ -1,6 +1,7 @@
 import 'reflect-metadata';
-import WorldState from 'warframe-worldstate-parser';
+import { Worker } from 'node:worker_threads';
 import { attachWeeklyVault } from './weekly-vault.mjs';
+import { readResponseTextLimited } from './response-limit.mjs';
 
 /**
  * Official DE worldstate feed. This is the raw feed used by the official
@@ -19,13 +20,7 @@ export function worldstateUrl(region = 'global') {
 }
 
 const DEFAULT_TIMEOUT_MS = 20_000;
-
-const quietLogger = {
-  debug: () => {},
-  info: () => {},
-  warn: () => {},
-  error: (...args) => console.error(...args),
-};
+const MAX_WORLDSTATE_BYTES = 4 * 1024 * 1024;
 
 export async function fetchOfficialRaw({ region = 'global', timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
   const timeout = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : DEFAULT_TIMEOUT_MS;
@@ -45,10 +40,11 @@ export async function fetchOfficialRaw({ region = 'global', timeoutMs = DEFAULT_
       error.retryAfter = response.headers.get('retry-after') || '';
       throw error;
     }
-    let rawText = await response.text();
-    if (rawText.length > 4 * 1024 * 1024) {
-      throw new Error('official worldstate response was unexpectedly large');
-    }
+    let rawText = await readResponseTextLimited(
+      response,
+      MAX_WORLDSTATE_BYTES,
+      'official worldstate response was unexpectedly large',
+    );
     let raw;
     try {
       raw = JSON.parse(rawText);
@@ -76,20 +72,13 @@ export async function fetchOfficialRaw({ region = 'global', timeoutMs = DEFAULT_
   }
 }
 
-/**
- * The upstream parser optionally enriches bounty jobs through a community
- * drop-table API. That is explicitly not used here: while parsing, any request
- * to the community host is answered locally with an empty 404, so the project
- * only consumes the official DE feed. Bounty reward lists are omitted rather
- * than sourced from a third party.
- */
 let parseQueue = Promise.resolve();
 
 /**
- * Parsing temporarily replaces global fetch so the parser cannot call
- * community APIs. Keep parses serialized so concurrent builds cannot restore the real fetch
- * while another parse is still running. The parser always runs in English;
- * UI localization is applied from the official term table.
+ * Parsing runs in an isolated worker: the upstream parser may try to enrich
+ * bounty jobs through a community drop-table API. The worker answers every
+ * non-official request with an empty local 404, so the parent process never
+ * mutates global fetch and concurrent app requests keep using the real one.
  */
 export function parseOfficialWorldstate(rawText) {
   const task = parseQueue.then(() => parseOfficialWorldstateInternal(rawText));
@@ -119,37 +108,37 @@ export function attachSyndicateSeeds(raw, data) {
   return data;
 }
 
+function parseInWorker(rawText) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./official-parse-worker.mjs', import.meta.url), {
+      workerData: { rawText },
+    });
+    let settled = false;
+    worker.once('message', (message) => {
+      settled = true;
+      if (message.ok) resolve(message);
+      else {
+        const error = new Error(message.error?.message || 'worldstate parser failed');
+        if (message.error?.stack) error.stack = message.error.stack;
+        reject(error);
+      }
+    });
+    worker.once('error', (error) => { settled = true; reject(error); });
+    worker.once('exit', (code) => {
+      if (!settled) reject(new Error(`worldstate parser worker exited with code ${code}`));
+    });
+  });
+}
+
 async function parseOfficialWorldstateInternal(rawText) {
-  const originalFetch = globalThis.fetch;
-  let blockedRequests = 0;
-
-  globalThis.fetch = async (input, init) => {
-    const url = typeof input === 'string' ? input : input?.url || '';
-    // The parser normally enriches bounty jobs from a community drop API.
-    // Only the official host may be contacted during parsing; every other
-    // request is answered locally instead of leaving the machine.
-    if (!url.startsWith('https://api.warframe.com/')) {
-      blockedRequests += 1;
-      return new Response('{}', {
-        status: 404,
-        headers: { 'content-type': 'application/json' },
-      });
-    }
-    return originalFetch(input, init);
-  };
-
-  try {
-    const data = await WorldState.build(rawText, { locale: 'en', logger: quietLogger });
-    const raw = JSON.parse(rawText);
-    attachSyndicateSeeds(raw, data);
-    attachWeeklyVault(raw, data);
-    if (blockedRequests > 0 && process.env.WF_DEBUG === '1') {
-      console.info(`[official] blocked ${blockedRequests} non-official lookup request(s)`);
-    }
-    return sanitizeWorldstateData(data);
-  } finally {
-    globalThis.fetch = originalFetch;
+  const { data, blockedRequests } = await parseInWorker(rawText);
+  const raw = JSON.parse(rawText);
+  attachSyndicateSeeds(raw, data);
+  attachWeeklyVault(raw, data);
+  if (blockedRequests > 0 && process.env.WF_DEBUG === '1') {
+    console.info(`[official] blocked ${blockedRequests} non-official lookup request(s)`);
   }
+  return sanitizeWorldstateData(data);
 }
 
 /**
@@ -181,9 +170,18 @@ export function sanitizeWorldstateData(data) {
         delete value[key];
         continue;
       }
-      if (typeof child === 'string' && /^https?:\/\//i.test(child) && !/^https?:\/\/[^/]*warframe\.com\//i.test(child)) {
-        delete value[key];
-        continue;
+      if (typeof child === 'string' && /^https?:\/\//i.test(child)) {
+        let trusted = false;
+        try {
+          const host = new URL(child).hostname.toLowerCase();
+          trusted = host === 'warframe.com' || host.endsWith('.warframe.com');
+        } catch {
+          trusted = false;
+        }
+        if (!trusted) {
+          delete value[key];
+          continue;
+        }
       }
       walk(child);
     }

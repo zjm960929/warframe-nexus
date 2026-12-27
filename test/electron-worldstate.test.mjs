@@ -130,3 +130,28 @@ test('desktop official fallback serializes Date timestamps for IPC', async () =>
   assert.equal(result.data.timestamp, '2026-12-18T00:00:00.000Z');
   assert.equal(result.meta.source, 'official-direct');
 });
+
+test('desktop Render requests attach the desktop page version to stats queries', async () => {
+  const calls = [];
+  const client = createWorldstateClient({
+    fetchImpl: async (url) => {
+      calls.push(String(url));
+      if (String(url).includes('/api/weapon-stores')) {
+        return new Response(JSON.stringify({
+          data: { tenet: { offers: [] }, coda: { offers: [] } },
+        }), { status: 200 });
+      }
+      return new Response(JSON.stringify(renderPayload()), { status: 200 });
+    },
+    loadOfficial: async () => ({ data: WORLDSTATE }),
+    renderApiBase: 'https://render.example/',
+    renderTimeoutMs: 200,
+    pageVersion: '1.3.5',
+  });
+  await client.fetchWorldstate({ lang: 'zh', region: 'global', fresh: true });
+  await client.fetchWeaponStores();
+  assert.equal(calls.length, 2);
+  for (const call of calls) {
+    assert.equal(new URL(call).searchParams.get('v'), '1.3.5');
+  }
+});

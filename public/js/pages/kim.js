@@ -344,7 +344,11 @@ export function createKimPage({ i18n, lang }) {
   const flowViewport = el('div', {
     id: 'kim-flow-viewport',
     class: 'kim-flowchart__viewport',
-    attrs: { tabindex: '0', 'aria-label': i18n.t('kim.flow.viewportLabel') },
+    attrs: { role: 'region', tabindex: '0', 'aria-label': i18n.t('kim.flow.viewportLabel') },
+  });
+  const flowOutline = el('div', {
+    class: 'visually-hidden',
+    attrs: { role: 'region', 'aria-labelledby': 'kim-flow-outline-title' },
   });
   const flowPanel = el('section', {
     id: 'kim-flow-panel',
@@ -367,6 +371,7 @@ export function createKimPage({ i18n, lang }) {
       flowSummary,
     ),
     flowViewport,
+    flowOutline,
   );
 
   roomSelect.addEventListener('change', () => {
@@ -745,6 +750,7 @@ export function createKimPage({ i18n, lang }) {
     if (!graph || !graph.nodes.length) {
       flowSubtitle.textContent = '';
       flowSummary.textContent = '';
+      flowOutline.replaceChildren();
       flowViewport.replaceChildren(el('p', { class: 'empty-state', text: i18n.t('kim.flow.empty') }));
       return;
     }
@@ -871,16 +877,53 @@ export function createKimPage({ i18n, lang }) {
       }
       group.addEventListener('click', () => selectFlowNode(entry.id));
       group.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
+        if (event.key === 'Enter' && !event.repeat && !event.isComposing && event.keyCode !== 229) {
           event.preventDefault();
           selectFlowNode(entry.id);
+        } else if (event.key === ' ') {
+          event.preventDefault();
         }
+      });
+      group.addEventListener('keyup', (event) => {
+        if (event.key !== ' ') return;
+        event.preventDefault();
+        selectFlowNode(entry.id);
       });
       nodeLayer.append(group);
     }
     svg.append(nodeLayer);
     flowViewport.replaceChildren(svg);
     flowSvg = svg;
+
+    const nodePosition = new Map(graph.nodes.map((entry, index) => [entry.id, index]));
+    const outlineItems = graph.nodes.map((entry, index) => {
+      const info = flowNodeInfo(entry);
+      const connections = graph.edges
+        .filter((edge) => edge.from === entry.id)
+        .map((edge) => {
+          const target = byId.get(edge.to);
+          const targetInfo = target ? flowNodeInfo(target) : null;
+          const branch = edge.kind === 'branch'
+            ? (edge.label === 'true'
+              ? i18n.t('kim.flow.branchTrue')
+              : edge.label === 'false' ? i18n.t('kim.flow.branchFalse')
+                : edge.label || i18n.t('kim.flow.branch'))
+            : '';
+          return el('li', {
+            text: `${branch ? `${branch} · ` : ''}${i18n.t('kim.flow.leadsTo')} `
+              + `${(nodePosition.get(edge.to) ?? 0) + 1}. `
+              + `${targetInfo?.meta || ''}: ${plainFlowText(targetInfo?.body || '')}`,
+          });
+        });
+      return el('li', {},
+        el('p', { text: `${info.meta}: ${plainFlowText(info.body)}` }),
+        connections.length ? el('ul', {}, ...connections) : null,
+      );
+    });
+    flowOutline.replaceChildren(
+      el('h3', { id: 'kim-flow-outline-title', text: i18n.t('kim.flow.outlineTitle') }),
+      el('ol', {}, ...outlineItems),
+    );
 
     const fit = Math.min(
       1,

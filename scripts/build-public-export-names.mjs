@@ -3,6 +3,8 @@
  * Build the compact localized item-name supplement from the official Warframe
  * Public Export zh exports. The source files are the cached files produced by
  * the warframe-public-export skill, not the icon-only ExportManifest.json.
+ * ExportManifest supplies hashed resource locations; localized export files
+ * (including ExportRegions for TauNode IDs) supply uniqueName → name pairs.
  *
  * Usage:
  *   node scripts/build-public-export-names.mjs [--source <dir>] [--out <path>]
@@ -79,7 +81,8 @@ function usableName(name) {
 const names = {};
 const nameConflicts = new Set();
 for (const [uniqueName, name] of namesByUniqueName) {
-  if (!uniqueName.startsWith('/Lotus/') || !usableName(name)) continue;
+  const isOfficialRegion = /^TauNode\d+$/.test(uniqueName);
+  if ((!uniqueName.startsWith('/Lotus/') && !isOfficialRegion) || !usableName(name)) continue;
   const id = leafId(uniqueName);
   if (!id) continue;
   if (names[id] !== undefined && names[id] !== name) {

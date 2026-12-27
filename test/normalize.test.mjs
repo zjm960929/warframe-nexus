@@ -378,6 +378,32 @@ test('TauNode104 uses the Fornax Void Cascade label and faction', () => {
   assert.equal(model.fissures.normal[0].enemyKey, 'FC_TAU_SENTIENT');
 });
 
+test('new Perita Tau fissure nodes use their official display names', () => {
+  const raw = fixture();
+  raw.fissures = ['TauNode151', 'TauNode152', 'TauNode153', 'TauNode154'].map((node, index) => ({
+    id: `new-${node}`,
+    node,
+    nodeKey: '',
+    missionType: 'Extermination',
+    missionTypeKey: 'MT_EXTERMINATION',
+    enemy: node,
+    enemyKey: '',
+    tier: 'Omnia',
+    tierNum: 6,
+    expiry: `2026-11-25T00:${16 + index}:00.000Z`,
+  }));
+  const model = normalizeWorldstate(raw, NOW);
+  assert.deepEqual(model.fissures.normal.map((fissure) => fissure.node), [
+    'Olivine (Perita)',
+    'Ooid (Perita)',
+    'Garnet (Perita)',
+    'Silica (Perita)',
+  ]);
+  assert.ok(model.fissures.normal.every((fissure) => (
+    fissure.enemy === 'Sump Dazannah' && fissure.enemyKey === 'FC_DAZANNAH'
+  )));
+});
+
 test('Clan weekly vault weeks and reward tiers are normalized', () => {
   const raw = fixture();
   raw.clanWeekly = {

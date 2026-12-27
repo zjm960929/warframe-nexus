@@ -8,6 +8,7 @@ import { createLocalizer } from '../public/js/localize.js';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const terms = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/terms.zh.json'), 'utf8'));
 const loc = createLocalizer('zh', terms);
+const locEn = createLocalizer('en', terms);
 
 test('official table translates parser English before falling back', () => {
   assert.equal(loc.missionType('', 'Defense'), '防御');
@@ -170,6 +171,16 @@ test('Tau nodes use their official names and region', () => {
   assert.equal(loc.faction('FC_DAZANNAH', 'Sump Dazannah'), '污沼派达扎纳');
 });
 
+test('new Perita Tau node identifiers display official names in both languages', () => {
+  assert.equal(loc.node('TauNode151'), '橄榄石（佩里塔）');
+  assert.equal(loc.node('TauNode152'), '卵石（佩里塔）');
+  assert.equal(loc.node('TauNode153'), '石榴石（佩里塔）');
+  assert.equal(loc.node('TauNode154'), '硅石（佩里塔）');
+  assert.equal(loc.node('TauNode155'), '珊瑚石（佩里塔）');
+  assert.equal(loc.node('TauNode156'), '玄武岩（佩里塔）');
+  assert.equal(locEn.node('TauNode151'), 'Olivine (Perita)');
+});
+
 test('Veil nodes use the full Proxima region name', () => {
   assert.equal(loc.node('H-2 Cloud (Veil)'), 'H-2 星云（面纱比邻星域）');
   assert.equal(loc.node('弗雷沙（面纱）'), '弗雷沙（面纱比邻星域）');
@@ -239,6 +250,51 @@ test('new alert rewards resolve automatically through their official uniqueName 
     }),
     ['10000 现金', 'Umbra Forma', '主要武器赋能槽连接器', '熔城联盟 A 牌', '20000 × 筹码'],
   );
+});
+
+test('Tau high-moon alert rewards resolve official names and the translated medallion', () => {
+  const reward = {
+    credits: 10000,
+    items: [
+      {
+        name: 'H M Syndicate Medallion F',
+        uniqueName: '/Lotus/Types/Gameplay/TauHighMoon/Pickups/HMSyndicateMedallionF',
+        count: 1,
+      },
+      {
+        name: 'Tau Perita Resource Uncommon',
+        uniqueName: '/Lotus/Types/Gameplay/TauPerita/Resources/TauPeritaResourceUncommon',
+        count: 150,
+      },
+    ],
+  };
+  assert.deepEqual(loc.reward(reward), ['10000 现金', '拉沙利胡蜂', '150 × 提纯拉沙利']);
+  assert.equal(
+    loc.item('', '/Lotus/Types/Gameplay/TauHighMoon/Pickups/HMSyndicateMedallionF'),
+    '拉沙利胡蜂',
+  );
+  assert.equal(terms.internalNames.hmsyndicatemedallionf, '拉沙利胡蜂');
+  assert.equal(terms.internalNames.taunode151, '橄榄石');
+  assert.equal(loc.item('H M Syndicate Medallion F'), '拉沙利胡蜂');
+  assert.deepEqual(locEn.reward(reward), ['10000 Credits', 'Vespidae Lashalus', '150 × Distilled Lashali']);
+});
+
+test('the holiday alert Christmas Scene uses the official localization name', () => {
+  const reward = {
+    credits: 10000,
+    items: [{
+      name: 'Christmas Scene',
+      uniqueName: '/Lotus/StoreItems/Types/Game/ShipScenes/ChristmasScene',
+      count: 1,
+    }],
+  };
+  assert.equal(terms.strings['festive interior decorations'], '内部节庆装饰');
+  assert.equal(terms.internalNames.christmasscene, '内部节庆装饰');
+  assert.equal(terms.strings['christmas scene'], undefined);
+  assert.equal(loc.item('Christmas Scene'), '内部节庆装饰');
+  assert.equal(loc.item('', '/Lotus/StoreItems/Types/Game/ShipScenes/ChristmasScene'), '内部节庆装饰');
+  assert.deepEqual(loc.reward(reward), ['10000 现金', '内部节庆装饰']);
+  assert.deepEqual(locEn.reward(reward), ['10000 Credits', 'Festive Interior Decorations']);
 });
 
 test('Public Export names and recipe results fill automatic mapping gaps', () => {

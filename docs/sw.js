@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'wf-nexus-shell-v19';
-const DATA_CACHE = 'wf-nexus-data-v19';
+const SHELL_CACHE = 'wf-nexus-shell-v21';
+const DATA_CACHE = 'wf-nexus-data-v21';
 const SCOPE = self.registration.scope;
 
 function scoped(path) {
@@ -11,6 +11,10 @@ const SHELL = [
   'index.html',
   'assets/css/styles.css',
   'js/app.js',
+  'js/page-version.js',
+  'locales/zh-CN.json',
+  'locales/en.json',
+  'data/versions.json',
   'manifest.json',
 ].map(scoped);
 

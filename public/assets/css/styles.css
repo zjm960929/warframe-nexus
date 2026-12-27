@@ -8,7 +8,7 @@
   --surface-3: #e3dfd3;
   --text: #1c2429;
   --text-muted: #586269;
-  --text-faint: #646d74;
+  --text-faint: #596269;
   --border: #d6d1c4;
   --border-strong: #b9b3a4;
   --accent: #0d6e72;
@@ -71,7 +71,7 @@ html[data-theme="light"] {
   --surface-3: #e3dfd3;
   --text: #1c2429;
   --text-muted: #586269;
-  --text-faint: #646d74;
+  --text-faint: #596269;
   --border: #d6d1c4;
   --border-strong: #b9b3a4;
   --accent: #0d6e72;
@@ -149,7 +149,6 @@ body {
     radial-gradient(1100px 520px at 82% -12%, var(--accent-soft), transparent 62%),
     var(--bg);
   font-family: var(--font-sans);
-  font-size: 16px;
   line-height: 1.6;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -451,6 +450,9 @@ img, svg {
 .switch-group button.is-active {
   background: var(--accent);
   color: var(--accent-contrast);
+  text-decoration: underline;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.16em;
 }
 
 .switch-group button:focus-visible {
@@ -2258,11 +2260,11 @@ body.layout-editing {
 }
 
 .trader-price--ducats {
-  color: #d8b56a;
+  color: var(--gold);
 }
 
 .trader-price--credits {
-  color: #b4c2cf;
+  color: var(--blue);
 }
 
 .currency-icon {
@@ -2960,13 +2962,22 @@ body.layout-editing {
 }
 
 .clan-weekly-week .reward-list {
+  flex-direction: column;
+  align-items: stretch;
   margin: 0.5rem 0 0;
 }
 
-.clan-weekly-updated {
-  margin-top: 0.55rem;
-  color: var(--text-muted);
-  font-size: 0.75rem;
+.clan-weekly-reward {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.clan-weekly-reward__percent {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .invasion-card__desc {
@@ -3167,13 +3178,16 @@ body.layout-editing {
   box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 45%);
 }
 
-.circuit-dialog:modal {
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
   overscroll-behavior: contain;
 }
 
 .circuit-dialog::backdrop {
-  overflow: hidden;
-  overscroll-behavior: contain;
   background: rgb(0 0 0 / 60%);
 }
 
@@ -3249,7 +3263,7 @@ body.layout-editing {
   gap: 0.45rem;
 }
 
-.color-dialog__title h2 {
+.color-dialog__title h1 {
   margin: 0;
   font-size: 1.05rem;
 }
@@ -5165,7 +5179,7 @@ html[data-theme="dark"] {
 
 @media (max-width: 480px) {
   body {
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 
   .search-form {
@@ -5656,6 +5670,9 @@ html[data-theme="dark"] {
 
 .riven-table tbody tr.is-selected th {
   color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 0.14em;
+  text-underline-offset: 0.18em;
 }
 
 .riven-table__num {
@@ -6955,6 +6972,9 @@ html[data-theme="dark"] {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent-strong);
+  text-decoration: underline;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.16em;
 }
 
 .glyph-chip:focus-visible,
@@ -7441,6 +7461,17 @@ html[data-theme="dark"] {
   cursor: pointer;
 }
 
+.glyph-copy-status {
+  align-self: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.glyph-copy-status.is-error {
+  color: var(--danger);
+}
+
 .glyph-copy:hover {
   border-color: var(--accent);
   color: var(--accent);
@@ -7664,6 +7695,9 @@ html[data-theme="dark"] {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.16em;
 }
 
 .drops-empty {
@@ -7746,6 +7780,7 @@ html[data-theme="dark"] {
 
 .drops-table-scroll {
   overflow-x: auto;
+  container-type: inline-size;
 }
 
 .drops-table-scroll:focus-visible {
@@ -7840,11 +7875,11 @@ html[data-theme="dark"] {
 }
 
 .drops-table__chance--rare {
-  color: #e7b85c;
+  color: var(--gold);
 }
 
 .drops-table__chance--legendary {
-  color: #e8c76a;
+  color: var(--gold);
 }
 
 .drops-table__rarity {
@@ -7858,11 +7893,66 @@ html[data-theme="dark"] {
 }
 
 .drops-table__rarity--rare {
-  color: #e7b85c;
+  color: var(--gold);
 }
 
 .drops-table__rarity--legendary {
-  color: #e8c76a;
+  color: var(--gold);
+}
+
+@container (max-width: 40rem) {
+  .drops-table {
+    display: block;
+    min-width: 0;
+    border-collapse: initial;
+  }
+
+  .drops-table thead {
+    display: none;
+  }
+
+  .drops-table tbody {
+    display: block;
+  }
+
+  .drops-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    padding: 0.8rem 0.85rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .drops-table tbody tr:first-child {
+    border-top: 0;
+  }
+
+  .drops-table tbody th,
+  .drops-table tbody td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .drops-table tbody th.drops-table__item {
+    font-size: 0.88rem;
+  }
+
+  .drops-table tbody td::before {
+    content: attr(data-label);
+    color: var(--text-muted);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
 }
 
 .drops-item {
@@ -7984,14 +8074,14 @@ html[data-theme="dark"] {
 }
 
 .drops-source__chance--rare {
-  border-color: color-mix(in srgb, #e7b85c 45%, var(--border));
-  color: #e7b85c;
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--border));
+  color: var(--gold);
 }
 
 .drops-source__chance--legendary {
-  border-color: color-mix(in srgb, #e8c76a 55%, var(--border));
-  color: #e8c76a;
-  background: color-mix(in srgb, #e8c76a 8%, transparent);
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--border));
+  color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
 }
 
 .drops-meta {
@@ -8872,6 +8962,10 @@ html[data-theme="dark"] {
   font-size: 0.8rem;
 }
 
+.palette-copy-status.is-error {
+  color: var(--danger);
+}
+
 .palette-search {
   position: relative;
   display: flex;
@@ -9570,4 +9664,29 @@ html.green-screen .tab-group .tab-panel .section-heading__title h2 {
 
 .green-module-option input {
   margin-top: 0.15rem;
+}
+
+.riven-scan__status.is-error {
+  margin: 0.75rem 0 0;
+  color: var(--danger);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* Coarse pointers such as touch screens need comfortably sized targets. */
+@media (pointer: coarse) {
+  button,
+  a.button,
+  [role='button'] {
+    min-height: 44px;
+  }
+
+  .switch-group button,
+  .header-colors,
+  .social-link,
+  .color-dialog__close,
+  .glyph-dialog__close-button,
+  .circuit-dialog__close {
+    min-width: 44px;
+  }
 }

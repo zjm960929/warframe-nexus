@@ -76,14 +76,21 @@ export function subscribeGreenScreen(listener) {
 
 export function setGreenScreenActive(next) {
   const normalized = Boolean(next);
-  if (normalized === active) return active;
+  const changed = normalized !== active;
   active = normalized;
   rememberGreenScreenMode(active);
   if (typeof document !== 'undefined') {
     document.documentElement.classList.toggle(GREEN_SCREEN_CLASS, active);
   }
-  for (const listener of [...listeners]) listener(active);
+  if (changed) {
+    for (const listener of [...listeners]) listener(active);
+  }
   return active;
+}
+
+/** Retire the feature and always leave the page in normal display mode. */
+export function disableGreenScreenMode() {
+  return setGreenScreenActive(false);
 }
 
 export function initGreenScreenMode(search = window.location.search) {

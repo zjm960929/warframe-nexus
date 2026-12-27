@@ -5,6 +5,7 @@
  * When an English value has no direct official entry, the original English is
  * kept instead of guessing a translation.
  */
+import { tauNodeName } from './tau-nodes.js';
 
 export function normalizeKey(value) {
   return String(value ?? '')
@@ -18,6 +19,22 @@ export function normalizeKey(value) {
 export function hasCjk(value) {
   return /[\u3400-\u9fff]/u.test(String(value ?? ''));
 }
+
+// The official worldstate feed exposes some rewards as developer labels.
+// Map those labels to the names used by the official localization table so
+// both languages stay readable even when uniqueName is absent from a payload.
+const OFFICIAL_REWARD_LABELS = new Map([
+  ['christmas scene', 'Festive Interior Decorations'],
+  ['h m syndicate medallion a', 'Coleoptera Lashalus'],
+  ['h m syndicate medallion b', 'Coprophage Feaster'],
+  ['h m syndicate medallion c', 'Blattodea Skitter'],
+  ['h m syndicate medallion d', 'Mantodea Imperatrix'],
+  ['h m syndicate medallion e', 'Apexis Gouger'],
+  ['h m syndicate medallion f', 'Vespidae Lashalus'],
+  ['tau perita resource uncommon', 'Distilled Lashali'],
+  ['tau perita resource rare', 'Anarch Inductor'],
+  ['tau perita resource uncommon container', 'Lashali Essence'],
+]);
 
 const REGION_ALIASES = new Map([
   ['kuva 要塞', '赤毒要塞'],
@@ -125,7 +142,7 @@ export function createLocalizer(lang, terms) {
   }
 
   function node(value) {
-    const text = String(value ?? '').trim();
+    const text = tauNodeName(String(value ?? '').trim());
     if (!isZh) return stripNumberGrouping(text.replace(/\(Veil\)/g, '(Veil Proxima)'));
     const match = /^(.*?)\s*[（(]([^）)]+)[）)]\s*$/.exec(text);
     if (!match) {
@@ -151,6 +168,8 @@ export function createLocalizer(lang, terms) {
 
   function item(value, uniqueName = '') {
     let text = String(value ?? '').trim();
+    const officialName = OFFICIAL_REWARD_LABELS.get(normalizeKey(text));
+    if (officialName) text = officialName;
     if (!isZh) return stripNumberGrouping(text);
     const automatic = internalName(uniqueName);
     if (automatic) return automatic;

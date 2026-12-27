@@ -1,4 +1,4 @@
-import { el } from './dom.js';
+import { el, enableDialogLightDismiss } from './dom.js';
 import { FEATURES, featureByPath } from './features.js';
 import { createI18n, detectLang, loadLocale, normalizeLang } from './i18n.js';
 import { createLocalizer } from './localize.js';
@@ -18,6 +18,7 @@ import { createDropsPage, DROPS_UPDATED_EVENT } from './pages/drops.js';
 import { renderNotFound, renderPlaceholder } from './pages/placeholder.js';
 import { loadSteelPathIncursions } from './steel-path-incursions.js';
 import { loadVersionedJson } from './versioned-data.js';
+import { withPageVersion } from './page-version.js';
 import { getStaticWorldstateFreshness } from './worldstate-freshness.js';
 import {
   applyCustomColorOverrides,
@@ -38,7 +39,7 @@ import {
   parseCustomColors,
 } from './custom-colors.js';
 import {
-  initGreenScreenMode,
+  disableGreenScreenMode,
   isGreenScreenActive,
   subscribeGreenScreen,
 } from './green-screen.js';
@@ -51,6 +52,7 @@ const REFRESH_MS = 5 * 60_000;
 const FETCH_TIMEOUT_MS = 25_000;
 const WORLDSTATE_API_TIMEOUT_MS = 8_000;
 const STATIC_WORLDSTATE_STALE_CODE = 'static-worldstate-stale';
+const CUSTOM_THEME_COLORS_ENABLED = globalThis.__WF_NEXUS_CUSTOM_THEME_COLORS_ENABLED__ === true;
 
 function normalizeRegion(value) {
   return value === 'cn' ? 'cn' : 'global';
@@ -149,6 +151,13 @@ function applyCurrentCustomColorOverrides() {
 }
 
 function applyCustomColorState(colors = readCustomColors()) {
+  if (!CUSTOM_THEME_COLORS_ENABLED) {
+    state.customColors = {};
+    state.generatedColors = {};
+    state.effectiveColors = {};
+    applyCurrentCustomColorOverrides();
+    return;
+  }
   state.customColors = parseCustomColors(colors);
   state.autoAdvanced = readCustomColorAuto();
   const manualCore = customColorsFor(state.customColors, CUSTOM_COLOR_CORE_VARIABLES);
@@ -375,8 +384,8 @@ let detachSoftRerenderWatch = null;
 
 function isSoftRerenderBlocked() {
   const active = document.activeElement;
-  if (active && main?.contains(active)
-    && active.matches('input, textarea, select, [contenteditable="true"]')) {
+  if (active && active !== main && main?.contains(active)
+    && active.matches('input, textarea, select, button, a[href], summary, [tabindex], [contenteditable="true"]')) {
     return true;
   }
   if (document.querySelector('dialog[open]')) return true;
@@ -661,6 +670,7 @@ function renderRoute(options = {}) {
       i18n: state.i18n,
       loc: state.loc,
       schedule: state.arbitration,
+      onRefresh: loadArbitrationData,
     });
     state.page = page;
     setRouteView(page.node, { focus: false });
@@ -987,10 +997,11 @@ async function loadWorldstate(lang, { fresh = false, region = 'global', onStatic
   if (apiBase) {
     try {
       const base = apiBase.href.endsWith('/') ? apiBase.href : `${apiBase.href}/`;
-      const url = new URL('api/worldstate', base);
+      let url = new URL('api/worldstate', base);
       url.searchParams.set('lang', lang);
       url.searchParams.set('region', region);
       if (fresh) url.searchParams.set('fresh', '1');
+      url = withPageVersion(url);
       const payload = await fetchJson(url, WORLDSTATE_API_TIMEOUT_MS);
       if (!payload || !payload.data) throw new Error('Malformed external worldstate response');
       if (region === 'cn' && payload.meta?.region !== 'cn') {
@@ -1013,9 +1024,10 @@ async function loadWorldstate(lang, { fresh = false, region = 'global', onStatic
   let serverError = null;
   if (!staticMode && !desktop) {
     try {
-      const url = new URL(`api/worldstate?lang=${encodeURIComponent(lang)}`, document.baseURI);
+      let url = new URL(`api/worldstate?lang=${encodeURIComponent(lang)}`, document.baseURI);
       url.searchParams.set('region', region);
       if (fresh) url.searchParams.set('fresh', '1');
+      url = withPageVersion(url);
       const payload = await fetchJson(url, WORLDSTATE_API_TIMEOUT_MS);
       if (!payload || !payload.data) throw new Error('Malformed worldstate response');
       return { raw: payload.data, meta: payload.meta || { lang, fetchedAt: new Date().toISOString() } };
@@ -1185,12 +1197,13 @@ async function recoverChineseTerms() {
 }
 
 async function ensureLocaleAndTerms(lang) {
-  state.lang = normalizeLang(lang);
-  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
-  const messages = await loadLocale(state.lang);
-  state.i18n = createI18n(state.lang, messages);
+  const next = normalizeLang(lang);
+  // Do not switch the active language until its locale (and Chinese terms,
+  // when needed) is available. A failed offline switch must leave the
+  // previous working language intact.
+  const messages = await loadLocale(next);
 
-  if (state.lang === 'zh') {
+  if (next === 'zh') {
     const embedded = globalThis.__WF_NEXUS_EMBEDDED__;
     if (!hasTerms(state.terms)) {
       if (hasTerms(embedded?.terms)) {
@@ -1204,18 +1217,19 @@ async function ensureLocaleAndTerms(lang) {
         }
       }
     }
-    state.loc = createLocalizer('zh', state.terms);
-  } else {
-    state.loc = createLocalizer('en', null);
   }
+  state.lang = next;
+  document.documentElement.lang = next === 'zh' ? 'zh-CN' : 'en';
+  state.i18n = createI18n(next, messages);
+  state.loc = next === 'zh' ? createLocalizer('zh', state.terms) : createLocalizer('en', null);
 }
 
 async function setLanguage(lang) {
   const next = normalizeLang(lang);
   if (next === state.lang) return;
-  writeStorage(LANG_KEY, next);
   try {
     await ensureLocaleAndTerms(next);
+    writeStorage(LANG_KEY, next);
     applyStaticTranslations();
     syncControls();
     renderNav();
@@ -1276,7 +1290,7 @@ function renderColorDialog() {
       return;
     }
     contrastHost.replaceChildren(
-      el('h3', { class: 'color-contrast__title', text: i18n.t('colors.contrastTitle') }),
+      el('h2', { class: 'color-contrast__title', text: i18n.t('colors.contrastTitle') }),
       el('p', {
         class: 'color-contrast__note',
         text: i18n.t('colors.contrastNote', { minimum: MIN_CONTRAST_RATIO.toFixed(1) }),
@@ -1372,7 +1386,7 @@ function renderColorDialog() {
     );
   };
 
-  const renderColorGroup = (group, headingTag = 'h3') => el('section', {
+  const renderColorGroup = (group, headingTag = 'h2') => el('section', {
     class: 'color-dialog__group',
   },
     el(headingTag, {
@@ -1417,7 +1431,7 @@ function renderColorDialog() {
   const advanced = el('section', { class: 'color-advanced' },
     el('div', { class: 'color-auto' },
       el('div', { class: 'color-auto__copy' },
-        el('h3', {
+        el('h2', {
           class: 'color-dialog__group-title',
           text: i18n.t('colors.advanced'),
         }),
@@ -1432,7 +1446,7 @@ function renderColorDialog() {
     state.autoAdvanced
       ? null
       : el('div', { class: 'color-advanced__content' },
-          ...CUSTOM_COLOR_GROUPS.slice(1).map((group) => renderColorGroup(group, 'h4')),
+    ...CUSTOM_COLOR_GROUPS.slice(1).map((group) => renderColorGroup(group, 'h3')),
         ),
   );
 
@@ -1459,7 +1473,7 @@ function renderColorDialog() {
         el('div', { class: 'color-dialog__heading' },
           el('div', { class: 'color-dialog__title' },
             icon('colors', 'icon'),
-            el('h2', { id: 'color-dialog-title', text: i18n.t('colors.title') }),
+            el('h1', { id: 'color-dialog-title', text: i18n.t('colors.title') }),
           ),
           el('p', {
             class: 'color-dialog__description',
@@ -1484,7 +1498,7 @@ function renderColorDialog() {
 }
 
 function setupColorControls() {
-  if (!colorCustomizeButton) return;
+  if (!CUSTOM_THEME_COLORS_ENABLED || !colorCustomizeButton) return;
   if (!colorCustomizeButton.querySelector('.icon')) {
     colorCustomizeButton.prepend(icon('colors', 'icon'));
   }
@@ -1503,9 +1517,7 @@ function setupColorControls() {
       colorDialog.addEventListener('close', () => {
         colorCustomizeButton.setAttribute('aria-expanded', 'false');
       });
-      colorDialog.addEventListener('click', (event) => {
-        if (event.target === colorDialog) colorDialog.close();
-      });
+      enableDialogLightDismiss(colorDialog);
       document.body.append(colorDialog);
     }
     if (colorDialog.open) return;
@@ -1751,7 +1763,9 @@ function refreshSteelPathViews() {
 }
 
 async function init() {
-  initGreenScreenMode();
+  // Retired green-screen controls must never leave a returning visitor stuck
+  // in OBS mode because of a saved preference or an old ?bg=green link.
+  disableGreenScreenMode();
   subscribeGreenScreen((active) => {
     applyCurrentCustomColorOverrides();
     if (active && colorDialog?.open) colorDialog.close();

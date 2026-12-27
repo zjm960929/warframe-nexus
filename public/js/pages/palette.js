@@ -35,6 +35,7 @@ export function createPalettePage({ i18n, lang }) {
   let selectedId = null;
   let embeddedData = null;
   let copyTimer = 0;
+  let lastCopyMessage = '';
   const paletteIconBase = globalThis.__WF_NEXUS_EMBEDDED__?.paletteIconBase
     || './assets/icons/palettes/';
 
@@ -75,7 +76,7 @@ export function createPalettePage({ i18n, lang }) {
     id: 'palette-target-error',
     class: 'palette-target-error',
     hidden: true,
-    attrs: { role: 'alert' },
+    attrs: { role: 'status', 'aria-live': 'polite' },
   });
   const targetPreview = el('div', {
     class: 'palette-target-preview',
@@ -171,7 +172,7 @@ export function createPalettePage({ i18n, lang }) {
     matchBanner,
     el('div', { class: 'palette-view-body' },
       el('div', { class: 'palette-grid-wrap' }, swatchGrid),
-      el('aside', { class: 'palette-matches-panel', attrs: { 'aria-labelledby': 'palette-matches-title' } },
+    el('section', { class: 'palette-matches-panel', attrs: { 'aria-labelledby': 'palette-matches-title' } },
         el('h3', { id: 'palette-matches-title', text: i18n.t('palette.matches.title') }),
         matchesLede,
         matchesList,
@@ -186,7 +187,7 @@ export function createPalettePage({ i18n, lang }) {
     ),
   );
 
-  const sidebar = el('aside', {
+  const sidebar = el('section', {
     class: 'palette-sidebar',
     attrs: { 'aria-label': i18n.t('palette.sidebarLabel') },
   }, targetPanel, libraryPanel);
@@ -382,6 +383,14 @@ export function createPalettePage({ i18n, lang }) {
   });
   hexInput.addEventListener('input', () => {
     const normalized = normalizeHex(hexInput.value);
+    if (!normalized) return;
+    hexInput.removeAttribute('aria-invalid');
+    targetError.hidden = true;
+    targetError.textContent = '';
+    setTarget(normalized, { keepInput: true });
+  });
+  hexInput.addEventListener('blur', () => {
+    const normalized = normalizeHex(hexInput.value);
     if (!normalized) {
       hexInput.setAttribute('aria-invalid', 'true');
       targetError.textContent = i18n.t('palette.target.invalid');
@@ -389,29 +398,28 @@ export function createPalettePage({ i18n, lang }) {
       return;
     }
     setTarget(normalized, { keepInput: true });
-  });
-  hexInput.addEventListener('blur', () => {
-    if (normalizeHex(hexInput.value)) {
-      hexInput.value = target.toUpperCase();
-      hexInput.removeAttribute('aria-invalid');
-      targetError.hidden = true;
-    } else {
-      hexInput.value = target.toUpperCase();
-      hexInput.removeAttribute('aria-invalid');
-      targetError.hidden = true;
-      targetError.textContent = '';
-    }
+    hexInput.value = target.toUpperCase();
+    hexInput.removeAttribute('aria-invalid');
+    targetError.hidden = true;
+    targetError.textContent = '';
   });
   copyButton.addEventListener('click', async () => {
     window.clearTimeout(copyTimer);
+    copyStatus.classList.remove('is-error');
+    let message;
     try {
       await navigator.clipboard.writeText(target.toUpperCase());
-      copyStatus.textContent = i18n.t('palette.target.copied', { hex: target.toUpperCase() });
+      message = i18n.t('palette.target.copied', { hex: target.toUpperCase() });
     } catch {
-      copyStatus.textContent = i18n.t('palette.target.copyError');
+      message = i18n.t('palette.target.copyError');
+      copyStatus.classList.add('is-error');
     }
+    if (message === lastCopyMessage) message += '\u00A0';
+    lastCopyMessage = message;
+    copyStatus.textContent = message;
     copyTimer = window.setTimeout(() => {
       copyStatus.textContent = '';
+      copyStatus.classList.remove('is-error');
     }, 3000);
   });
   searchInput.addEventListener('input', () => refreshAll());

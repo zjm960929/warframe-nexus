@@ -81,6 +81,7 @@ function trueDropChance(source) {
 function sourceRow(source, i18n, lang) {
   const chance = formatChance(trueDropChance(source));
   const sourceRate = formatChance(source.dropChance ?? 100);
+  const rarity = rarityLabel(i18n, source.rarity);
   const tooltip = [
     `${i18n.t('drops.sourceRate')}：${sourceRate}`,
     `${i18n.t('drops.itemRate')}：${formatChance(source.chance)}`,
@@ -89,7 +90,9 @@ function sourceRow(source, i18n, lang) {
     el('div', { class: 'drops-source__copy' },
       el('span', { class: 'drops-source__name', text: displaySource(source, lang) }),
       el('span', { class: 'drops-source__meta' },
-        lang === 'zh' ? source.categoryZh : source.category,
+        `${lang === 'zh' ? source.categoryZh : source.category} · `
+        + `${rarity} · `
+        + `${i18n.t('drops.sourceRate')} ${sourceRate} · ${i18n.t('drops.itemRate')} ${formatChance(source.chance)}`,
       ),
     ),
     el('span', {
@@ -140,6 +143,10 @@ function locationView(title, entries, i18n, lang) {
         const name = displayName(item, lang);
         const secondary = lang === 'zh' && item.en !== name ? item.en : '';
         const sourceRate = formatChance(source.dropChance ?? 100);
+        const sourceName = displaySource(source, lang);
+        const breakdown = `${i18n.t('drops.sourceRate')} ${sourceRate} · `
+          + `${i18n.t('drops.itemRate')} ${formatChance(source.chance)}`;
+        const rarity = rarityLabel(i18n, source.rarity);
         const tooltip = [
           `${i18n.t('drops.sourceRate')}：${sourceRate}`,
           `${i18n.t('drops.itemRate')}：${formatChance(source.chance)}`,
@@ -149,14 +156,30 @@ function locationView(title, entries, i18n, lang) {
             el('span', { class: 'drops-table__item-name', text: name }),
             secondary ? el('span', { class: 'drops-table__item-en', text: secondary }) : null,
           ),
-          el('td', { class: 'drops-table__source' },
-            el('span', { class: 'drops-table__source-name', text: displaySource(source, lang) }),
+          el('td', {
+            class: 'drops-table__source',
+            dataset: { label: i18n.t('drops.columnSource') },
+            attrs: {
+              'aria-label': `${i18n.t('drops.columnSource')}: ${sourceName}. ${breakdown}`,
+            },
+          },
+            el('span', { class: 'drops-table__source-name', text: sourceName }),
             el('span', {
               class: 'drops-table__category',
               text: lang === 'zh' ? source.categoryZh : source.category,
             }),
+            el('span', {
+              class: 'drops-table__breakdown',
+              text: breakdown,
+            }),
           ),
-          el('td', { class: 'drops-table__chance-cell' },
+          el('td', {
+            class: 'drops-table__chance-cell',
+            dataset: { label: i18n.t('drops.columnChance') },
+            attrs: {
+              'aria-label': `${i18n.t('drops.columnChance')}: ${formatChance(trueDropChance(source))}`,
+            },
+          },
             el('span', {
               class: `drops-table__chance drops-table__chance--${rarityClass(source.rarity)}`,
               title: tooltip,
@@ -165,7 +188,9 @@ function locationView(title, entries, i18n, lang) {
           ),
           el('td', {
             class: `drops-table__rarity drops-table__rarity--${rarityClass(source.rarity)}`,
-            text: rarityLabel(i18n, source.rarity),
+            dataset: { label: i18n.t('drops.columnRarity') },
+            attrs: { 'aria-label': `${i18n.t('drops.columnRarity')}: ${rarity}` },
+            text: rarity,
           }),
         );
       }),

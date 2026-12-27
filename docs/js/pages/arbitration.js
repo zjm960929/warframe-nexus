@@ -74,7 +74,7 @@ function metaBadges(loc, item) {
   return badges.length ? el('span', { class: 'arb-tags' }, badges) : null;
 }
 
-export function createArbitrationPage({ i18n, loc, schedule = null, error = null }) {
+export function createArbitrationPage({ i18n, loc, schedule = null, error = null, onRefresh = null }) {
   let data = schedule;
   let currentError = error;
   let anchor = startOfLocalDay(new Date());
@@ -173,12 +173,28 @@ export function createArbitrationPage({ i18n, loc, schedule = null, error = null
   function renderCurrent() {
     currentHost.replaceChildren();
     if (!data) {
+      const retry = el('button', {
+        type: 'button',
+        class: 'button button--ghost',
+        text: i18n.t('common.retry'),
+        onclick: async () => {
+          if (typeof onRefresh !== 'function') return;
+          retry.disabled = true;
+          try {
+            const schedule = await onRefresh();
+            if (schedule) update({ schedule, error: null });
+          } finally {
+            retry.disabled = false;
+          }
+        },
+      });
       currentHost.append(currentError
         ? el('div', { class: 'error-panel', attrs: { role: 'alert' } },
           icon('alert', 'icon'),
           el('div', {},
             el('h2', { text: i18n.t('live.errorTitle') }),
             el('p', { text: i18n.t('arbitration.noSchedule') }),
+            typeof onRefresh === 'function' ? retry : null,
           ),
         )
         : el('div', { class: 'loading-panel', attrs: { role: 'status' } },

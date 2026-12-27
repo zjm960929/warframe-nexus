@@ -83,6 +83,7 @@ export class WeaponStoreService {
     this.timer = null;
     this.running = null;
     this.fetchSequence = 0;
+    this.disposed = false;
   }
 
   _createState(scope) {
@@ -111,6 +112,7 @@ export class WeaponStoreService {
 
   _schedule() {
     this._clearTimer();
+    if (this.disposed) return;
     const times = Object.values(this.states)
       .map((state) => state.nextActionAtMs)
       .filter((value) => Number.isFinite(value));
@@ -130,14 +132,14 @@ export class WeaponStoreService {
     if (this.running) return this.running;
     this.running = (async () => {
       this._clearTimer();
-      while (true) {
+      while (!this.disposed) {
         const now = this._now();
         const due = Object.values(this.states)
           .filter((state) => Number.isFinite(state.nextActionAtMs) && state.nextActionAtMs <= now);
         if (due.length === 0) break;
         await Promise.all(due.map((state) => this._advance(state, now)));
       }
-      this._schedule();
+      if (!this.disposed) this._schedule();
     })().finally(() => {
       this.running = null;
     });
@@ -355,9 +357,9 @@ export class WeaponStoreService {
         stale: anyExpired,
         fetchedAt: fetchedAtMs ? new Date(fetchedAtMs).toISOString() : null,
         fetchedAtMs,
-        cacheStatus: this.fetchSequence !== fetchSequenceBefore
-          ? 'fresh'
-          : anyExpired ? 'stale' : 'hit',
+        cacheStatus: anyExpired
+          ? 'stale'
+          : this.fetchSequence !== fetchSequenceBefore ? 'fresh' : 'hit',
         error: errors.length ? errors.join('; ') : null,
         nextCheckAt: nextActionAtMs == null ? null : new Date(nextActionAtMs).toISOString(),
         nextCheckAtMs: nextActionAtMs,
@@ -380,6 +382,7 @@ export class WeaponStoreService {
   }
 
   dispose() {
+    this.disposed = true;
     this._clearTimer();
   }
 }

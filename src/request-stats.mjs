@@ -121,12 +121,14 @@ export class RequestStatsStore {
     filePath = null,
     retentionDays = 30,
     flushDelayMs = 5_000,
+    maxEntries = 50_000,
     now = () => Date.now(),
     onError = (error) => console.warn(`[stats] ${error.message || error}`),
   } = {}) {
     this.filePath = filePath;
     this.retentionDays = Math.max(1, Math.trunc(Number(retentionDays)) || 30);
     this.flushDelayMs = Math.max(50, Math.trunc(Number(flushDelayMs)) || 5_000);
+    this.maxEntries = Math.max(2, Math.trunc(Number(maxEntries)) || 50_000);
     this.now = now;
     this.onError = onError;
     this.entries = new Map();
@@ -198,7 +200,7 @@ export class RequestStatsStore {
       this._prune(this.now());
       this.pruneDay = date;
     }
-    const entry = {
+    let entry = {
       date,
       ip: normalizeStatsIp(ip),
       api: normalizedApi,
@@ -207,17 +209,23 @@ export class RequestStatsStore {
       firstSeenAt: at,
       lastSeenAt: at,
     };
-    const key = entryKey(entry);
-    const existing = this.entries.get(key);
+    let existing = this.entries.get(entryKey(entry));
+    if (!existing && this.entries.size >= this.maxEntries - 1) {
+      // Bound untrusted dimensions (IP/version variants) while preserving the
+      // total request count in a reserved overflow bucket per API/day.
+      entry = { ...entry, ip: 'other', version: 'other' };
+      existing = this.entries.get(entryKey(entry));
+    }
     if (existing) {
       existing.count += 1;
       existing.lastSeenAt = at;
     } else {
-      this.entries.set(key, entry);
+      this.entries.set(entryKey(entry), entry);
+      existing = entry;
     }
     this.dirty = true;
     this._scheduleFlush();
-    return existing || entry;
+    return existing;
   }
 
   _serialize() {
@@ -234,11 +242,9 @@ export class RequestStatsStore {
   }
 
   async flush() {
-    if (!this.filePath || !this.dirty) return false;
-    if (this.pendingFlush) {
-      await this.pendingFlush;
-      return this.flush();
-    }
+    if (!this.filePath) return false;
+    if (this.pendingFlush) await this.pendingFlush;
+    if (!this.dirty) return false;
     const snapshot = this._serialize();
     this.dirty = false;
     const write = (async () => {

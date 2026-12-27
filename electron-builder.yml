@@ -9,11 +9,14 @@ directories:
 files:
   - electron/**
   - src/official.mjs
+  - src/official-parse-worker.mjs
+  - src/response-limit.mjs
   - src/weekly-vault.mjs
   - src/weapon-store-service.mjs
   - src/vendor-rotation.mjs
   - src/wiki-weapon-stores.mjs
   - public/js/weapon-stores.js
+  - public/js/page-version.js
   - package.json
   - from: .cache/electron-docs
     to: docs

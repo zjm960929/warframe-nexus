@@ -320,4 +320,32 @@ test('both remote sources failing falls back to the bundled snapshot and marks t
   assert.equal(envelope.data.coda.expired, true);
   assert.equal(envelope.meta.stale, true);
   assert.match(envelope.meta.error, /wiki unavailable/);
+  assert.equal(envelope.meta.cacheStatus, 'stale');
+});
+
+test('disposing during an in-flight refresh does not schedule more work', async () => {
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  let scheduled = 0;
+  const service = new WeaponStoreService({
+    fetchVendor: async (scope, { now }) => {
+      await gate;
+      return vendorSnapshot(scope, now);
+    },
+    fetchWiki: async () => { throw new Error('wiki should not be needed'); },
+    fetchBundled: () => ({
+      tenet: { offers: OFFERS.tenet, resetsAt: new Date(TENET_EXPIRY).toISOString() },
+      coda: { batch: 'B', offers: OFFERS.coda, resetsAt: new Date(CODA_EXPIRY).toISOString() },
+    }),
+    now: () => START,
+    schedule: () => { scheduled += 1; return {}; },
+    cancel: () => {},
+    logger: { warn() {} },
+  });
+  const pending = service.getEnvelope();
+  await Promise.resolve();
+  service.dispose();
+  release();
+  await pending;
+  assert.equal(scheduled, 0);
 });

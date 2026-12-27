@@ -7,26 +7,15 @@ import {
   saveTodoCompletedTasks as saveCompletedTasks,
   unmarkWorldstateForTodoUndo,
 } from '../completion-sync.js';
+import {
+  TODO_HIDDEN_TASKS_KEY,
+  hideTodoTask,
+  readHiddenTodoTasks,
+  reconcileHiddenVisibility,
+  unhideTodoTask,
+} from '../hide-sync.js';
 
-const HIDDEN_TASKS_KEY = 'wf-nexus-todo-hidden';
 const COMPLETED_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
-
-function readHiddenTasks() {
-  try {
-    const value = JSON.parse(localStorage.getItem(HIDDEN_TASKS_KEY) || '[]');
-    return new Set(Array.isArray(value) ? value.filter((id) => typeof id === 'string') : []);
-  } catch {
-    return new Set();
-  }
-}
-
-function saveHiddenTasks(ids) {
-  try {
-    localStorage.setItem(HIDDEN_TASKS_KEY, JSON.stringify([...ids]));
-  } catch {
-    // Storage can be unavailable; hiding still works for this session.
-  }
-}
 
 function typeLabel(i18n, type) {
   return i18n.t(`todo.type.${type}`);
@@ -247,7 +236,7 @@ function buildTasks(model, i18n, loc) {
     id: 'clan-weekly',
     type: 'weekly',
     title: i18n.t('todo.clanWeekly'),
-    end: model.clanWeeklyInitiative?.expiry || weeklyReset,
+    end: weeklyReset,
     order: 120,
   });
 
@@ -441,6 +430,8 @@ function taskTable({
               type: 'button',
               class: 'button button--ghost todo-action-button todo-action-single',
               text: i18n.t('todo.unhide'),
+              attrs: { 'aria-label': `${i18n.t('todo.unhide')}: ${task.title}` },
+              dataset: { todoAction: 'unhide', taskId: task.id },
               onclick: () => onUnhide(task.id),
             })
             : (completed
@@ -448,6 +439,8 @@ function taskTable({
                 type: 'button',
                 class: 'button button--ghost todo-action-button todo-action-single',
                 text: i18n.t('todo.undo'),
+                attrs: { 'aria-label': `${i18n.t('todo.undo')}: ${task.title}` },
+                dataset: { todoAction: 'undo', taskId: task.id },
                 onclick: () => onUndo(task),
               })
               : el('div', { class: 'todo-row-actions' },
@@ -455,12 +448,16 @@ function taskTable({
                   type: 'button',
                   class: 'button button--primary todo-action-button todo-done-button',
                   text: i18n.t('todo.done'),
+                  attrs: { 'aria-label': `${i18n.t('todo.done')}: ${task.title}` },
+                  dataset: { todoAction: 'done', taskId: task.id },
                   onclick: () => onDone(task),
                 }),
                 el('button', {
                   type: 'button',
                   class: 'button button--ghost todo-action-button todo-hide-button',
                   text: i18n.t('todo.hide'),
+                  attrs: { 'aria-label': `${i18n.t('todo.hide')}: ${task.title}` },
+                  dataset: { todoAction: 'hide', taskId: task.id },
                   onclick: () => onHide(task.id),
                 }),
               )),
@@ -468,10 +465,17 @@ function taskTable({
       ));
     }
   }
-  return el('div', { class: 'todo-table-wrap', tabindex: 0 },
+  const tableLabel = hidden
+    ? i18n.t('todo.hidden')
+    : completed ? i18n.t('todo.completed') : i18n.t('todo.pending');
+  return el('div', {
+    class: 'todo-table-wrap',
+    tabindex: 0,
+    attrs: { role: 'region', 'aria-label': `${tableLabel} · ${i18n.t('todo.col.task')}` },
+  },
     el('table', {
       class: 'todo-table',
-      attrs: { 'aria-label': completed ? i18n.t('todo.completed') : i18n.t('todo.pending') },
+      attrs: { 'aria-label': tableLabel },
     },
       el('thead', {},
         el('tr', {},
@@ -503,8 +507,9 @@ export function createTodoPage({
   let refreshRetryAt = 0;
   let refreshFailures = 0;
   let autoRefreshTimer = 0;
+  reconcileHiddenVisibility();
   const completedTasks = readCompletedTasks();
-  const hiddenIds = readHiddenTasks();
+  const hiddenIds = readHiddenTodoTasks();
   const contentHost = el('div', { class: 'todo-content' });
   const page = el('div', { class: 'todo-page' },
     el('div', { class: 'page-heading' },
@@ -625,16 +630,16 @@ export function createTodoPage({
   function onStorageChange(event) {
     if (event.key !== null
       && event.key !== COMPLETED_TASKS_KEY
-      && event.key !== HIDDEN_TASKS_KEY) return;
+      && event.key !== TODO_HIDDEN_TASKS_KEY) return;
     if (event.key === null || event.key === COMPLETED_TASKS_KEY) {
       completedTasks.clear();
       for (const [key, end] of readCompletedTasks()) completedTasks.set(key, end);
       cleanupOldCompleted();
       pruneCompleted();
     }
-    if (event.key === null || event.key === HIDDEN_TASKS_KEY) {
+    if (event.key === null || event.key === TODO_HIDDEN_TASKS_KEY) {
       hiddenIds.clear();
-      for (const id of readHiddenTasks()) hiddenIds.add(id);
+      for (const id of readHiddenTodoTasks()) hiddenIds.add(id);
     }
     render();
   }
@@ -642,11 +647,29 @@ export function createTodoPage({
   document.addEventListener('visibilitychange', onVisibilityChange);
   window.addEventListener('storage', onStorageChange);
 
-  function render() {
+  function focusTodoAction(action, taskId = null) {
+    const target = [...contentHost.querySelectorAll('[data-todo-action]')].find((node) => (
+      node.dataset.todoAction === action && (taskId == null || node.dataset.taskId === taskId)
+    ));
+    target?.focus({ preventScroll: true });
+  }
+
+  function render(afterRender = null) {
     if (currentError && !currentModel) {
+      const retry = el('button', {
+        type: 'button',
+        class: 'button button--ghost',
+        text: i18n.t('common.retry'),
+        onclick: async () => {
+          if (typeof onRefresh !== 'function') return;
+          retry.disabled = true;
+          try { await onRefresh(); } finally { retry.disabled = false; }
+        },
+      });
       contentHost.replaceChildren(el('div', { class: 'panel todo-error', attrs: { role: 'alert' } },
         el('p', { text: i18n.t('todo.loadError') }),
         el('p', { class: 'fine-print', text: currentError }),
+        typeof onRefresh === 'function' ? retry : null,
       ));
       return;
     }
@@ -678,12 +701,13 @@ export function createTodoPage({
           completedTasks.set(taskOccurrenceKey(task), task.end);
           saveCompletedTasks(completedTasks);
           markWorldstateForTodoTask(task.id, currentModel);
-          render();
+          render(() => focusTodoAction('undo', task.id));
         },
         onHide: (id) => {
-          hiddenIds.add(id);
-          saveHiddenTasks(hiddenIds);
-          render();
+          hideTodoTask(id);
+          hiddenIds.clear();
+          for (const hiddenId of readHiddenTodoTasks()) hiddenIds.add(hiddenId);
+          render(() => focusTodoAction('toggle-hidden'));
         },
         onUndo: () => {},
       }),
@@ -702,7 +726,7 @@ export function createTodoPage({
           completedTasks.delete(taskOccurrenceKey(task));
           saveCompletedTasks(completedTasks);
           unmarkWorldstateForTodoUndo(task.id, currentModel, completedTasks);
-          render();
+          render(() => focusTodoAction('done', task.id));
         },
       }),
     );
@@ -716,28 +740,35 @@ export function createTodoPage({
           type: 'button',
           class: 'button button--ghost',
           text: hiddenExpanded ? i18n.t('todo.collapseHidden') : i18n.t('todo.showHidden'),
+          attrs: {
+            'aria-expanded': String(hiddenExpanded),
+            'aria-controls': 'todo-hidden-list',
+          },
+          dataset: { todoAction: 'toggle-hidden' },
           onclick: () => {
             hiddenExpanded = !hiddenExpanded;
-            render();
+            render(() => focusTodoAction('toggle-hidden'));
           },
         }),
         hiddenExpanded
-          ? taskTable({
+          ? el('div', { id: 'todo-hidden-list' }, taskTable({
             tasks: hidden,
             completed: false,
             hidden: true,
             i18n,
             onUnhide: (id) => {
-              hiddenIds.delete(id);
-              saveHiddenTasks(hiddenIds);
-              render();
+              unhideTodoTask(id);
+              hiddenIds.clear();
+              for (const hiddenId of readHiddenTodoTasks()) hiddenIds.add(hiddenId);
+              render(() => focusTodoAction('done', id));
             },
-          })
+          }))
           : null,
       ),
     );
     const sideColumn = el('div', { class: 'todo-side' }, completedPanel, hiddenPanel);
     contentHost.replaceChildren(todoPanel, sideColumn);
+    if (typeof afterRender === 'function') afterRender();
     scheduleAutoRefresh();
   }
 

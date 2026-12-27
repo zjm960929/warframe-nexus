@@ -1,4 +1,4 @@
-import { el } from '../dom.js';
+import { el, enableDialogLightDismiss } from '../dom.js';
 import { icon } from '../icons.js';
 
 const PAGE_SIZE = 96;
@@ -99,6 +99,9 @@ function imageNode(glyph, base, eager = false, alt = '') {
   return image;
 }
 
+const glyphCopyTimers = new WeakMap();
+let lastGlyphCopyMessage = '';
+
 function createWay(i18n, way, lang, index, total) {
   const copy = way.code ? el('button', {
     class: 'glyph-copy',
@@ -106,15 +109,30 @@ function createWay(i18n, way, lang, index, total) {
     text: i18n.t('glyphs.copy'),
     attrs: { 'aria-label': `${i18n.t('glyphs.copy')} ${way.code}` },
   }) : null;
+  const copyStatus = way.code ? el('span', {
+    class: 'glyph-copy-status',
+    attrs: { role: 'status', 'aria-live': 'polite' },
+  }) : null;
   if (copy) {
     copy.addEventListener('click', async () => {
+      window.clearTimeout(glyphCopyTimers.get(copyStatus));
+      copyStatus.textContent = '';
+      copyStatus.classList.remove('is-error');
+      let message;
       try {
         await navigator.clipboard.writeText(way.code);
-        copy.textContent = i18n.t('glyphs.copied');
-        window.setTimeout(() => { copy.textContent = i18n.t('glyphs.copy'); }, 1800);
+        message = i18n.t('glyphs.copied');
       } catch {
-        copy.textContent = way.code;
+        message = i18n.t('glyphs.copyError');
+        copyStatus.classList.add('is-error');
       }
+      if (message === lastGlyphCopyMessage) message += '\u00A0';
+      lastGlyphCopyMessage = message;
+      copyStatus.textContent = message;
+      glyphCopyTimers.set(copyStatus, window.setTimeout(() => {
+        copyStatus.textContent = '';
+        copyStatus.classList.remove('is-error');
+      }, 2200));
     });
   }
 
@@ -141,6 +159,7 @@ function createWay(i18n, way, lang, index, total) {
       ),
       el('div', { class: 'glyph-code__actions' },
         copy,
+        copyStatus,
         el('a', {
           class: 'glyph-redeem',
           href: promoUrl(way.code, lang),
@@ -215,7 +234,7 @@ export function createGlyphsPage({ i18n, lang }) {
     hidden: true,
     attrs: { role: 'alert' },
   });
-  const dialogTitle = el('h2', { id: 'glyph-dialog-title', class: 'glyph-dialog__title' });
+  const dialogTitle = el('h1', { id: 'glyph-dialog-title', class: 'glyph-dialog__title' });
   const dialogEnglish = el('p', { class: 'glyph-dialog__en', lang: 'en' });
   const dialogArt = el('div', { class: 'glyph-dialog__art' });
   const dialogWays = el('div', { class: 'glyph-ways' });
@@ -254,6 +273,7 @@ export function createGlyphsPage({ i18n, lang }) {
       ),
     ),
   );
+  enableDialogLightDismiss(dialog);
 
   const searchForm = el('form', {
     class: 'glyph-search',

@@ -230,21 +230,18 @@ export function createRivenPage({ i18n }) {
   );
   const positivePanel = el('section', {
     class: 'panel riven-results__panel',
-    attrs: { 'aria-labelledby': positiveCaption },
   },
     sectionHeader(i18n, i18n.t('riven.normalTable')),
     positiveTable,
   );
   const splicedPanel = el('section', {
     class: 'panel riven-results__panel',
-    attrs: { 'aria-labelledby': splicedCaption },
   },
     sectionHeader(i18n, i18n.t('riven.splicedTable')),
     splicedTable,
   );
   const negativePanel = el('section', {
     class: 'panel riven-results__panel',
-    attrs: { 'aria-labelledby': negativeCaption },
   },
     sectionHeader(i18n, i18n.t('riven.negativeTable')),
     negativeTable,
@@ -459,6 +456,7 @@ export function createRivenPage({ i18n }) {
     })),
   );
   analysisType.value = '';
+  analysisType.setAttribute('aria-invalid', 'false');
 
   const analysisRank = el('input', {
     type: 'range',
@@ -499,10 +497,26 @@ export function createRivenPage({ i18n }) {
   let switchesTouched = false;
 
   const analysisRowsHost = el('div', { class: 'riven-analysis-rows' });
+  const analysisErrorIds = {
+    'riven.analysis.selectType': 'riven-analysis-error-type',
+    'riven.analysis.selectAttribute': 'riven-analysis-error-attribute',
+    'riven.splicedLimit': 'riven-analysis-error-spliced',
+    'riven.analysis.invalid': 'riven-analysis-error-range',
+  };
   const analysisResultHost = el('div', {
     class: 'riven-analysis__result',
-    attrs: { role: 'status', 'aria-live': 'polite' },
   });
+  const analysisStatus = el('p', {
+    class: 'visually-hidden',
+    attrs: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
+  });
+  let lastAnalysisAnnouncement = '';
+  function announceAnalysis(message) {
+    const text = String(message || '').trim();
+    if (!text || text === lastAnalysisAnnouncement) return;
+    lastAnalysisAnnouncement = text;
+    analysisStatus.textContent = text;
+  }
   const analysisBasicSettings = el('div', { class: 'riven-basic-settings' },
     el('label', { class: 'riven-field', for: 'riven-analysis-type' },
       el('span', { class: 'label', text: i18n.t('riven.type') }),
@@ -578,7 +592,7 @@ export function createRivenPage({ i18n }) {
     scanRetry,
   );
   const scanStatus = el('p', {
-    class: 'visually-hidden',
+    class: 'visually-hidden riven-scan__status',
     attrs: { role: 'status', 'aria-live': 'polite' },
   });
   const scanAction = el('button', {
@@ -639,6 +653,7 @@ export function createRivenPage({ i18n }) {
       }),
     ),
     analysisResultHost,
+    analysisStatus,
   );
 
   const viewerType = el('select', { id: 'riven-viewer-type', class: 'riven-select' },
@@ -873,7 +888,7 @@ export function createRivenPage({ i18n }) {
     return filtered;
   }
 
-  function renderTradeTable() {
+  function renderTradeTable({ focusAfterRender = false } = {}) {
     const allRows = tradeFilteredRows();
     const rows = allRows.slice(0, tradeVisibleCount);
     const count = el('p', {
@@ -995,7 +1010,7 @@ export function createRivenPage({ i18n }) {
           text: i18n.t('riven.trade.showMore'),
           onclick: () => {
             tradeVisibleCount += 100;
-            renderTradeTable();
+            renderTradeTable({ focusAfterRender: true });
           },
         }),
       )
@@ -1005,10 +1020,15 @@ export function createRivenPage({ i18n }) {
       el('div', {
         class: 'riven-table-wrap riven-trade__table-wrap',
         tabindex: 0,
+        role: 'region',
         attrs: { 'aria-label': i18n.t('riven.trade.caption') },
       }, table),
       ...(more ? [more] : []),
     );
+    if (focusAfterRender) {
+      (tradeTableHost.querySelector('.riven-trade__more button')
+        || tradeTableHost.querySelector('.riven-trade__table-wrap'))?.focus();
+    }
   }
 
   function renderTradeState() {
@@ -1153,19 +1173,59 @@ export function createRivenPage({ i18n }) {
     tables.hidden = !analysisType.value;
     const box = el('div', {
       class: warning ? 'empty-state riven-result-warning' : 'empty-state',
-      attrs: warning ? { role: 'alert', 'aria-live': 'assertive' } : {},
     });
     if (!warning) {
       box.textContent = i18n.t('riven.analysis.empty');
     } else {
       for (const key of list) {
         box.append(el('p', {
+          ...(analysisErrorIds[key] ? { id: analysisErrorIds[key] } : {}),
           class: 'riven-result-warning__line',
           text: i18n.t(key),
         }));
       }
     }
+    announceAnalysis(warning
+      ? list.map((key) => i18n.t(key)).join(' ')
+      : i18n.t('riven.analysis.empty'));
     analysisResultHost.replaceChildren(box);
+    syncAnalysisFieldErrors(warning ? list : []);
+  }
+
+  function setAnalysisFieldInvalid(control, invalid, describedBy = null) {
+    control.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+    if (invalid && describedBy) control.setAttribute('aria-describedby', describedBy);
+    else control.removeAttribute('aria-describedby');
+  }
+
+  function syncAnalysisFieldErrors(notices) {
+    const active = new Set(Array.isArray(notices) ? notices : [notices]);
+    setAnalysisFieldInvalid(
+      analysisType,
+      active.has('riven.analysis.selectType'),
+      analysisErrorIds['riven.analysis.selectType'],
+    );
+    for (const row of analysisRows) {
+      const empty = !row.select.value || row.select.value === 'none';
+      const missingRequired = active.has('riven.analysis.selectAttribute')
+        && empty
+        && (!row.optional || row.required || row.select.classList.contains('is-attribute-warning'));
+      const spliced = active.has('riven.splicedLimit')
+        && !empty
+        && Boolean(statMeta(row.select.value)?.spliced);
+      setAnalysisFieldInvalid(
+        row.select,
+        missingRequired || spliced,
+        spliced ? analysisErrorIds['riven.splicedLimit'] : missingRequired
+          ? analysisErrorIds['riven.analysis.selectAttribute']
+          : null,
+      );
+      setAnalysisFieldInvalid(
+        row.input,
+        active.has('riven.analysis.invalid') && Boolean(row.outOfRange),
+        analysisErrorIds['riven.analysis.invalid'],
+      );
+    }
   }
 
   function makeAnalysisRow(negative, index, groups, { optional = false, preferred = null } = {}) {
@@ -1174,6 +1234,7 @@ export function createRivenPage({ i18n }) {
     const select = el('select', {
       id: `${id}-stat`,
       class: 'riven-select',
+      attrs: { 'aria-invalid': 'false' },
     });
     select.append(el('option', {
       value: '',
@@ -1211,6 +1272,7 @@ export function createRivenPage({ i18n }) {
       autocomplete: 'off',
       spellcheck: false,
       placeholder: '',
+      attrs: { 'aria-invalid': 'false' },
     });
     const unit = el('span', {
       class: 'riven-analysis-unit',
@@ -1319,6 +1381,7 @@ export function createRivenPage({ i18n }) {
       unit,
       slider,
       sliderWrap,
+      index,
       negative,
       optional,
       defaultTag,
@@ -1527,19 +1590,23 @@ export function createRivenPage({ i18n }) {
     scanPanel.setAttribute('aria-busy', 'false');
     scanStatus.textContent = '';
     scanStatus.classList.remove('is-error');
+    scanStatus.classList.add('visually-hidden');
     scanFile.value = '';
   }
 
   function scanStatusText(key, variables = {}, error = false) {
     const message = i18n.t(key, variables);
     if (error) {
-      if (typeof window.alert === 'function') window.alert(message);
       if (key === 'riven.scan.noStats') resetAnalysis();
       else resetScanPanel();
+      scanStatus.textContent = message;
+      scanStatus.classList.remove('visually-hidden');
+      scanStatus.classList.add('is-error');
       return;
     }
     scanStatus.textContent = message;
     scanStatus.classList.remove('is-error');
+    scanStatus.classList.add('visually-hidden');
   }
 
   async function prepareScanImage(file) {
@@ -1736,6 +1803,7 @@ export function createRivenPage({ i18n }) {
       }
       scanStatus.textContent = i18n.t('riven.scan.applied', { count });
       scanStatus.classList.remove('is-error');
+      scanStatus.classList.add('visually-hidden');
       scanRetry.textContent = i18n.t('riven.scan.retryHint');
       scanRetry.classList.remove('is-analyzing');
       scanRetry.hidden = false;
@@ -1856,6 +1924,14 @@ export function createRivenPage({ i18n }) {
   }
 
   function syncRowSlider(row) {
+    const statName = row.select.options[row.select.selectedIndex]?.textContent?.trim() || '';
+    const slotLabel = i18n.t(row.negative ? 'riven.analysis.negativeSlot' : 'riven.analysis.slot', {
+      index: row.index + 1,
+    });
+    row.slider.setAttribute(
+      'aria-label',
+      `${slotLabel}${statName ? ` · ${statName}` : ''} · ${i18n.t('riven.analysis.slider')}`,
+    );
     if (!row.select.value || row.select.value === 'none') {
       row.slider.disabled = true;
       row.slider.min = '0';
@@ -1953,6 +2029,7 @@ export function createRivenPage({ i18n }) {
     row.inputWrap.classList.toggle('is-out-of-range', outOfRange);
     row.sliderWrap.classList.toggle('is-out-of-range', outOfRange);
     row.slider.classList.toggle('is-out-of-range', outOfRange);
+    row.outOfRange = outOfRange;
     return outOfRange;
   }
 
@@ -2142,7 +2219,8 @@ export function createRivenPage({ i18n }) {
       class: 'riven-table-wrap',
       tabindex: 0,
       attrs: { role: 'region', 'aria-labelledby': captionId },
-    }, table));
+      }, table));
+    announceAnalysis(`${i18n.t('riven.analysis.resultTitle')} · ${name.name}`);
   }
 
   function analyzeRiven(showErrors = false) {
