@@ -13,8 +13,15 @@ function palette(bgLight, bgDark, badgeLight, badgeDark) {
 
 const hollvaniaAutumn = palette('#f7edc6', '#6b5d2c', '#854d0e', '#fde68a');
 
-// Each row follows the design spec's colour table: background / badge,
-// paired as light-theme and dark-theme values.
+// Rotation color lookup keyed by destination id, then rotation state. Entries
+// define the cycle card background and the state-badge background used by the
+// current rotation and the "next rotation" row.
+//
+// Each palette(...) call takes four positional columns in this exact order:
+//   1. bgLight    - card background in the light theme
+//   2. bgDark     - card background in the dark theme
+//   3. badgeLight - state-badge background in the light theme
+//   4. badgeDark  - state-badge background in the dark theme
 export const CYCLE_STATE_COLORS = {
   cetus: {
     day: palette('#e5e7eb', '#5b6b7d', '#475569', '#dbeafe'),
@@ -61,6 +68,9 @@ export function resolveCycleColors(destinationId, state, role = 'current') {
   return DEFAULT_CYCLE_COLORS[role === 'next' ? 'next' : 'current'];
 }
 
+// Pick a readable text color for the given background (card or state badge):
+// light backgrounds get the dark foreground, dark backgrounds get the light
+// foreground, based on the background's relative luminance.
 export function cycleForegroundFor(background) {
   return relativeLuminance(background) > LIGHT_FOREGROUND_LUMINANCE_THRESHOLD
     ? DARK_FOREGROUND

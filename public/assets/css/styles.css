@@ -1948,6 +1948,44 @@ body.layout-editing {
   background: var(--bg-elevated);
 }
 
+.cycle-card--state {
+  --cycle-current-bg: var(--cycle-current-bg-light, var(--bg-elevated));
+  --cycle-current-fg: var(--cycle-current-fg-light, var(--text));
+  --cycle-current-badge-bg: var(--cycle-current-badge-light, var(--surface-2));
+  --cycle-current-badge-fg: var(--cycle-current-badge-fg-light, var(--text-muted));
+  --cycle-next-bg: var(--cycle-next-bg-light, transparent);
+  --cycle-next-fg: var(--cycle-next-fg-light, var(--text));
+  --cycle-next-badge-bg: var(--cycle-next-badge-light, var(--surface-2));
+  --cycle-next-badge-fg: var(--cycle-next-badge-fg-light, var(--text-muted));
+  overflow: hidden;
+  background: var(--cycle-current-bg);
+  color: var(--cycle-current-fg);
+}
+
+html[data-theme="dark"] .cycle-card--state {
+  --cycle-current-bg: var(--cycle-current-bg-dark, var(--bg-elevated));
+  --cycle-current-fg: var(--cycle-current-fg-dark, var(--text));
+  --cycle-current-badge-bg: var(--cycle-current-badge-dark, var(--surface-2));
+  --cycle-current-badge-fg: var(--cycle-current-badge-fg-dark, var(--text-muted));
+  --cycle-next-bg: var(--cycle-next-bg-dark, transparent);
+  --cycle-next-fg: var(--cycle-next-fg-dark, var(--text));
+  --cycle-next-badge-bg: var(--cycle-next-badge-dark, var(--surface-2));
+  --cycle-next-badge-fg: var(--cycle-next-badge-fg-dark, var(--text-muted));
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .cycle-card--state {
+    --cycle-current-bg: var(--cycle-current-bg-dark, var(--bg-elevated));
+    --cycle-current-fg: var(--cycle-current-fg-dark, var(--text));
+    --cycle-current-badge-bg: var(--cycle-current-badge-dark, var(--surface-2));
+    --cycle-current-badge-fg: var(--cycle-current-badge-fg-dark, var(--text-muted));
+    --cycle-next-bg: var(--cycle-next-bg-dark, transparent);
+    --cycle-next-fg: var(--cycle-next-fg-dark, var(--text));
+    --cycle-next-badge-bg: var(--cycle-next-badge-dark, var(--surface-2));
+    --cycle-next-badge-fg: var(--cycle-next-badge-fg-dark, var(--text-muted));
+  }
+}
+
 .cycle-card__top {
   display: flex;
   align-items: center;
@@ -2010,6 +2048,29 @@ body.layout-editing {
 
 .cycle-card__next .label {
   color: var(--text-muted);
+}
+
+.cycle-card--state .cycle-card__next {
+  margin: 0 -0.85rem -0.85rem;
+  padding: 0.5rem 0.85rem 0.65rem;
+  background: var(--cycle-next-bg, transparent);
+  color: var(--cycle-next-fg, var(--text));
+}
+
+.cycle-card--state .cycle-card__next .label {
+  color: inherit;
+}
+
+.cycle-card--state .cycle-state-badge--current {
+  background: var(--cycle-current-badge-bg);
+  color: var(--cycle-current-badge-fg);
+  border-color: transparent;
+}
+
+.cycle-card--state .cycle-state-badge--next {
+  background: var(--cycle-next-badge-bg);
+  color: var(--cycle-next-badge-fg);
+  border-color: transparent;
 }
 
 .bounty-list {

@@ -59,6 +59,7 @@ import {
   setGreenScreenActive,
   subscribeGreenScreen,
 } from '../green-screen.js';
+import { resolveCycleColors, cycleStyleVariables } from '../cycle-backgrounds.js';
 
 const LAYOUT_KEY = 'wf-nexus-worldstate-layout';
 const WIDTH_KEY = 'wf-nexus-worldstate-widths';
@@ -568,17 +569,22 @@ function renderCycles(model, i18n, loc) {
     const stateLabel = i18n.messages[stateKey] ? i18n.t(stateKey) : cycle.state;
     const labelKey = cycle.id === 'cetus' ? 'cycle.earthCetus' : `cycle.${cycle.id}`;
     const nextState = NEXT_CYCLE_STATE[cycle.state];
-    grid.append(el('article', { class: 'cycle-card' },
+    const currentColors = resolveCycleColors(cycle.id, cycle.state, 'current');
+    const nextColors = nextState ? resolveCycleColors(cycle.id, nextState, 'next') : null;
+    const style = Object.entries(cycleStyleVariables(currentColors, nextColors))
+      .map(([name, value]) => `${name}:${value}`)
+      .join(';');
+    grid.append(el('article', { class: 'cycle-card cycle-card--state', style },
       el('div', { class: 'cycle-card__top' },
         el('h3', { text: i18n.t(labelKey) }),
-        badge(stateLabel, 'gold'),
+        el('span', { class: 'badge cycle-state-badge cycle-state-badge--current', text: stateLabel }),
       ),
       el('div', { class: 'cycle-card__timer' },
         timeElement(i18n, cycle.end, 'countdown countdown--large'),
       ),
       nextState ? el('div', { class: 'cycle-card__next' },
         el('span', { class: 'label', text: i18n.t('cycle.nextState') }),
-        badge(cycleStateLabel(i18n, nextState), 'blue'),
+        el('span', { class: 'badge cycle-state-badge cycle-state-badge--next', text: cycleStateLabel(i18n, nextState) }),
       ) : null,
     ));
   }
