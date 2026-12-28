@@ -20,7 +20,7 @@ does not replace them.
 | [Electron](https://github.com/electron/electron) | MIT | Windows desktop runtime; includes Chromium, Node.js, V8, and other third-party components under their respective licenses |
 | [electron-builder](https://github.com/electron-userland/electron-builder) | MIT | Windows installer and desktop build tooling |
 | [electron-updater](https://github.com/electron-userland/electron-builder) | MIT | GitHub Releases automatic updates |
-| [browse.wf](https://github.com/calamity-inc/browse.wf) | MIT | KIM dialogue graph data, simulator logic reference, palette exports, and color-similarity formula |
+| [browse.wf](https://github.com/calamity-inc/browse.wf) | MIT | Legacy KIM dialogue graph data, simulator logic reference, palette exports, and color-similarity formula |
 
 The screenshot scanner runs OCR locally in the browser and desktop app. The
 selected image is not uploaded to an OCR service. The Tesseract runtime and
@@ -60,8 +60,9 @@ an unofficial fan project and is not affiliated with Digital Extremes.
 
 ## browse.wf
 
-The KIM dialogue graph structure is built from the public exports at
-<https://kim.browse.wf>; its dialogue text comes from Warframe's official
+The legacy KIM dialogue graphs are built from the public exports at
+<https://kim.browse.wf>; the Fables & Frontiers graph is parsed from the local
+Warframe game cache. KIM dialogue text comes from Warframe's official
 localization TSV. The simulator's conversation traversal and the interactive
 flowchart renderer borrow from the browse.wf implementation. No flowchart SVG
 files are bundled or fetched; the page draws the diagram locally from the

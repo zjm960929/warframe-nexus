@@ -26,9 +26,15 @@
   --shadow: 0 1px 2px rgba(28, 36, 41, 0.06), 0 8px 24px rgba(28, 36, 41, 0.04);
   --shadow-strong: 0 12px 30px rgba(28, 36, 41, 0.12);
   --radius-sm: 8px;
+  /* Page modules and primary search fields share --radius; compact controls
+     use --radius-sm and dialogs use --radius-lg. */
   --radius: 12px;
   --radius-lg: 16px;
   --max-width: min(96vw, 1920px);
+  --page-gap: 1rem;
+  --page-heading-gap: 1.6rem;
+  --panel-padding: 1.15rem;
+  --search-field-height: 3rem;
   --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans SC", "Microsoft YaHei", sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   color-scheme: light dark;
@@ -43,7 +49,7 @@
     --surface-3: #26323d;
     --text: #e9e5db;
     --text-muted: #a7afb6;
-    --text-faint: #87919a;
+    --text-faint: #909aa3;
     --border: #2e3a45;
     --border-strong: #43515e;
     --accent: #69d5d0;
@@ -99,7 +105,7 @@ html[data-theme="dark"] {
   --surface-3: #26323d;
   --text: #e9e5db;
   --text-muted: #a7afb6;
-  --text-faint: #87919a;
+  --text-faint: #909aa3;
   --border: #2e3a45;
   --border-strong: #43515e;
   --accent: #69d5d0;
@@ -314,6 +320,8 @@ img, svg {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  container-name: page-header;
+  container-type: inline-size;
 }
 
 .brand-lockup {
@@ -507,6 +515,11 @@ img, svg {
   padding: 0 1.25rem;
 }
 
+.site-nav-shell.is-collapsed,
+.site-nav-shell.is-collapsed .site-nav {
+  min-block-size: 0;
+}
+
 .site-nav {
   position: relative;
   display: flex;
@@ -546,9 +559,23 @@ img, svg {
   height: 1.1rem;
 }
 
-.site-nav-shell.is-wide .nav-menu-button,
-.site-nav-shell.is-legacy .nav-menu-button {
-  display: none;
+.nav-menu-button__label {
+  white-space: nowrap;
+}
+
+/* When the top row can no longer hold the full trigger, keep the icon and
+   preserve the accessible name through the button's aria-label. */
+@container page-header (max-width: 18rem) {
+  .nav-menu-button__label {
+    display: none;
+  }
+
+  .nav-menu-button {
+    min-inline-size: 2.5rem;
+    justify-content: center;
+    gap: 0;
+    padding-inline: 0.55rem;
+  }
 }
 
 .site-nav-shell.is-legacy .site-nav {
@@ -560,10 +587,6 @@ img, svg {
 
 .site-nav-shell.is-legacy .nav-list {
   inline-size: max-content;
-}
-
-.site-nav-shell.is-measuring .nav-menu-button {
-  display: none;
 }
 
 .site-nav-shell.is-measuring .nav-list {
@@ -635,8 +658,9 @@ img, svg {
   inset: auto;
   inset-block-start: var(--nav-popover-top, 6.5rem);
   inset-block-start: anchor(--nav-menu-button bottom);
-  inset-inline-start: var(--nav-popover-left, 1rem);
-  inset-inline-start: anchor(--nav-menu-button left);
+  inset-inline-start: auto;
+  inset-inline-end: var(--nav-popover-right, 1rem);
+  inset-inline-end: anchor(--nav-menu-button right);
   flex-direction: column;
   align-items: stretch;
   gap: 0.1rem;
@@ -650,7 +674,7 @@ img, svg {
   margin: 0.4rem 0 0;
   padding: 0.4rem;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow);
@@ -708,7 +732,13 @@ img, svg {
 
 .page-heading {
   max-width: 900px;
-  margin-bottom: 1.6rem;
+}
+
+/* Page wrappers own their stack gap. Subtract it from the heading margin so
+   the first content block always uses the shared heading gap. */
+.page-heading,
+.glyph-hero {
+  margin-bottom: calc(var(--page-heading-gap) - var(--page-gap, 0rem));
 }
 
 .eyebrow {
@@ -919,7 +949,7 @@ img, svg {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.6rem;
+  gap: var(--page-heading-gap);
   width: 100%;
 }
 
@@ -1058,10 +1088,10 @@ img, svg {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-block-size: 58px;
+  min-block-size: var(--search-field-height);
   max-width: 760px;
   margin-top: 1.7rem;
-  padding: 5px 8px 5px 16px;
+  padding: 0 8px 0 16px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--surface);
@@ -1092,7 +1122,7 @@ img, svg {
 .search-input {
   flex: 1 1 auto;
   min-width: 0;
-  min-block-size: 48px;
+  min-block-size: calc(var(--search-field-height) - 2px);
   padding: 0;
   border: 0;
   background: transparent;
@@ -1506,7 +1536,7 @@ img, svg {
 
 .live-page {
   display: grid;
-  gap: 1.2rem;
+  gap: var(--page-gap);
 }
 
 .live-status {
@@ -1587,7 +1617,7 @@ img, svg {
 
 .panel {
   min-width: 0;
-  padding: 1.15rem;
+  padding: var(--panel-padding);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -2533,6 +2563,7 @@ body.layout-editing {
   list-style: none;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.6rem;
 }
 
@@ -2545,13 +2576,16 @@ body.layout-editing {
 
 .challenge__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.5rem;
 }
 
 .challenge__head strong {
+  min-inline-size: 0;
   font-size: 0.9rem;
+  overflow-wrap: anywhere;
 }
 
 .challenge__badges {
@@ -2559,6 +2593,7 @@ body.layout-editing {
   flex-wrap: wrap;
   gap: 0.3rem;
   justify-content: flex-end;
+  max-inline-size: 100%;
 }
 
 .challenge__desc {
@@ -2570,6 +2605,7 @@ body.layout-editing {
 
 .challenge__foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
@@ -3300,7 +3336,7 @@ body.layout-editing {
   max-height: min(42rem, calc(100vh - 2rem));
   padding: 0;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 45%);
@@ -3989,7 +4025,7 @@ dialog::backdrop {
 
 .arb-page {
   display: grid;
-  gap: 1.2rem;
+  gap: var(--page-gap);
 }
 
 .arb-current-host {
@@ -4599,7 +4635,7 @@ html[data-theme="dark"] {
 
 .todo-page {
   display: grid;
-  gap: 1rem;
+  gap: var(--page-gap);
 }
 
 .todo-page > .section-hint {
@@ -4618,11 +4654,6 @@ html[data-theme="dark"] {
   gap: 1rem;
   align-content: start;
   min-width: 0;
-}
-
-.todo-panel {
-  min-width: 0;
-  padding: 1rem;
 }
 
 .todo-table-wrap {
@@ -4758,12 +4789,6 @@ html[data-theme="dark"] {
 .todo-loading p,
 .todo-error p {
   margin: 0;
-}
-
-@media (max-width: 700px) {
-  .todo-panel {
-    padding: 0.9rem;
-  }
 }
 
 @container (max-width: 40rem) {
@@ -5000,7 +5025,7 @@ html[data-theme="dark"] {
 
 .placeholder-page {
   display: grid;
-  gap: 1.4rem;
+  gap: var(--page-gap);
 }
 
 .placeholder-panel {
@@ -5194,13 +5219,30 @@ html[data-theme="dark"] {
   }
 
   .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand menu"
+      "controls controls";
     align-items: flex-start;
-    flex-wrap: wrap;
+    column-gap: 0.75rem;
+    row-gap: 1rem;
+  }
+
+  .brand-lockup {
+    grid-area: brand;
   }
 
   .header-controls {
+    grid-area: controls;
     width: 100%;
     justify-content: flex-start;
+  }
+
+  .nav-menu-button {
+    grid-area: menu;
+    align-self: start;
+    justify-self: end;
   }
 
   .site-main {
@@ -5227,8 +5269,8 @@ html[data-theme="dark"] {
     text-align: left;
   }
 
-  .panel {
-    padding: 0.9rem;
+  :root {
+    --panel-padding: 0.9rem;
   }
 
   .tool-card__body {
@@ -5364,6 +5406,11 @@ html[data-theme="dark"] {
   gap: 1rem;
 }
 
+.riven-page {
+  display: grid;
+  gap: var(--page-gap);
+}
+
 .riven-stage > .riven-tables {
   margin-top: 0;
 }
@@ -5385,10 +5432,6 @@ html[data-theme="dark"] {
 
 .riven-top.is-trade {
   grid-template-columns: minmax(0, 1fr);
-}
-
-.riven-mode-panel {
-  padding: 1rem;
 }
 
 .riven-panel-head {
@@ -5538,7 +5581,7 @@ html[data-theme="dark"] {
 
 .riven-select {
   width: 100%;
-  min-height: 3rem;
+  min-height: var(--search-field-height);
   padding: 0.5rem 0.65rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -6290,6 +6333,7 @@ html[data-theme="dark"] {
 
 .riven-trade__search {
   width: 100%;
+  border-radius: var(--radius);
 }
 
 .riven-trade__table-host {
@@ -6926,7 +6970,7 @@ html[data-theme="dark"] {
 
 .glyph-page {
   display: grid;
-  gap: 1.1rem;
+  gap: var(--page-gap);
 }
 
 .glyph-hero {
@@ -6934,7 +6978,6 @@ html[data-theme="dark"] {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 1.5rem;
-  padding-bottom: 0.35rem;
 }
 
 .glyph-hero .page-heading__title {
@@ -6975,9 +7018,9 @@ html[data-theme="dark"] {
 .glyph-controls {
   display: grid;
   gap: 0.85rem;
-  padding: 0.85rem;
+  padding: var(--panel-padding);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
 }
@@ -7007,11 +7050,11 @@ html[data-theme="dark"] {
 
 .glyph-search__input {
   width: 100%;
-  min-height: 2.9rem;
-  padding: 0.65rem 2.6rem 0.65rem 2.5rem;
+  min-block-size: var(--search-field-height);
+  padding: 0.55rem 2.6rem 0.55rem 2.5rem;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
+  border-radius: var(--radius);
+  background: var(--surface);
   color: var(--text);
   font: inherit;
   font-size: 0.95rem;
@@ -7773,7 +7816,7 @@ html[data-theme="dark"] {
 
 .drops-page {
   display: grid;
-  gap: 1rem;
+  gap: var(--page-gap);
 }
 
 .drops-heading {
@@ -7782,7 +7825,7 @@ html[data-theme="dark"] {
 
 .drops-search {
   max-width: 900px;
-  margin-top: 0.35rem;
+  margin-top: 0;
 }
 
 .search-clear {
@@ -8269,11 +8312,7 @@ html[data-theme="dark"] {
 .kim-page {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-}
-
-.kim-heading {
-  margin-bottom: 0;
+  gap: var(--page-gap);
 }
 
 .kim-mode-switch {
@@ -8295,11 +8334,6 @@ html[data-theme="dark"] {
 }
 
 .kim-panel {
-  padding: clamp(1rem, 2vw, 1.75rem);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-elevated);
-  box-shadow: var(--shadow);
   scroll-margin-top: 10rem;
 }
 
@@ -8335,8 +8369,8 @@ html[data-theme="dark"] {
 
 .kim-search__input {
   width: 100%;
-  min-height: 3.3rem;
-  padding: 0.8rem 3.2rem 0.8rem 2.9rem;
+  min-block-size: var(--search-field-height);
+  padding: 0.55rem 3.2rem 0.55rem 2.9rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--surface);
@@ -8528,6 +8562,31 @@ html[data-theme="dark"] {
   align-items: center;
 }
 
+.kim-sim__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.kim-sim__reset,
+.kim-sim__reset-all {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.kim-sim__reset:hover,
+.kim-sim__reset-all:hover {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.kim-sim__warning {
+  margin: 0.9rem 0 0;
+}
+
 .kim-sim__status {
   display: flex;
   flex-wrap: wrap;
@@ -8655,6 +8714,15 @@ html[data-theme="dark"] {
 .kim-choice:hover {
   border-color: var(--accent);
   background: var(--accent-soft);
+}
+
+.kim-choice:disabled,
+.kim-choice:disabled:hover {
+  border-color: var(--border);
+  border-style: dashed;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: not-allowed;
 }
 
 .kim-loading {
@@ -8954,11 +9022,10 @@ html[data-theme="dark"] {
 .palette-page {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--page-gap);
 }
 
 .palette-heading {
-  margin-bottom: 0;
   max-width: none;
 }
 
@@ -8973,17 +9040,6 @@ html[data-theme="dark"] {
   display: grid;
   gap: 1rem;
   min-width: 0;
-}
-
-.palette-target-panel,
-.palette-library-panel,
-.palette-view-panel {
-  min-width: 0;
-  padding: clamp(1rem, 2vw, 1.4rem);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-elevated);
-  box-shadow: var(--shadow);
 }
 
 .palette-panel-head {
@@ -9126,10 +9182,10 @@ html[data-theme="dark"] {
 
 .palette-search__input {
   width: 100%;
-  min-height: 2.85rem;
+  min-block-size: var(--search-field-height);
   padding: 0.55rem 2.7rem 0.55rem 2.5rem;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -9817,24 +9873,6 @@ html.green-screen .tab-group .tab-panel .section-heading__title h2 {
   text-align: center;
 }
 
-/* Coarse pointers such as touch screens need comfortably sized targets. */
-@media (pointer: coarse) {
-  button,
-  a.button,
-  [role='button'] {
-    min-height: 44px;
-  }
-
-  .switch-group button,
-  .header-colors,
-  .social-link,
-  .color-dialog__close,
-  .glyph-dialog__close-button,
-  .circuit-dialog__close {
-    min-width: 44px;
-  }
-}
-
 /* Keep text controls at least 16px on every device; this also prevents iOS focus zoom. */
 input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']):not([type='hidden']),
 select,
@@ -9846,12 +9884,8 @@ textarea {
 
 .market-page {
   display: grid;
-  gap: 1rem;
+  gap: var(--page-gap);
   min-inline-size: 0;
-}
-
-.market-heading {
-  margin-bottom: 0;
 }
 
 .market-catalog-notice {
@@ -9970,7 +10004,6 @@ textarea {
   display: grid;
   gap: 0.9rem;
   min-inline-size: 0;
-  padding: clamp(1rem, 2vw, 1.2rem);
   scroll-margin-top: 8rem;
 }
 
@@ -10489,6 +10522,7 @@ textarea {
 
 .market-disclaimer p {
   margin: 0;
+  text-wrap: wrap;
 }
 
 @container market-orders (width < 760px) {
@@ -10566,23 +10600,57 @@ textarea {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .market-loading-mark {
+    animation: none;
+  }
+}
+
+/*
+ * Touch screens need at least 44px targets. Keep this centralized and last so
+ * compact page components cannot shrink the hit area back below that floor.
+ */
 @media (pointer: coarse) {
-  .market-field select,
-  .market-side-switch button,
-  .market-status-switch button,
-  .market-refresh-button,
-  .market-copy-button {
-    min-block-size: 2.75rem;
+  :is(
+    button,
+    .button,
+    [role='button'],
+    [role='option'],
+    select,
+    textarea,
+    input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']),
+    .brand,
+    .social-link,
+    .home-social-link,
+    .nav-list a,
+    .skip-link,
+    .text-link,
+    .market-official-link,
+    .market-official-copy,
+    .riven-trade__source-link,
+    .glyph-redeem,
+    .glyph-feedback__link,
+    .drops-meta a
+  ) {
+    min-block-size: 44px !important;
+  }
+
+  :is(button, .button, [role='button'], select, .social-link, .home-social-link, .nav-list a) {
+    min-inline-size: 44px !important;
+  }
+
+  :is(.palette-check, .riven-toggle, .market-check, .green-module-option, .color-auto__control) {
+    min-block-size: 44px !important;
+  }
+
+  /* The decorative swatch inset must not shrink the actual touch target. */
+  .palette-swatch,
+  .palette-swatch:hover {
+    transform: none;
   }
 
   .market-field select,
   .market-copy-textarea {
     font-size: 1rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .market-loading-mark {
-    animation: none;
   }
 }

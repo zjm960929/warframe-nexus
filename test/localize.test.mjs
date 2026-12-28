@@ -76,6 +76,16 @@ test('Nightwave titles and challenge templates match official punctuation', () =
   );
 });
 
+test('Nightwave worldstate description variants use the official Chinese text', () => {
+  assert.equal(
+    loc.sentence('Get a kill with your Primary, Secondary and Melee weapons within 10 seconds.'),
+    '在 10 秒内使用你的主要、次要，和近战武器各击杀一名敌人。',
+  );
+  assert.equal(loc.sentence('Kill Profit-Taker'), '击杀利润收割者。');
+  assert.equal(terms.strings['get a kill with your primary, secondary and melee weapons within 10 seconds'], '在 10 秒内使用你的主要、次要，和近战武器各击杀一名敌人。');
+  assert.equal(terms.strings['kill profit-taker'], '击杀利润收割者。');
+});
+
 test('Zariman node names resolve through the official Zariman namespace', () => {
   assert.equal(loc.node('Everview Arc (Zariman)'), '永视弧域（扎里曼号）');
   assert.equal(loc.node('Tuvul Commons (扎里曼)'), '涂沃主厅（扎里曼）');

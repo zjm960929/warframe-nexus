@@ -404,6 +404,71 @@ test('1999 calendar normalizes season, countdown and all four event types', () =
   });
 });
 
+test('placeholder calendar overrides use the official 1999 names and descriptions', () => {
+  const raw = fixture();
+  raw.calendar = {
+    activation: '2026-11-23T00:00:00.000Z',
+    expiry: '2026-11-30T00:00:00.000Z',
+    season: 'Fall',
+    yearIteration: 26,
+    version: 19,
+    days: [{
+      date: '1999-08-30T00:00:00.000Z',
+      events: [
+        {
+          type: 'Override',
+          upgrade: {
+            title: 'Exploding Health Orbs',
+            description: '[PH] Exploding Health Orbs Desc',
+          },
+        },
+        {
+          type: 'Override',
+          upgrade: {
+            title: 'Shared Free Ability Every X Casts',
+            description: '[PH] Shared Free Ability Every X Casts Desc',
+          },
+        },
+        {
+          type: 'Override',
+          upgrade: {
+            title: 'Speed Buffs When Airborne',
+            description: '[PH] Speed Buffs When Airborne Desc',
+          },
+        },
+        {
+          type: 'Override',
+          upgrade: {
+            title: 'Electric Damage Per Distance',
+            description: '[PH] Electric Damage Per Distance Desc',
+          },
+        },
+      ],
+    }],
+  };
+  const events = normalizeWorldstate(raw, NOW).calendar.days[0].events;
+  assert.deepEqual(events.map((event) => [event.title, event.description]), [
+    [
+      'Bad Medicine',
+      'Health Orbs create a 10m wide explosion on pickup, damaging enemies. Gain +50 Armor for each enemy hit, for 30s.',
+    ],
+    [
+      'Sharing is Caring',
+      'Every 10th ability cast makes the next one free for yourself and allies.',
+    ],
+    [
+      'Frequent Flyer Benefits',
+      'Reload Speed, Fire Rate, Cast speed and Melee attack speed are increased 100% while airborne.',
+    ],
+    [
+      'Electric Damage Per Distance',
+      'Each meter traveled grants 1 Electricity Damage. Attacking consumes 10% of the accumulated charge.',
+    ],
+  ]);
+  assert.ok(events.every((event) => event.type === 'upgrade'));
+  assert.ok(events.every((event) => !/\[PH\]/i.test(`${event.title} ${event.description}`)));
+});
+
 test('Tau fissure nodes use official display names and drop placeholder factions', () => {
   const raw = fixture();
   raw.fissures = [

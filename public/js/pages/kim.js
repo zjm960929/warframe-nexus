@@ -2,18 +2,39 @@ import { badge, el } from '../dom.js';
 import { icon } from '../icons.js';
 import { loadVersionedJson } from '../versioned-data.js';
 import {
+  KIM_FABLES_START_CONVERSATION,
   KIM_MIN_QUERY_LENGTH,
+  KIM_SAVE_SECTIONS,
   buildKimFlowGraph,
+  clearAllKimSaves,
+  clearKimFablesSave,
+  clearKimSectionSave,
+  cloneKimState,
+  collectKimExternalState,
+  createKimFablesSave,
+  createKimSectionSave,
   createKimSession,
   findKimRoom,
+  getKimFablesMissingPrerequisites,
   getKimRoomLabel,
+  getKimSaveSection,
   prepareKimData,
+  readKimFablesSave,
+  readKimSectionSave,
   searchKim,
   systemText,
+  writeKimFablesSave,
+  writeKimSectionSave,
 } from '../kim.js';
 
 const MAX_GROUPS = 80;
 const MAX_MATCHES_PER_GROUP = 4;
+const SECTION_RESET_LABEL_KEYS = {
+  'hex-contacts': 'kim.reset.hexContacts',
+  roundtable: 'kim.reset.roundtable',
+  'demon-trio': 'kim.reset.demonTrio',
+  fables: 'kim.reset.fables',
+};
 
 const EMOJI = {
   RETRO_EMOJI_ANNOYED1: '😒',
@@ -168,6 +189,12 @@ export function createKimPage({ i18n, lang }) {
   const playerName = i18n.t('kim.player');
   let data = null;
   let session = null;
+  let fablesSave = readKimFablesSave();
+  const sectionSaves = new Map(
+    KIM_SAVE_SECTIONS
+      .filter((section) => section.kind === 'manual')
+      .map((section) => [section.id, readKimSectionSave(section.id)]),
+  );
   let view = 'search';
   let initialized = false;
   let alive = true;
@@ -258,7 +285,24 @@ export function createKimPage({ i18n, lang }) {
     class: 'button button--ghost',
     onClick: () => openFlowchart(roomSelect.value, convoSelect.value, 'sim'),
   }, icon('layout'), i18n.t('kim.sim.flowchart'));
+  const sectionResetLabel = el('span');
+  const sectionResetButton = el('button', {
+    type: 'button',
+    class: 'button button--ghost kim-sim__reset',
+    hidden: true,
+    onClick: () => resetCurrentSection(),
+  }, icon('refresh'), sectionResetLabel);
+  const resetAllButton = el('button', {
+    type: 'button',
+    class: 'button button--ghost kim-sim__reset-all',
+    onClick: () => resetAllKimSimulation(),
+  }, icon('refresh'), i18n.t('kim.sim.resetAll'));
   const totalChemistry = el('span', { class: 'badge badge--gold kim-chemistry-total', hidden: true });
+  const fablesWarning = el('p', {
+    class: 'inline-warning kim-sim__warning',
+    attrs: { role: 'status', 'aria-live': 'polite' },
+    hidden: true,
+  });
   const historyHost = el('ol', {
     class: 'kim-chat',
     attrs: { 'aria-live': 'polite', 'aria-label': i18n.t('kim.sim.historyLabel') },
@@ -275,8 +319,9 @@ export function createKimPage({ i18n, lang }) {
     attrs: { 'aria-labelledby': 'kim-sim-title' },
     hidden: true,
   },
-    el('div', { class: 'kim-panel__heading' },
+    el('div', { class: 'kim-panel__heading kim-sim__heading' },
       simHeading,
+      resetAllButton,
     ),
     el('div', { class: 'kim-sim__controls' },
       el('div', { class: 'kim-field' },
@@ -287,8 +332,9 @@ export function createKimPage({ i18n, lang }) {
         el('label', { for: 'kim-convo-select', text: i18n.t('kim.sim.conversation') }),
         convoSelect,
       ),
-      el('div', { class: 'kim-sim__actions' }, restartButton, flowButton),
+      el('div', { class: 'kim-sim__actions' }, restartButton, flowButton, sectionResetButton),
     ),
+    fablesWarning,
     el('div', { class: 'kim-sim__status' },
       totalChemistry,
     ),
@@ -578,26 +624,36 @@ export function createKimPage({ i18n, lang }) {
     }
   });
 
-  function selectRoom(roomId, preferredConvo) {
+  function selectRoom(roomId, preferredConvo, { persist = true } = {}) {
     const room = findKimRoom(data, roomId);
     if (!room) return;
     roomSelect.value = room.id;
+    const section = getKimSaveSection(room.id);
+    const canResetSection = section && section.id !== 'hex-group';
+    sectionResetButton.hidden = !canResetSection;
+    sectionResetLabel.textContent = canResetSection
+      ? i18n.t(SECTION_RESET_LABEL_KEYS[section.id])
+      : '';
     convoSelect.replaceChildren(...room.conversations.map((convo) => el('option', {
       value: convo,
       text: convo,
     })));
-    const convo = room.conversations.includes(preferredConvo)
-      ? preferredConvo
-      : room.conversations[0];
+    let convo = preferredConvo;
+    if (!room.conversations.includes(convo)) {
+      const savedConvo = room.persistentState && fablesSave.roomId === room.id
+        ? fablesSave.lastConversation
+        : '';
+      convo = room.conversations.includes(savedConvo) ? savedConvo : room.conversations[0];
+    }
     if (convo) {
       convoSelect.value = convo;
-      startSimulation(room.id, convo);
+      startSimulation(room.id, convo, { persist });
     }
   }
 
   function flowNodeInfo(entry) {
     const node = entry.node;
-    if (entry.kind === 'dialogue' || entry.kind === 'choice') {
+    if (entry.kind === 'dialogue' || entry.kind === 'choice' || entry.kind === 'actor') {
       return { kind: entry.kind, meta: entry.speaker || '', body: entry.text || '' };
     }
     if (entry.kind === 'start') {
@@ -637,6 +693,20 @@ export function createKimPage({ i18n, lang }) {
         kind: 'system',
         meta: i18n.t('kim.flow.type.system'),
         body: (node.other || []).map((info) => info.tag).join(' / '),
+      };
+    }
+    if (entry.kind === 'checkpoint') {
+      return {
+        kind: 'system',
+        meta: i18n.t('kim.flow.type.checkpoint'),
+        body: node.content || '',
+      };
+    }
+    if (entry.kind === 'wait') {
+      return {
+        kind: 'system',
+        meta: i18n.t('kim.flow.type.wait'),
+        body: node.content || node.script?.fn || '',
       };
     }
     return {
@@ -986,10 +1056,26 @@ export function createKimPage({ i18n, lang }) {
     requestAnimationFrame(() => simHeading.focus({ preventScroll: true }));
   }
 
-  function startSimulation(roomId, convo) {
+  function startSimulation(roomId, convo, { persist = true } = {}) {
     if (!data) return;
+    const room = findKimRoom(data, roomId);
+    const section = getKimSaveSection(roomId);
+    const initialState = section?.kind === 'fables'
+      ? (fablesSave.roomId === room.id ? fablesSave : undefined)
+      : (section?.kind === 'manual' ? sectionSaves.get(section.id) : undefined);
+    const externalSaves = new Map(sectionSaves);
+    if (fablesSave.roomId) externalSaves.set('fables', fablesSave);
+    const externalState = section
+      ? collectKimExternalState(externalSaves, section.id)
+      : undefined;
     try {
-      session = createKimSession(data, roomId, convo, lang, { playerName });
+      session = createKimSession(data, roomId, convo, lang, {
+        playerName,
+        initialState,
+        externalState,
+      });
+      if (persist) rememberSimulationState();
+      updateFablesWarning(room, convo);
     } catch (error) {
       console.warn('Could not start KIM conversation:', error);
       session = null;
@@ -998,8 +1084,113 @@ export function createKimPage({ i18n, lang }) {
     renderSimulation();
   }
 
+  function rememberSimulationState() {
+    if (!session || !data) return;
+    const room = findKimRoom(data, session.roomId);
+    const section = getKimSaveSection(session.roomId);
+    if (!room || !section) return;
+    if (section.kind === 'manual') {
+      const base = sectionSaves.get(section.id) || createKimSectionSave(section.id);
+      const state = cloneKimState(session.state);
+      const next = {
+        ...createKimSectionSave(section.id),
+        booleans: state.booleans,
+        counters: state.counters,
+        conditions: state.conditions || base.conditions || {},
+      };
+      sectionSaves.set(section.id, next);
+      writeKimSectionSave(next);
+      return;
+    }
+    if (section.kind !== 'fables') return;
+    const base = fablesSave.roomId === room.id ? fablesSave : createKimFablesSave(room.id);
+    const completed = base.completed.filter((convo) => room.conversations.includes(convo));
+    const ending = session.history[session.history.length - 1];
+    if (session.finished && ending?.kind === 'system' && ending.system === 'end'
+      && !completed.includes(session.convo)) {
+      completed.push(session.convo);
+    }
+    const state = cloneKimState(session.state);
+    fablesSave = {
+      ...createKimFablesSave(room.id),
+      booleans: state.booleans,
+      counters: state.counters,
+      conditions: state.conditions || {},
+      completed,
+      lastConversation: session.convo,
+    };
+    writeKimFablesSave(fablesSave);
+  }
+
+  function updateFablesWarning(room, convo) {
+    if (!room?.persistentState) {
+      fablesWarning.hidden = true;
+      fablesWarning.textContent = '';
+      return;
+    }
+    const missing = getKimFablesMissingPrerequisites(room, convo, fablesSave);
+    if (!missing.length) {
+      fablesWarning.hidden = true;
+      fablesWarning.textContent = '';
+      return;
+    }
+    fablesWarning.textContent = i18n.t('kim.fables.prerequisite', {
+      missing: missing.join(lang === 'en' ? ', ' : '、'),
+    });
+    fablesWarning.hidden = false;
+  }
+
+  function resetFablesAdventure() {
+    if (!data) return;
+    const room = data.rooms.find((entry) => entry.persistentState === true);
+    if (!room) return;
+    clearKimFablesSave();
+    fablesSave = createKimFablesSave(room.id);
+    selectRoom(room.id, KIM_FABLES_START_CONVERSATION, { persist: false });
+  }
+
+  function resetCurrentSection() {
+    if (!data || !session) return;
+    const section = getKimSaveSection(session.roomId);
+    if (!section || section.id === 'hex-group') return;
+    if (section.kind === 'fables') {
+      resetFablesAdventure();
+      return;
+    }
+    clearKimSectionSave(section.id);
+    sectionSaves.set(section.id, createKimSectionSave(section.id));
+    startSimulation(session.roomId, session.convo, { persist: false });
+  }
+
+  function resetAllKimSimulation() {
+    if (!data) return;
+    const currentRoom = findKimRoom(data, session?.roomId || roomSelect.value);
+    const currentConvo = session?.convo || convoSelect.value;
+    clearAllKimSaves();
+    fablesSave = createKimFablesSave();
+    for (const section of KIM_SAVE_SECTIONS) {
+      if (section.kind === 'manual') sectionSaves.set(section.id, createKimSectionSave(section.id));
+    }
+    if (!currentRoom) return;
+    if (currentRoom.persistentState) {
+      resetFablesAdventure();
+      return;
+    }
+    startSimulation(currentRoom.id, currentConvo || currentRoom.conversations[0], { persist: false });
+  }
+
   function restartSimulation() {
-    if (roomSelect.value && convoSelect.value) {
+    if (session) {
+      try {
+        session.restart();
+      } catch (error) {
+        console.warn('Could not restart KIM conversation:', error);
+        startSimulation(roomSelect.value, convoSelect.value);
+        return;
+      }
+      rememberSimulationState();
+      renderSimulation();
+    } else if (roomSelect.value && convoSelect.value) {
       startSimulation(roomSelect.value, convoSelect.value);
     }
     historyHost.scrollIntoView({ block: 'nearest', behavior: 'auto' });
@@ -1035,11 +1226,14 @@ export function createKimPage({ i18n, lang }) {
       const button = el('button', {
         type: 'button',
         class: 'kim-choice',
+        disabled: choice.disabled === true,
+        title: choice.disabled ? i18n.t('kim.sim.disabled') : null,
         onClick: () => {
-          session.choose(index);
+          if (!session.choose(index)) return;
+          rememberSimulationState();
           renderSimulation();
           requestAnimationFrame(() => {
-            const next = choicesHost.querySelector('.kim-choice');
+            const next = choicesHost.querySelector('.kim-choice:not(:disabled)');
             if (next) next.focus({ preventScroll: true });
             else restartButton.focus({ preventScroll: true });
           });

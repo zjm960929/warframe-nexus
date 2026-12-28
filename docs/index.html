@@ -7,7 +7,7 @@
   <meta name="text-scale" content="scale">
   <meta name="wf-nexus-mode" content="static">
   <meta name="wf-nexus-api" content="">
-  <meta name="wf-nexus-version" content="1.4.0">
+  <meta name="wf-nexus-version" content="1.4.1">
   <meta name="wf-ocr-base" content="./assets/ocr/">
   <script>
     try {
@@ -143,15 +143,15 @@
           </button>
         </div>
       </div>
+      <button class="nav-menu-button" id="nav-menu-button" type="button" aria-label="功能" data-i18n-aria-label="nav.menu" title="功能" data-i18n-title="nav.menu" aria-controls="nav-list" aria-expanded="false" popovertarget="nav-list" popovertargetaction="toggle">
+        <svg class="nav-menu-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+        <span class="nav-menu-button__label" data-i18n="nav.menu">功能</span>
+      </button>
     </div>
-    <div class="site-nav-shell">
+    <div class="site-nav-shell is-collapsed">
       <nav class="site-nav" aria-label="Primary navigation">
-        <button class="nav-menu-button" id="nav-menu-button" type="button" aria-controls="nav-list" aria-expanded="false" popovertarget="nav-list" popovertargetaction="toggle">
-          <svg class="nav-menu-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
-            <path d="M4 7h16M4 12h16M4 17h16"/>
-          </svg>
-          <span data-i18n="nav.menu">功能列表</span>
-        </button>
         <ul class="nav-list" id="nav-list" popover="auto"></ul>
       </nav>
     </div>
@@ -161,7 +161,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-<p class="footer-version">1.4.0</p>
+<p class="footer-version">1.4.1</p>
       <p class="footer-powered">Powered by DeepSeek &amp; ZJM</p>
     </div>
   </footer>

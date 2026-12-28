@@ -601,6 +601,29 @@ const CALENDAR_EVENT_TYPES = new Map([
   ['cet_plot', 'birthday'],
 ]);
 
+// The worldstate feed still exposes developer placeholder labels for a few
+// 1999 overrides while the game displays the official /Lotus/Language/1999
+// entries. Canonicalize the API labels to the official English strings; the
+// generated term dictionary already maps those strings to Chinese.
+const CALENDAR_OVERRIDE_ALIASES = new Map([
+  ['exploding health orbs', {
+    title: 'Bad Medicine',
+    description: 'Health Orbs create a 10m wide explosion on pickup, damaging enemies. Gain +50 Armor for each enemy hit, for 30s.',
+  }],
+  ['shared free ability every x casts', {
+    title: 'Sharing is Caring',
+    description: 'Every 10th ability cast makes the next one free for yourself and allies.',
+  }],
+  ['speed buffs when airborne', {
+    title: 'Frequent Flyer Benefits',
+    description: 'Reload Speed, Fire Rate, Cast speed and Melee attack speed are increased 100% while airborne.',
+  }],
+  ['electric damage per distance', {
+    title: 'Electric Damage Per Distance',
+    description: 'Each meter traveled grants 1 Electricity Damage. Attacking consumes 10% of the accumulated charge.',
+  }],
+]);
+
 function normalizeCalendarEvent(event) {
   const rawType = String(event?.type || '').trim();
   const type = CALENDAR_EVENT_TYPES.get(rawType.toLowerCase()) || 'other';
@@ -610,11 +633,18 @@ function normalizeCalendarEvent(event) {
   const upgradeDescription = String(event?.upgrade?.description || '');
   const dialogueName = String(event?.dialogueName || '');
   const dialogueConvo = String(event?.dialogueConvo || '');
-  const title = challengeTitle || upgradeTitle || String(event?.reward || '')
+  let title = challengeTitle || upgradeTitle || String(event?.reward || '')
     || dialogueName || dialogueConvo || rawType;
   let description = challengeDescription || upgradeDescription || '';
   if (!description && type === 'birthday' && dialogueConvo && dialogueConvo !== title) {
     description = dialogueConvo;
+  }
+  if (type === 'upgrade') {
+    const alias = CALENDAR_OVERRIDE_ALIASES.get(upgradeTitle.trim().toLowerCase());
+    if (alias) {
+      title = alias.title;
+      description = alias.description;
+    }
   }
   return {
     type,

@@ -493,8 +493,8 @@ function taskTable({
   },
     el('table', {
       class: 'todo-table',
-      attrs: { 'aria-label': tableLabel },
     },
+      el('caption', { class: 'visually-hidden', text: tableLabel }),
       el('thead', {},
         el('tr', {},
           el('th', { scope: 'col', text: i18n.t('todo.col.type') }),

@@ -42,20 +42,35 @@ if (!fs.existsSync(args.tsv)) {
 }
 
 const ROOM_CONFIG = [
-  ['HexDialogue_rom.dialogue', 'The Hex', '六人组', 'The Hex'],
+  ['HexDialogue_rom.dialogue', 'The Hex', '六人组', 'The Hex', '六人组'],
   ['ArthurDialogue_rom.dialogue', 'Broadsword (Arthur)', 'Broadsword（亚瑟）', 'Broadsword'],
   ['EleanorDialogue_rom.dialogue', 'Salem (Eleanor)', 'Salem（埃莉诺）', 'Salem'],
-  ['LettieDialogue_rom.dialogue', 'Belladona ~{@ (Lettie)', 'Belladona ~{@（莱蒂）', 'Belladona ~{@'],
+  ['LettieDialogue_rom.dialogue', 'Belladonna ~{@ (Lettie)', 'Belladonna ~{@（莱蒂）', 'Belladonna ~{@'],
   ['JabirDialogue_rom.dialogue', 'H16h V0l7463 (Amir)', 'H16h V0l7463（阿米尔）', 'H16h V0l7463'],
   ['AoiDialogue_rom.dialogue', 'xX GLIMMER Xx (Aoi)', 'xX GLIMMER Xx（碧）', 'xX GLIMMER Xx'],
   ['QuincyDialogue_rom.dialogue', 'Soldja1Shot1kil (Quincy)', 'Soldja1Shot1kil（昆西）', 'Soldja1Shot1kil'],
   ['FlareDialogue_rom.dialogue', 'Liminus_Star (Flare)', 'Liminus_Star（弗莱尔）', 'Liminus_Star'],
   ['KayaDialogue_rom.dialogue', 'KOLTrial_5115 (Kaya)', 'KOLTrial_5115（卡娅）', 'KOLTrial_5115'],
-  ['MinervaVelemirDialogue_rom.dialogue', 'Minerva, Velimir', '米尼娃、维利米尔', 'Minerva, Velimir'],
+  ['MinervaVelemirDialogue_rom.dialogue', 'Minerva, Velimir', '米尼娃、维利米尔', 'Minerva, Velimir', '米尼娃、维利米尔'],
   ['LoidDialogue_rom.dialogue', 'POM2_LAB1 (Loid)', 'POM2_LAB1（洛德）', 'POM2_LAB1'],
-  ['LyonDialogue_rom.dialogue', 'Lyon', '里昂', 'Lyon'],
-  ['MarieDialogue_rom.dialogue', 'Marie', '玛丽', 'Marie'],
-  ['RoatheDialogue_rom.dialogue', 'Roathe', '罗瑟', 'Roathe'],
+  ['LyonDialogue_rom.dialogue', 'Lyon', '里昂', 'Lyon', '里昂'],
+  ['MarieDialogue_rom.dialogue', 'Marie', '玛丽', 'Marie', '玛丽'],
+  ['RoatheDialogue_rom.dialogue', 'Roathe', '罗瑟', 'Roathe', '罗瑟'],
+  ['AmirFFDialogue_rom.dialogue', 'Fables & Frontiers', '寓言与边疆', 'H16h V0l7463'],
+];
+
+// Only the Fables & Frontiers graph uses automatic condition evaluation and
+// keeps its state across conversations. The other rooms retain their existing
+// manual branch picker.
+const FABLES_ROOM_ID = 'AmirFFDialogue_rom.dialogue';
+const FABLES_CONVERSATION_ORDER = [
+  'FFVendorInteraction',
+  'FFAdventure1Day1',
+  'FFAdventure1Day2',
+  'FFAdventure1Day3',
+  'FFAdventure1Day4',
+  'FFAdventure1Day5',
+  'FFAdventure1Day6',
 ];
 
 const TYPE_CODES = {
@@ -73,6 +88,9 @@ const TYPE_CODES = {
   '/EE/Types/Engine/IncCounterDialogueNode': 'incCounter',
   '/EE/Types/Engine/CheckBooleanScriptDialogueNode': 'checkScript',
   '/EE/Types/Engine/ScriptDialogueNode': 'script',
+  '/EE/Types/Engine/ActorDialogueNode': 'actor',
+  '/EE/Types/Engine/CheckpointDialogueNode': 'checkpoint',
+  '/EE/Types/Engine/WaitForDialogueNode': 'wait',
 };
 
 const STRING_FIELDS = [
@@ -96,11 +114,22 @@ function compactNode(node) {
   for (const [from, to] of ARRAY_FIELDS) {
     if (Array.isArray(node[from])) compact[to] = node[from];
   }
+  if (node.Enabled !== undefined && Number(node.Enabled) === 0) compact.enabled = false;
   if (Array.isArray(node.Outputs)) {
-    compact.outputs = node.Outputs.map((output) => ({
-      expression: output.Expression || '',
-      out: output.Outgoing || [],
-    }));
+    compact.outputs = node.Outputs.map((output) => {
+      const compactOutput = {
+        expression: output.Expression || '',
+        out: output.Outgoing || [],
+      };
+      for (const [from, to] of [
+        ['Values', 'values'],
+        ['CompareOperators', 'compareOperators'],
+        ['LogicalOperators', 'logicalOperators'],
+      ]) {
+        if (Array.isArray(output[from])) compactOutput[to] = output[from];
+      }
+      return compactOutput;
+    });
   }
   if (Array.isArray(node.OtherDialogueInfos)) {
     compact.other = node.OtherDialogueInfos.map((info) => ({
@@ -153,7 +182,7 @@ const dictZh = JSON.parse(fs.readFileSync(path.join(args.source, 'dict-zh.json')
 const rooms = [];
 let totalNodes = 0;
 let totalConvos = 0;
-for (const [id, labelEn, labelZh, defaultSender] of ROOM_CONFIG) {
+for (const [id, labelEn, labelZh, defaultSender, defaultSenderZh] of ROOM_CONFIG) {
   const rawPath = path.join(args.source, `${id}.json`);
   if (!fs.existsSync(rawPath)) {
     console.error(`Missing KIM room file: ${rawPath}`);
@@ -164,14 +193,38 @@ for (const [id, labelEn, labelZh, defaultSender] of ROOM_CONFIG) {
   const conversations = nodes
     .filter((node) => node.t === 'start')
     .map((node) => node.content)
-    .filter(Boolean)
-    .sort(naturalCompare);
+    .filter(Boolean);
+  if (id === FABLES_ROOM_ID) {
+    const order = new Map(FABLES_CONVERSATION_ORDER.map((convo, index) => [convo, index]));
+    conversations.sort((left, right) => {
+      const leftOrder = order.get(left);
+      const rightOrder = order.get(right);
+      if (leftOrder !== undefined && rightOrder !== undefined) return leftOrder - rightOrder;
+      if (leftOrder !== undefined) return -1;
+      if (rightOrder !== undefined) return 1;
+      return naturalCompare(left, right);
+    });
+  } else {
+    conversations.sort(naturalCompare);
+  }
+  if (id === FABLES_ROOM_ID) {
+    // The Day 4 dungeon descriptions have no Speaker tag. Keep the two
+    // narration lines distinct from Amir's vendor performance lines.
+    for (let index = 0; index < nodes.length; index += 1) {
+      if (nodes[index].t === 'dialogue' && !nodes[index].speaker
+        && String(rawNodes[index].LocTag || '').includes('FFAdventure1Day')) {
+        nodes[index].narrator = true;
+      }
+    }
+  }
   rooms.push({
     id,
     label: { en: labelEn, zh: labelZh },
     defaultSender,
+    ...(defaultSenderZh ? { defaultSenderZh } : {}),
     conversations,
     nodes,
+    ...(id === FABLES_ROOM_ID ? { autoConditions: true, persistentState: true } : {}),
   });
   totalNodes += nodes.length;
   totalConvos += conversations.length;
@@ -202,7 +255,7 @@ for (const tag of usedTags) {
 const output = {
   meta: {
     generatedAt: new Date().toISOString(),
-    source: 'https://kim.browse.wf',
+    source: 'https://kim.browse.wf; Warframe game cache (Fables & Frontiers)',
     textSource: 'Warframe official localization TSV (ee-localization)',
     languages: ['en', 'zh'],
     rooms: rooms.length,

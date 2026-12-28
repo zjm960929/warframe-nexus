@@ -107,6 +107,15 @@ test('Aztecross uses the free promo code', () => {
   assert.deepEqual(glyph.ways, [{ tier: 'free', channel: 'code', code: 'AZTECROSS' }]);
 });
 
+test('N00blshowtek has unknown price and source without a promo code', () => {
+  const glyph = data.glyphs.find((item) => item.en === 'N00blshowtek Glyph');
+  assert.ok(glyph);
+  assert.equal(glyph.name, 'N00blshowtek 浮印');
+  assert.equal(glyph.id, 'g-359275e41a58');
+  assert.deepEqual(glyph.ways, [{ tier: 'unknown', channel: 'other' }]);
+  assert.equal(glyph.ways.some((way) => Object.hasOwn(way, 'code')), false);
+});
+
 test('Hench & Scrap has unknown price and source', () => {
   const glyph = data.glyphs.find((item) => item.en === 'Hench & Scrap Glyph');
   assert.ok(glyph);

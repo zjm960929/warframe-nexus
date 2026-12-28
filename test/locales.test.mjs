@@ -33,6 +33,45 @@ test('loading labels use the unified loading text', () => {
   }
 });
 
+test('the Chinese navigation trigger uses the concise label', () => {
+  assert.equal(zh['nav.menu'], '功能');
+  assert.equal(en['nav.menu'], 'Menu');
+});
+
+test('Chinese game terms match the current official localization', () => {
+  const officialTerms = {
+    'alerts.reward': '报酬',
+    'archimedea.personal': '个人难度改造',
+    'bounty.steel': '钢铁之路',
+    'clanWeekly.bonusRegion': '2× 氏族保管库资源加成',
+    'drops.columnChance': '掉落率',
+    'glyphs.channel.bundle': '商品',
+    'glyphs.channel.market': '商店',
+    'glyphs.channel.mission': '任务 / 挑战',
+    'glyphs.channel.vendor': '集团',
+    'glyphs.redeem': '兑换',
+    'invasions.reward': '报酬',
+    'calendar.type.reward': '报酬',
+    'nightwave.daily': '每日挑战',
+    'nightwave.ends': '本系列结束',
+    'nightwave.season': '系列 {season}',
+    'nightwave.weekly': '每周挑战',
+    'riven.stat.damageCorpus': '对 Corpus 伤害',
+    'riven.stat.damageGrineer': '对 Grineer 伤害',
+    'section.fissuresSteel': '虚空裂缝（钢铁之路）',
+    'todo.bird3': '鸟三商店：执刑官源力石',
+    'todo.circuitSteel': '无尽回廊（钢铁之路）',
+    'todo.descendiaSteel': '沉沦之地（钢铁之路）',
+    'todo.holdfastsStanding': '坚守者声望',
+    'todo.natahgasa': '娜塔喀萨商店',
+    'todo.solarisStanding': '索拉里斯联盟声望',
+    'todo.steelMeridian': '钢铁防线商店',
+  };
+  for (const [key, value] of Object.entries(officialTerms)) {
+    assert.equal(zh[key], value, key);
+  }
+});
+
 test('every feature has bilingual card copy and keywords', () => {
   for (const id of ['live', 'arbitration', 'riven', 'market', 'glyphs', 'palette', 'kim', 'drops']) {
     for (const key of ['name', 'desc', 'keywords']) {

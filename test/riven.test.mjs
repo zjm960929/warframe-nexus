@@ -18,6 +18,7 @@ import {
   rivenQualityFromRoll,
   rivenValue,
 } from '../public/js/riven.js';
+import { RIVEN_WEAPONS } from '../public/js/riven-weapons.js';
 
 const close = (actual, expected, epsilon = 0.002) => {
   assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);
@@ -28,6 +29,20 @@ test('Riven disposition is fixed at 1.20x', () => {
   assert.equal(rivenRollForQuality(0), 0.9);
   assert.equal(rivenRollForQuality(50), 1);
   assert.equal(rivenRollForQuality(100), 1.1);
+});
+
+test('Riven weapon names use the current official Plague part names', () => {
+  const expected = {
+    'Plague Akwin': '瘟疫·艾克文',
+    'Plague Bokwin': '瘟疫·柏克文',
+    'Plague Keewar': '瘟疫·奇沃',
+    'Plague Kripath': '瘟疫·克里帕丝',
+  };
+  for (const [en, zh] of Object.entries(expected)) {
+    const weapon = RIVEN_WEAPONS.find((entry) => entry.en === en);
+    assert.ok(weapon, en);
+    assert.equal(weapon.zh, zh, en);
+  }
 });
 
 test('Rifle critical chance matches the current +3/-1 range', () => {

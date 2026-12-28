@@ -406,6 +406,11 @@ const MANUAL_TERMS = {
   '[ph] electric damage per distance desc': '每移动 1 米可获得 1 电击伤害。攻击会消耗 10% 的累积伤害。',
   'tickshots': '射击戏法',
   'electric damage per distance': '电势积累',
+  // The worldstate Nightwave payload differs from the official localization
+  // keys by an Oxford comma (Whole Arsenal) and a missing article
+  // (Profit-Taker). Values are copied verbatim from the official TSV rows.
+  'get a kill with your primary, secondary and melee weapons within 10 seconds': '在 10 秒内使用你的主要、次要，和近战武器各击杀一名敌人。',
+  'kill profit-taker': '击杀利润收割者。',
 };
 
 const TIER_OVERRIDES = {

@@ -15,7 +15,7 @@ export const CALENDAR_BIRTHDAYS = Object.freeze([
   Object.freeze({ month: 5, day: 23, zh: '阿米尔', en: 'Amir' }),
   Object.freeze({ month: 6, day: 15, zh: '弗莱尔', en: 'Flare' }),
   Object.freeze({ month: 7, day: 10, zh: '碧', en: 'Aoi' }),
-  Object.freeze({ month: 11, day: 2, zh: '埃利诺', en: 'Eleanor' }),
+  Object.freeze({ month: 11, day: 2, zh: '埃莉诺', en: 'Eleanor' }),
   Object.freeze({ month: 11, day: 3, zh: '亚瑟', en: 'Arthur' }),
   Object.freeze({ month: 12, day: 4, zh: '昆西', en: 'Quincy' }),
   Object.freeze({ month: 12, day: 21, zh: '维利米尔', en: 'Velimir' }),

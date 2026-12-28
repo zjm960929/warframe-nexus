@@ -103,6 +103,11 @@ const navShell = nav?.closest('.site-nav-shell') || null;
 const navMenuButton = document.getElementById('nav-menu-button');
 const supportsNavPopover = typeof HTMLElement !== 'undefined'
   && Object.hasOwn(HTMLElement.prototype, 'popover');
+const themeColorMetas = [...document.querySelectorAll('meta[name="theme-color"]')].map((meta) => ({
+  meta,
+  media: meta.getAttribute('media'),
+  content: meta.getAttribute('content'),
+}));
 let colorDialog = null;
 
 function readStorage(key) {
@@ -222,6 +227,23 @@ function currentTheme() {
   return value === 'light' || value === 'dark' ? value : 'auto';
 }
 
+function syncThemeColorMetadata(theme) {
+  if (!themeColorMetas.length) return;
+  if (theme === 'auto') {
+    for (const entry of themeColorMetas) {
+      if (entry.media) entry.meta.setAttribute('media', entry.media);
+      else entry.meta.removeAttribute('media');
+      entry.meta.setAttribute('content', entry.content);
+    }
+    return;
+  }
+  const background = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  for (const { meta } of themeColorMetas) {
+    meta.removeAttribute('media');
+    if (background) meta.setAttribute('content', background);
+  }
+}
+
 function applyTheme(theme) {
   const root = document.documentElement;
   const normalized = theme === 'light' || theme === 'dark' ? theme : 'auto';
@@ -229,6 +251,7 @@ function applyTheme(theme) {
   else root.setAttribute('data-theme', normalized);
   const meta = document.querySelector('meta[name="color-scheme"]');
   if (meta) meta.setAttribute('content', normalized === 'auto' ? 'light dark' : normalized);
+  syncThemeColorMetadata(normalized);
   syncThemeSwitch(normalized);
   if (normalized === 'auto') writeStorage(THEME_KEY, null);
   else writeStorage(THEME_KEY, normalized);
@@ -334,6 +357,7 @@ function syncNavLayout(force = false) {
   navShell.classList.remove('is-measuring');
   navShell.classList.toggle('is-wide', fits);
   navShell.classList.toggle('is-collapsed', !fits);
+  navMenuButton.hidden = fits;
 
   if (fits) {
     navList.removeAttribute('popover');
@@ -358,6 +382,7 @@ function setupNav() {
     // Older browsers keep the previous horizontal-scroll navigation as a
     // graceful fallback instead of receiving a non-functional menu button.
     navShell?.classList.add('is-legacy');
+    navShell?.classList.remove('is-collapsed');
     navList.removeAttribute('popover');
     navMenuButton.hidden = true;
     return;
@@ -368,7 +393,10 @@ function setupNav() {
       && !(typeof CSS !== 'undefined' && CSS.supports?.('anchor-name', '--nav-menu-button'))) {
       const rect = navMenuButton.getBoundingClientRect();
       navList.style.setProperty('--nav-popover-top', `${Math.round(rect.bottom + 6)}px`);
-      navList.style.setProperty('--nav-popover-left', `${Math.max(8, Math.round(rect.left))}px`);
+      navList.style.setProperty(
+        '--nav-popover-right',
+        `${Math.max(8, Math.round(window.innerWidth - rect.right))}px`,
+      );
     }
     navMenuButton.setAttribute('aria-expanded', String(navList.matches(':popover-open')));
   });

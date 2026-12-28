@@ -71,6 +71,21 @@ test('same-day rewards and overrides are merged into multi-line choice rows', ()
   assert.match(rewardLabel, /event\.title === 'Riven'.*calendar\.rivenMod/);
 });
 
+test('official 1999 override names and descriptions localize from the terms table', () => {
+  const samples = [
+    ['text', 'Bad Medicine', '劣质医疗'],
+    ['text', 'Sharing is Caring', '有福同享'],
+    ['text', 'Frequent Flyer Benefits', '航班常客'],
+    ['sentence', 'Health Orbs create a 10m wide explosion on pickup, damaging enemies. Gain +50 Armor for each enemy hit, for 30s.', '生命球拾取后会产生范围 10 米的爆炸，伤害附近的敌人。每击中一个敌人，增加 50 护甲，持续 30 秒。'],
+    ['sentence', 'Every 10th ability cast makes the next one free for yourself and allies.', '每施放 10 次技能，玩家和友军获得一次不消耗能量的技能施放机会。'],
+    ['sentence', 'Reload Speed, Fire Rate, Cast speed and Melee attack speed are increased 100% while airborne.', '在空中时，装填速度、射速、施放速度和近战攻击速度增加 100%。'],
+    ['sentence', 'Each meter traveled grants 1 Electricity Damage. Attacking consumes 10% of the accumulated charge.', '每移动 1 米可获得 1 电击伤害。攻击会消耗 10% 的累积伤害。'],
+  ];
+  for (const [method, input, expected] of samples) {
+    assert.equal(loc[method](input), expected, input);
+  }
+});
+
 test('Riven rewards are renamed to Riven Mod', () => {
   const rewardLabel = live.match(/function calendarRewardLabel\(event, i18n, loc\) \{[\s\S]*?\n\}/)?.[0] ?? '';
   assert.match(rewardLabel, /if \(event\.title === 'Riven'\) return i18n\.t\('calendar\.rivenMod'\);/);
@@ -104,7 +119,7 @@ test('calendar types and labels are localised in both languages', () => {
       '覆写 {count} 选一',
       '裂罅 Mod',
       '任务',
-      '奖励',
+      '报酬',
       '覆写',
       '生日',
     ],
@@ -203,7 +218,7 @@ test('static birthdays provide the requested names, dates and formatting hook', 
       [5, 23, '阿米尔', 'Amir'],
       [6, 15, '弗莱尔', 'Flare'],
       [7, 10, '碧', 'Aoi'],
-      [11, 2, '埃利诺', 'Eleanor'],
+      [11, 2, '埃莉诺', 'Eleanor'],
       [11, 3, '亚瑟', 'Arthur'],
       [12, 4, '昆西', 'Quincy'],
       [12, 21, '维利米尔', 'Velimir'],
@@ -231,7 +246,7 @@ test('birthdays are limited to the active calendar season', () => {
   assert.deepEqual(names('winter'), ['卡娅', '莱蒂', '米尼娃']);
   assert.deepEqual(names('spring'), ['阿米尔', '弗莱尔']);
   assert.deepEqual(names('summer'), ['碧']);
-  assert.deepEqual(names('autumn'), ['埃利诺', '亚瑟', '昆西', '维利米尔']);
+  assert.deepEqual(names('autumn'), ['埃莉诺', '亚瑟', '昆西', '维利米尔']);
   assert.deepEqual(names('fall'), names('autumn'));
   assert.deepEqual(names('Spring'), names('spring'));
   assert.deepEqual(names(''), []);
