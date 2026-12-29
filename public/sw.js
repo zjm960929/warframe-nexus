@@ -19,6 +19,7 @@ const SHELL = [
   'js/clan-weekly-cache.js',
   'js/completion-sync.js',
   'js/custom-colors.js',
+  'js/cycle-backgrounds.js',
   'js/dom.js',
   'js/drops-search.js',
   'js/factions.js',
